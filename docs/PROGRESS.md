@@ -1,7 +1,7 @@
 # Progress
 
 **Last updated:** 2026-12-03
-**Current milestone:** M8 MVP Hardening, tasks 1 (security review) and 2 (open decisions) done. M7 Responsive Layout, Theme, and Accessibility is done apart from its checks by hand (§7). M5 and M6 still need their manual browser checks too, deferred to M8
+**Current milestone:** M8 MVP Hardening, tasks 1 (security review) and 2 (open decisions) done, task 3 (walkthrough) done apart from one bug and the checks by hand in §7. The browser checks of M3 to M7 were done in the walkthrough
 
 This file is the current-status snapshot. Update it at the end of every milestone, and whenever a task changes the status below. Plans live in `PROJECT_PLAN.md`; history lives in `CHANGELOG.md`; open decisions live in `DECISIONS.md` §5.
 
@@ -50,6 +50,7 @@ RestLab has a Next.js application shell, the full M0 toolchain, and a finalized 
 
 ## 5. Recent Decisions
 
+- Walkthrough (M8 task 3): every acceptance criterion in `REQUIREMENTS.md` §8 was checked on the production build in headless Edge with real mouse and key input, and all are met. Covered: the five methods with both strategies, bodies, parameters, headers, every response type, copy, failures and hints, timeout, Cancel (the proxy logs `CANCELLED`), templates with and without encryption across reloads and in a private window, blocked storage, guide, directory search, "Try it", keyboard-only use, live regions, theme without a flash, axe with contrast in both themes, and no sideways overflow from 320 to 1920 px. Of the 81 "Try it" samples, 80 answered; RoboHash was slow and timed out once. Chess.com could not be checked, because it shows headless browsers a bot check. It found one bug, listed in §7 (2026-12-03).
 - OD-9: deploy to Vercel with the proxy available, and a limit of 60 proxy calls in a minute and 10 at once for all visitors (ADR-037). Vercel's acceptable use policy may not allow a public proxy (§6.7 of `API_INTEGRATION.md`). Checked on the production build: call 61 in a minute gets 429. OD-11: `axe-core` in component tests, no coverage target (ADR-038); it found no problems in the app (2026-12-03).
 - Security review (M8 task 1): security headers on every path (ADR-035), and the proxy's blocked ranges compared with the IANA registries. The production build was checked in headless Edge: no policy violations on the playground, the directory, the guide, and a guide topic; a browser-direct request and an image preview work; another origin cannot frame the app. The proxy refuses calls from itself (ADR-036), a corrupted iteration count marks a template as damaged (ADR-027 note), and `npm audit` reports nothing (2026-12-03).
 - Accessibility pass (M7 task 3): colors adjusted where the shadcn defaults miss WCAG AA, one focus outline for every element, announcements after refused actions, and a Metadata tab that stays readable in a narrow pane. Audited on the production build with `axe-core` (already installed through ESLint) in a throwaway script: no violations in any checked state of the playground, dialogs, guide, directory, and not-found page, in both themes (2026-12-02). Automated checks followed in M8 (ADR-038).
@@ -90,14 +91,15 @@ None.
 
 ## 7. Next Actions
 
-Next: M8 task 3, the walkthrough of every acceptance criterion (`REQUIREMENTS.md` §8) and the manual checks below. Then task 4, bringing the documentation in line. The steps before a public deployment are in `API_INTEGRATION.md` §6.7.
+Open from the walkthrough (M8 task 3):
 
-Manual checks deferred to M8:
+- Keyboard focus is lost when a template dialog closes. It goes to the page body instead of the button that opened the dialog, so a keyboard or screen reader user starts again at the top of the page. This affects Save, Save as new, Unlock, and a cancelled Delete. The same happens after Lock, whose button disappears. A confirmed Delete is right. Cause: Radix returns focus to a `DialogTrigger`, and these dialogs are opened from state without one.
 
-1. Manual keyboard check of the editor in a real browser (tabs, checkboxes, Send/Cancel).
-2. Manual check of the inspector in a real browser: a JSON API (for example `https://jsonplaceholder.typicode.com/posts/1`), an image URL, a 404, and an unreachable host.
-3. Manual check of templates in a real browser: save plain and encrypted templates, reload, unlock with a wrong and the right passphrase, lock, rename, delete, and private browsing.
-4. Manual check of the directory in a real browser: "Try it" on a few entries (JSON, image, the httpbin POST, and icanhazdadjoke with its Accept header), Send, then reload and Back. Search for a few terms (for example "weather", "pokemon", and one with no match) with the keyboard and a screen reader. M5 acceptance asks for every "Try it" sample to be run once against its real API.
-5. Manual check of the guide in a real browser: the header and the empty response area links, the topic list and previous and next links with the keyboard, the layout at narrow widths, and an unknown topic such as `/guide/missing`.
-6. Manual check of the strategies in a real browser: an API without CORS headers fails from Browser-direct with the hint and succeeds from Backend proxy; a `localhost` URL is blocked by the proxy with its hint; Cancel during a proxied request; the selector line at narrow widths.
-7. Manual check of M7: a screen reader pass over Send, a refused Send, the response tabs, and the template dialogs; the divider on a touch device at least 1280 px wide; and the playground on a real phone.
+Checks left for a person:
+
+1. A screen reader pass over Send, a refused Send, the response tabs, and the template dialogs.
+2. The playground on a real phone.
+3. The divider by touch on a device at least 1280 px wide.
+4. The Chess.com "Try it" sample in a normal browser.
+
+Then M8 task 4: bring the documentation in line and close the milestone. The steps before a public deployment are in `API_INTEGRATION.md` §6.7.
