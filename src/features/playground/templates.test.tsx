@@ -244,6 +244,54 @@ describe("Loading templates (FR-03)", () => {
   });
 });
 
+describe("Editing after a template is loaded or saved (FR-03, FR-04)", () => {
+  test("sends the edited values after loading", async () => {
+    const { user, url, method, send, calls } = await savedThenReloaded("plain");
+    await user.click(templateButton("Create user"));
+
+    await user.selectOptions(method(), "PUT");
+    await user.type(url(), "/1");
+    await user.click(send());
+
+    expect(calls[0]?.request).toMatchObject({
+      url: "https://api.example.com/users/1",
+      method: "PUT",
+    });
+  });
+
+  test("sends the edited values after saving", async () => {
+    const { user, url, send, calls } = renderPlayground();
+    await screen.findByText(EMPTY_LIST);
+    await user.type(url(), "https://api.example.com/users");
+    await saveAs(user, "Users", "plain");
+
+    await user.type(url(), "/1");
+    expect(screen.getByText("· Modified")).toBeDefined();
+    await user.click(send());
+
+    expect(calls[0]?.request.url).toBe("https://api.example.com/users/1");
+  });
+
+  test("leaves no rows behind when the next template has fewer", async () => {
+    const { user, url, send, calls } = renderPlayground();
+    await screen.findByText(EMPTY_LIST);
+    await user.type(url(), "https://api.example.com/plain");
+    await saveAs(user, "No rows", "plain");
+    await user.click(screen.getByRole("button", { name: "Add parameter" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Parameter 1 name" }),
+      "page",
+    );
+    await saveAs(user, "One row", "plain", "Save as new");
+
+    await user.click(templateButton("No rows"));
+    await screen.findByText("No parameters added.");
+    await user.click(send());
+
+    expect(calls[0]?.request.params).toEqual([]);
+  });
+});
+
 describe("Encrypted templates after a reload (FR-03)", () => {
   test("asks for the passphrase and rejects a wrong one", async () => {
     const { user, url } = await savedThenReloaded({ passphrase: PASSPHRASE });

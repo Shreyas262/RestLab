@@ -22,6 +22,13 @@ import { tabToShowForErrors, type RequestTab } from "./first-error-tab";
 import { useExecution } from "./hooks/use-execution";
 import { SampleLoader } from "./sample-loader";
 
+/**
+ * A plain reset forgets every field and relies on a re-render to register them
+ * again. React Compiler memoizes `register`, so that never happens and the
+ * inputs would stay disconnected from the form.
+ */
+const KEEP_FIELDS = { keepFieldsRef: true } as const;
+
 interface PlaygroundProps {
   /** Injected by tests; the page uses the executor of the chosen strategy. */
   executor?: Executor;
@@ -51,14 +58,14 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
   );
 
   function loadRequest(request: RequestConfig, templateId: string | null) {
-    form.reset(request);
+    form.reset(request, KEEP_FIELDS);
     setLoadedId(templateId);
     setSaveError(null);
     setActiveTab(request.body.type === "none" ? "params" : "body");
   }
 
   function markSaved(id: string) {
-    form.reset(form.getValues());
+    form.reset(form.getValues(), KEEP_FIELDS);
     setLoadedId(id);
   }
 

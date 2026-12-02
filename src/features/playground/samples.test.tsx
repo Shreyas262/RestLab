@@ -40,6 +40,26 @@ describe("Try it samples (FR-09, ADR-029)", () => {
     );
   });
 
+  test("sends the edited request, not the sample", async () => {
+    openSample("jsonplaceholder");
+    const { url, user, send, calls } = renderPlayground();
+    await waitFor(() =>
+      expect(url().value).toBe("https://jsonplaceholder.typicode.com/posts"),
+    );
+
+    await user.clear(url());
+    await user.type(url(), "https://api.example.com/edited");
+    const value = screen.getByRole("textbox", { name: "Parameter 1 value" });
+    await user.clear(value);
+    await user.type(value, "7");
+    await user.click(send());
+
+    expect(calls[0]?.request).toMatchObject({
+      url: "https://api.example.com/edited",
+      params: [{ key: "userId", value: "7", enabled: true }],
+    });
+  });
+
   test("removes the parameter so a reload keeps the user's edits", async () => {
     openSample("jsonplaceholder");
     renderPlayground();
