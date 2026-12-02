@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function GuidePage() {
   return (
-    <main className="mx-auto max-w-7xl p-4 sm:p-8">
+    <main className="mx-auto max-w-page p-4 sm:p-8">
       <GuideIndex />
     </main>
   );

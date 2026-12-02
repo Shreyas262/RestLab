@@ -19,6 +19,7 @@ import { FinalUrlPreview } from "./components/final-url-preview";
 import { RequestBar } from "./components/request-bar";
 import { RequestTabs } from "./components/request-tabs";
 import { ResponseInspector } from "./components/response/response-inspector";
+import { SplitPane } from "./components/split-pane";
 import { StrategySelect } from "./components/strategy-select";
 import { DEFAULT_REQUEST } from "./default-request";
 import { tabToShowForErrors, type RequestTab } from "./first-error-tab";
@@ -102,43 +103,46 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
         onLoad={(id, request) => loadRequest(request, id)}
         onDetach={detachTemplate}
       />
-      <div className="flex min-w-0 flex-col gap-6">
-        <form
-          aria-label="Request"
-          noValidate
-          onSubmit={(event) => void onSubmit(event)}
-          className="flex flex-col gap-3"
-        >
-          <RequestBar
-            control={form.control}
-            register={form.register}
-            executing={state.status === "executing"}
-            onCancel={cancel}
-            actions={
-              <TemplateSaveActions
-                templates={templates}
-                loadedId={loaded?.id ?? null}
-                beginSave={beginSave}
-                onError={setSaveError}
-              />
-            }
-          />
-          <StrategySelect control={form.control} register={form.register} />
-          <LoadedTemplate
-            name={loaded?.name ?? null}
-            modified={isDirty}
-            saveError={saveError}
-          />
-          <FinalUrlPreview control={form.control} />
-          <RequestTabs
-            control={form.control}
-            register={form.register}
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-          />
-        </form>
-        <ResponseInspector state={state} />
-      </div>
+      <SplitPane
+        label="Request editor width"
+        start={
+          <form
+            aria-label="Request"
+            noValidate
+            onSubmit={(event) => void onSubmit(event)}
+            className="flex flex-col gap-3"
+          >
+            <RequestBar
+              control={form.control}
+              register={form.register}
+              executing={state.status === "executing"}
+              onCancel={cancel}
+              actions={
+                <TemplateSaveActions
+                  templates={templates}
+                  loadedId={loaded?.id ?? null}
+                  beginSave={beginSave}
+                  onError={setSaveError}
+                />
+              }
+            />
+            <StrategySelect control={form.control} register={form.register} />
+            <LoadedTemplate
+              name={loaded?.name ?? null}
+              modified={isDirty}
+              saveError={saveError}
+            />
+            <FinalUrlPreview control={form.control} />
+            <RequestTabs
+              control={form.control}
+              register={form.register}
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+            />
+          </form>
+        }
+        end={<ResponseInspector state={state} />}
+      />
     </div>
   );
 }

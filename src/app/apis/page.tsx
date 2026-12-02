@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function ApisPage() {
   return (
-    <main className="mx-auto max-w-7xl p-4 sm:p-8">
+    <main className="mx-auto max-w-page p-4 sm:p-8">
       <PublicApiDirectory />
     </main>
   );

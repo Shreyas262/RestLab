@@ -65,6 +65,7 @@ Template:
 | 031 | Proxy limits, redirects, and incoming checks                 | Accepted |
 | 032 | Run React Compiler in component tests                        | Accepted |
 | 033 | Apply the theme with an inline script before the first paint | Accepted |
+| 034 | In-house divider between editor and response                 | Accepted |
 
 ## 4. Records
 
@@ -398,6 +399,15 @@ Template:
 - Decision: The root layout renders a small constant script in `<head>`. It reads the `theme` cookie, or `prefers-color-scheme` when there is none, and sets the `dark` class on `<html>`. The Next.js 16.4 guide on preventing a flash before hydration recommends this for a theme cookie. The header has a select with System (the default), Light, and Dark. Light and Dark are stored for a year with `SameSite=Lax`; System deletes the cookie. While System is selected, the page follows changes of the operating system setting. No library is used. The code is in `src/features/theme/`.
 - Consequences: Every page stays prerendered. The script uses `dangerouslySetInnerHTML`, which is safe only because it is a constant; it must never contain user or response data. `<html>` has `suppressHydrationWarning`, because the script changes its class before React hydrates. A future Content-Security-Policy must allow the script by its hash. A nonce would need dynamic rendering. Without JavaScript the light theme is shown. Other open tabs pick up a new choice on their next load.
 - Alternatives considered: Reading the cookie on the server (no prerendering); a two-way toggle (no way back to the system setting); `next-themes` (stores the choice in `localStorage`, which ADR-018 ruled out, and replaces very little code); CSS `light-dark()` (newer than the browsers Next.js 16 targets).
+
+## ADR-034: In-house divider between editor and response
+
+- Status: Accepted
+- Date: 2026-12-02
+- Context: M7 needs a resizable split on wide screens and a stacked layout below that (`UI_UX_GUIDELINES.md` §2). `TECH_STACK.md` named `react-resizable-panels` as a likely dependency. With such a package, the stacked layout would be a second arrangement around it, and switching between two component trees would reset the editor and the response.
+- Decision: `SplitPane` in `features/playground` is a CSS grid whose two column widths come from custom properties. From 1280 px the panes are side by side with a divider; below that the same elements are stacked by CSS alone. The divider is a focusable `separator` with its position and limits: pointer dragging (mouse, touch, pen) through pointer capture, the arrow keys, Home and End, and a double-click back to the middle. Each pane keeps at least 30%. The position is not stored. The request bar follows the width of its pane with a container query, because the divider changes it without changing the window.
+- Consequences: No dependency. Resizing the window never loses state. The position returns to the middle on reload; remembering it would need a change of the storage rule (ADR-018, ADR-026). jsdom has no layout, so drag tests supply the sizes, and real dragging is checked in a browser.
+- Alternatives considered: `react-resizable-panels`; CSS `resize` (no keyboard use, and a handle only in the corner); a fixed split.
 
 ## 5. Open Decisions Register
 

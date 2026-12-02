@@ -167,6 +167,22 @@ describe("Playground keyboard use (NFR-06)", () => {
     );
   });
 
+  test("the divider comes after the editor and before the response", () => {
+    renderPlayground();
+    const divider = screen.getByRole("separator", {
+      name: "Request editor width",
+    });
+    const isBefore = (a: Element, b: Element) =>
+      (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+
+    expect(
+      isBefore(screen.getByRole("form", { name: "Request" }), divider),
+    ).toBe(true);
+    expect(
+      isBefore(divider, screen.getByRole("region", { name: "Response" })),
+    ).toBe(true);
+  });
+
   test("Enter in the URL field sends the request", async () => {
     const { user, url, executor } = renderPlayground();
 

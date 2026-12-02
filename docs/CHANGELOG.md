@@ -90,6 +90,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - Light and dark themes with a "Theme" select in the header: System (default), Light, or Dark. The choice is stored in the `theme` cookie, and choosing System deletes it. A script in `<head>` applies the theme before the first paint, so pages stay prerendered and do not flash (`src/features/theme/`). Scrollbars and native controls follow the theme.
 - A "Page not found" page that follows the chosen theme and links to the playground, the guide, and the public APIs. The built-in page followed the system setting only.
 - ADR-033; OD-8 resolved.
+- Resizable split layout in the playground: from 1280 px the editor and the response are side by side with a divider that can be dragged or moved with the keyboard (`split-pane.tsx`, ADR-034). Below that they are stacked as before. Nothing is reset when the window changes size.
 - `src/test/system-theme.ts`, a stand-in for `matchMedia` in jsdom tests, and tests for the theme script and select.
 
 ### Fixed
@@ -106,6 +107,8 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 
 ### Changed
 
+- The request bar follows the width of its pane: the buttons move below the method and URL when the pane is narrow, also on phones.
+- The header and every page share a maximum width of 100rem instead of 80rem.
 - The proxy validates incoming requests through `validateRequest`, with the same behavior.
 - `README.md` and `TECH_STACK.md` state the Node.js versions the tests need. The ADR index in `DECISIONS.md` lists every record again, and outdated statements in `ARCHITECTURE.md`, `UI_UX_GUIDELINES.md`, and `PROGRESS.md` are corrected.
 - Documentation location settled as root `docs/`, with application code under `src/` (ADR-001, ADR-002).

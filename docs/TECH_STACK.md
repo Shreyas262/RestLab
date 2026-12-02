@@ -18,7 +18,7 @@ Installed versions are the source of truth; check `package.json`. The current st
 
 ### Dependencies brought in by shadcn/ui
 
-`shadcn init` (CLI 4.23.0, run in M0) installed `radix-ui`, `cn` (shadcn's replacement for `clsx` and `tailwind-merge`), `class-variance-authority`, `lucide-react`, `tw-animate-css`, and `shadcn` (provides `shadcn/tailwind.css`). It also added the Geist font through `next/font/google`, which is downloaded at build time and self-hosted. Later components may add more, such as `react-resizable-panels` for the resizable layout. Each `init` or `add` that installs packages needs approval like any other dependency. Review the package list the CLI prints before accepting it.
+`shadcn init` (CLI 4.23.0, run in M0) installed `radix-ui`, `cn` (shadcn's replacement for `clsx` and `tailwind-merge`), `class-variance-authority`, `lucide-react`, `tw-animate-css`, and `shadcn` (provides `shadcn/tailwind.css`). It also added the Geist font through `next/font/google`, which is downloaded at build time and self-hosted. Later components may add more. The resizable layout is built without a package (ADR-034). Each `init` or `add` that installs packages needs approval like any other dependency. Review the package list the CLI prints before accepting it.
 
 ## 2. Application Architecture
 

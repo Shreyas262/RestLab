@@ -27,13 +27,19 @@ Use a resizable split layout:
 
 Users should be able to allocate space according to their current task.
 
-A saved-templates panel sits to the left of the request editor as a narrow sidebar (16rem), always open.
+The split starts at 1280 px (ADR-034). The divider can be dragged, or focused and moved with the arrow keys, Home, and End; a double-click returns it to the middle. Each side keeps at least 30%. The position is not remembered after a reload.
+
+The header and every page share one maximum width, 100rem (`max-w-page`), so their edges line up. Running text keeps a narrower reading width.
+
+A saved-templates panel sits to the left of the request editor as a narrow sidebar (16rem), always open. It appears from 1024 px, so between 1024 and 1280 px it stands beside the stacked editor and response.
 
 ### Tablet and Mobile
 
 Use a stacked layout instead of the desktop split. The saved-templates panel becomes a collapsible section above the request editor, collapsed by default.
 
 Ensure controls and response content remain usable without horizontal overflow.
+
+The request bar follows the width of its pane, not of the window: one row from 36rem, and below that the method and URL on one row with the buttons under them.
 
 ### Navigation
 
@@ -180,7 +186,7 @@ Optimize the interface for frequent API experimentation.
 
 Help for first-time users lives on its own pages, so the playground stays uncluttered (ADR-028).
 
-- **Guide** (`/guide`). Short pages at `/guide/<topic>`, each with one topic: sending a first request; parameters, headers, and body; reading the Overview, Body, and Metadata tabs; execution strategies and CORS; saved templates, storage, and encryption limits. Plain prose with short examples, a table of contents at `/guide`, and links between topics. Each topic page has the topic list beside the article on wide screens (above it on narrow ones), with the current topic marked by `aria-current="page"`, and previous and next links at the end. The guide describes the product as built, so it changes with the product. For example, it says the response is below the editor until M7 adds the split layout.
+- **Guide** (`/guide`). Short pages at `/guide/<topic>`, each with one topic: sending a first request; parameters, headers, and body; reading the Overview, Body, and Metadata tabs; execution strategies and CORS; saved templates, storage, and encryption limits. Plain prose with short examples, a table of contents at `/guide`, and links between topics. Each topic page has the topic list beside the article on wide screens (above it on narrow ones), with the current topic marked by `aria-current="page"`, and previous and next links at the end. The guide describes the product as built, so it changes with the product.
 - **Public APIs directory** (`/apis`). One entry per API: name, what it offers, base URL, whether it needs a key, whether it works browser-direct, when it was last checked, and the sample request (method and final URL). Entries are grouped by category, with a list of in-page category links at the top. A search field labelled "Search APIs" sits above the category links. It filters as the user types, matching the name, description, category, and base URL; case and accents are ignored, and every word must match. Categories without matches are hidden, together with their links. A status line gives the count ("81 APIs", "12 of 81 APIs match.") or "No APIs match “…”." and is the only live region. The query is not kept in the URL. Each entry has a "Try it" link that opens the playground with the sample request in the editor, and a documentation link that opens in a new tab. The sample is not sent automatically (ADR-029).
 - **Entry point.** Before the first Send, the empty response area shows "New here? Read the guide or try a public API," linking to both pages. The line sits below the status line, outside its live region, so the links are not announced.
 - The pages follow the same theme, typography, and accessibility rules as the playground.

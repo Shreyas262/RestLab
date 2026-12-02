@@ -85,6 +85,7 @@ React Testing Library. Query by role and label, as users do, which doubles as an
 - Request editor: add, edit, remove, enable, and disable parameter and header rows; final URL preview; body disabled for GET with content kept; validation messages appear; Send becomes Cancel while executing.
 - Execution states: initial, executing, success, HTTP error, execution failure, cancelled, processing error each render distinctly and not by color alone.
 - Editing after a template or sample is loaded, or after Save: the edited request is sent. Edits, loads, and locks while a save is still running are kept.
+- Split layout: the divider follows the pointer from where it was grabbed, moves with the keyboard, keeps its limits, and resets on a double-click. Real dragging, the stacked layout, and overflow need a browser.
 - No permanent loading state after failure, timeout, or cancel.
 - A result from an aborted request does not overwrite newer state.
 - Response inspector: three tabs, keyboard operable; Body tab for JSON, JSON above the display limit, text, image, invalid image data, empty, binary, and unparseable; copy action gives feedback.

@@ -45,6 +45,8 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* max-w-page: one maximum for the header and every page, so their edges line up. */
+  --container-page: 100rem;
 }
 
 /* color-scheme makes scrollbars and native controls follow the theme. */
