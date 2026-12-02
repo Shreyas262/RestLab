@@ -87,6 +87,10 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - Warnings on the Headers tab for headers the proxy drops, when Backend proxy is selected (`src/domain/request/proxy-headers.ts`).
 - React Compiler in component tests (ADR-032), with the dev dependencies `@rolldown/plugin-babel` 0.3.2 and `@babel/core` 7.29.13, and `src/test/compiler-probe.tsx` with a test that fails if the compiler stops running.
 - Template error code `INSECURE_PAGE`.
+- Light and dark themes with a "Theme" select in the header: System (default), Light, or Dark. The choice is stored in the `theme` cookie, and choosing System deletes it. A script in `<head>` applies the theme before the first paint, so pages stay prerendered and do not flash (`src/features/theme/`). Scrollbars and native controls follow the theme.
+- A "Page not found" page that follows the chosen theme and links to the playground, the guide, and the public APIs. The built-in page followed the system setting only.
+- ADR-033; OD-8 resolved.
+- `src/test/system-theme.ts`, a stand-in for `matchMedia` in jsdom tests, and tests for the theme script and select.
 
 ### Fixed
 

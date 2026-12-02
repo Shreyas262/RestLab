@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeSelect } from "@/features/theme/theme-select";
 import { GUIDE_PATH } from "../guide-topics";
 import { NavLink } from "./nav-link";
 
@@ -27,6 +28,9 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
+        <div className="ml-auto">
+          <ThemeSelect />
+        </div>
       </div>
     </header>
   );

@@ -93,7 +93,7 @@ React Testing Library. Query by role and label, as users do, which doubles as an
 - Template encryption (Node Web Crypto): round trip; the URL, headers, and body are absent from the stored record; a new salt per key and IV per encryption; wrong passphrase, altered ciphertext, and a ciphertext moved to another id are refused.
 - Templates UI: save with and without encryption, the plain-text warning, load fills the editor and every field stays editable, unlock and wrong passphrase, lock, Modified marker, rename, delete with confirmation, storage errors shown.
 - Guide and directory pages: render their topics and entries; the directory search filters entries and categories, announces the count, and says when nothing matches; every link in a guide topic points to an existing page or directory sample; an unknown topic is not found; "Try it" fills the editor without sending; the empty response area links to both pages.
-- Theme toggle: switches theme and writes the preference cookie.
+- Theme: the head script for each combination of system setting and cookie; the select applies and stores a choice, follows the system setting, and never applies the other theme while hydrating. jsdom has no `matchMedia`, so `src/test/setup.ts` installs the one in `src/test/system-theme.ts`.
 
 ### 4.5 End-to-end (future)
 

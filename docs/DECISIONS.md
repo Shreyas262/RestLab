@@ -64,6 +64,7 @@ Template:
 | 030 | Proxy transport with a validating `lookup`                   | Accepted |
 | 031 | Proxy limits, redirects, and incoming checks                 | Accepted |
 | 032 | Run React Compiler in component tests                        | Accepted |
+| 033 | Apply the theme with an inline script before the first paint | Accepted |
 
 ## 4. Records
 
@@ -236,6 +237,7 @@ Template:
 - Consequences: The theme must be applied before first paint to avoid a flash of the wrong theme. How to read the cookie under Cache Components (ADR-016), and whether a library is warranted, is open item OD-8, decided in M7. The cookie is not `HttpOnly` if client code must read it, and is never used for anything else.
 - Alternatives considered: System preference only, no toggle; `localStorage`.
 - Note (2026-11-27): ADR-026 adds user-saved templates in IndexedDB, so the cookie is no longer the only stored value. The cookie still holds only the theme.
+- Note (2026-12-02): OD-8 is resolved by ADR-033. The toggle is a select with System, Light, and Dark.
 
 ## ADR-019: Vitest with jsdom for component tests
 
@@ -388,14 +390,22 @@ Template:
 - Consequences: Component tests exercise the same memoization as the build. Any new `form.reset()` on a mounted form needs `keepFieldsRef`. The compiler version is the one the build uses, `babel-plugin-react-compiler`.
 - Alternatives considered: Opting the form components out with `"use no memo"` (easy to forget on a new field); controlled fields everywhere (more code and renders); only browser tests (Playwright is deferred).
 
+## ADR-033: Apply the theme with an inline script before the first paint
+
+- Status: Accepted
+- Date: 2026-12-02
+- Context: OD-8. The stored theme (ADR-018) must apply before the first paint. Reading the cookie on the server in the root layout would stop every page from being prerendered (ADR-016). React runs too late to prevent a flash.
+- Decision: The root layout renders a small constant script in `<head>`. It reads the `theme` cookie, or `prefers-color-scheme` when there is none, and sets the `dark` class on `<html>`. The Next.js 16.4 guide on preventing a flash before hydration recommends this for a theme cookie. The header has a select with System (the default), Light, and Dark. Light and Dark are stored for a year with `SameSite=Lax`; System deletes the cookie. While System is selected, the page follows changes of the operating system setting. No library is used. The code is in `src/features/theme/`.
+- Consequences: Every page stays prerendered. The script uses `dangerouslySetInnerHTML`, which is safe only because it is a constant; it must never contain user or response data. `<html>` has `suppressHydrationWarning`, because the script changes its class before React hydrates. A future Content-Security-Policy must allow the script by its hash. A nonce would need dynamic rendering. Without JavaScript the light theme is shown. Other open tabs pick up a new choice on their next load.
+- Alternatives considered: Reading the cookie on the server (no prerendering); a two-way toggle (no way back to the system setting); `next-themes` (stores the choice in `localStorage`, which ADR-018 ruled out, and replaces very little code); CSS `light-dark()` (newer than the browsers Next.js 16 targets).
+
 ## 5. Open Decisions Register
 
 This is the only list of open decisions. Other documents link here.
 
-| ID    | Decision                                              | Notes                                                                              | Decide in |
-| ----- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- | --------- |
-| OD-8  | Theme implementation                                  | Cookie read on server vs pre-paint script; Cache Components impact; library or not | M7        |
-| OD-9  | Deployment target and rate limiting                   | Must be in place before the proxy is public                                        | M8        |
-| OD-11 | Coverage reporting and automated accessibility checks | No numeric coverage target for the MVP                                             | M8        |
+| ID    | Decision                                              | Notes                                       | Decide in |
+| ----- | ----------------------------------------------------- | ------------------------------------------- | --------- |
+| OD-9  | Deployment target and rate limiting                   | Must be in place before the proxy is public | M8        |
+| OD-11 | Coverage reporting and automated accessibility checks | No numeric coverage target for the MVP      | M8        |
 
-Resolved: OD-3 (limit values), OD-4 (proxy request limits), and OD-5 (proxy content-type and origin checks) by ADR-031 on 2026-12-02; OD-2 (DNS rebinding transport) by ADR-030 on 2026-11-28; OD-12 ("Try it" hand-off) by ADR-029 on 2026-11-28; OD-1 (envelope and result field names) by the ADR-009 note on 2026-11-26; OD-10 (continuous integration) by ADR-022 on 2026-11-25; OD-6 (display threshold) by ADR-023 and OD-7 (binary display) by ADR-024 on 2026-11-27.
+Resolved: OD-8 (theme implementation) by ADR-033 on 2026-12-02; OD-3 (limit values), OD-4 (proxy request limits), and OD-5 (proxy content-type and origin checks) by ADR-031 on 2026-12-02; OD-2 (DNS rebinding transport) by ADR-030 on 2026-11-28; OD-12 ("Try it" hand-off) by ADR-029 on 2026-11-28; OD-1 (envelope and result field names) by the ADR-009 note on 2026-11-26; OD-10 (continuous integration) by ADR-022 on 2026-11-25; OD-6 (display threshold) by ADR-023 and OD-7 (binary display) by ADR-024 on 2026-11-27.

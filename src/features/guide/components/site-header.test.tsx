@@ -28,6 +28,11 @@ describe("site header (FR-09)", () => {
     ]);
   });
 
+  test("has the theme select (FR-08)", () => {
+    render(<SiteHeader />);
+    expect(screen.getByRole("combobox", { name: "Theme" })).toBeDefined();
+  });
+
   test("marks Guide as the current page on a guide topic", () => {
     navigation.pathname = "/guide/first-request";
     render(<SiteHeader />);

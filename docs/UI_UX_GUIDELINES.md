@@ -37,7 +37,7 @@ Ensure controls and response content remain usable without horizontal overflow.
 
 ### Navigation
 
-A slim header on every page holds the RestLab name and links to the Playground, the Guide, and the Public APIs directory (§11). The current page is marked with `aria-current="page"`.
+A slim header on every page holds the RestLab name and links to the Playground, the Guide, and the Public APIs directory (§11). The current page is marked with `aria-current="page"`. The theme select sits at the end of the header (§5). An unknown address shows a short "Page not found" page with links to the three main pages.
 
 ## 3. Request Editor
 
@@ -116,8 +116,8 @@ The inspector must handle empty bodies, parsing failures, and unsupported conten
 
 - Light and dark themes, both meeting the contrast requirements in §8.
 - The default follows the operating system preference.
-- A theme toggle is always visible in the page header. The user's choice is remembered in a cookie (ADR-018).
-- The correct theme is applied before first paint, with no flash of the other theme.
+- A select labelled "Theme" is always visible in the page header, with System (default), Light, and Dark. A choice applies at once and is remembered in a cookie (ADR-018). System follows the operating system setting, also when it changes while the page is open.
+- The correct theme is applied before first paint, with no flash of the other theme (ADR-033). Scrollbars and native controls follow it too.
 
 ## 6. Interaction and Feedback
 

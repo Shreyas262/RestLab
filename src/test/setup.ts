@@ -5,6 +5,7 @@ import {
   NOT_FOUND_ERROR,
   resetNavigation,
 } from "./next-navigation";
+import { fakeMatchMedia, resetSystemTheme } from "./system-theme";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
@@ -26,7 +27,11 @@ vi.mock("next/navigation", () => ({
 afterEach(() => {
   cleanup();
   resetNavigation();
+  resetSystemTheme();
 });
+
+// jsdom has no matchMedia; the theme select reads the system setting with it.
+Object.defineProperty(window, "matchMedia", { value: fakeMatchMedia });
 
 // jsdom has no ResizeObserver; Radix primitives such as Checkbox measure themselves with it.
 if (typeof globalThis.ResizeObserver === "undefined") {
