@@ -10,6 +10,7 @@ import { startUpstream } from "@/test/upstream-server";
 import { ProxyFailureError } from "./failure";
 import { handleExecute } from "./handle-execute";
 import type { LogProxyCall } from "./log";
+import { createRateLimiter } from "./rate-limit";
 import {
   createTransport,
   type SendHop,
@@ -54,7 +55,11 @@ function respond(
 }
 
 function setUp(send: SendHop = async () => respond()) {
-  return { send: vi.fn<SendHop>(send), log: vi.fn<LogProxyCall>() };
+  return {
+    send: vi.fn<SendHop>(send),
+    log: vi.fn<LogProxyCall>(),
+    limiter: createRateLimiter(),
+  };
 }
 
 function failureEnvelope(code: FailureCode) {
@@ -149,6 +154,55 @@ describe("handleExecute (FR-04, FR-06, NFR-05)", () => {
       expect(deps.log).toHaveBeenCalledExactlyOnceWith({ outcome: code });
     },
   );
+
+  test("refuses calls over the limit without sending anything", async () => {
+    const deps = {
+      ...setUp(),
+      limiter: createRateLimiter({ perMinute: 1 }),
+    };
+    await handleExecute(call(), deps);
+
+    const reply = await handleExecute(call(), deps);
+
+    expect(reply.status).toBe(429);
+    await expect(reply.json()).resolves.toEqual(
+      failureEnvelope("RATE_LIMITED"),
+    );
+    expect(deps.send).toHaveBeenCalledOnce();
+    expect(deps.log).toHaveBeenLastCalledWith({
+      outcome: "RATE_LIMITED",
+      host: "api.example.com",
+    });
+  });
+
+  test("does not count calls that the incoming checks refuse", async () => {
+    const deps = {
+      ...setUp(),
+      limiter: createRateLimiter({ perMinute: 1 }),
+    };
+    await handleExecute(call("{"), deps);
+
+    expect((await handleExecute(call(), deps)).status).toBe(200);
+  });
+
+  test.each<[string, SendHop]>([
+    ["a response", async () => respond()],
+    [
+      "a failure",
+      async () => {
+        throw new ProxyFailureError("TIMEOUT");
+      },
+    ],
+  ])("frees the place of a running call after %s", async (_name, send) => {
+    const deps = {
+      ...setUp(send),
+      limiter: createRateLimiter({ concurrent: 1 }),
+    };
+    await handleExecute(call(), deps);
+    await handleExecute(call(), deps);
+
+    expect(deps.send).toHaveBeenCalledTimes(2);
+  });
 
   test("refuses a call that the proxy makes to itself", async () => {
     const inner = setUp();

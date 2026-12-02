@@ -68,6 +68,8 @@ Template:
 | 034 | In-house divider between editor and response                 | Accepted |
 | 035 | Security headers without a script policy                     | Accepted |
 | 036 | A marker header stops the proxy from calling itself          | Accepted |
+| 037 | Deploy to Vercel, with a shared rate limit in the proxy      | Accepted |
+| 038 | axe checks in component tests, no coverage target            | Accepted |
 
 ## 4. Records
 
@@ -427,16 +429,31 @@ Template:
 - Date: 2026-12-03
 - Context: Once RestLab is public, its own address is an allowed destination, and the origin check lets callers outside a browser through. In a simulated test, one request of 1 MiB nested 14 proxy calls. The inner calls come from the server's own address, so they would also get around a rate limit per IP address.
 - Decision: The transport puts `RestLab-Proxy: 1` on every upstream request, including each redirect. The incoming checks refuse any call that has the header, with `FORBIDDEN_ORIGIN`. The header is on the list of headers the proxy drops, so a user cannot set or remove it, and the editor warns about it.
-- Consequences: The check does not depend on knowing RestLab's hostnames, and works for aliases, redirects, and other RestLab deployments. Every API called through the proxy sees the header. RestLab's pages can still be requested through the proxy. A relay in between that removes the header defeats the check, so rate limiting is still needed (OD-9).
+- Consequences: The check does not depend on knowing RestLab's hostnames, and works for aliases, redirects, and other RestLab deployments. Every API called through the proxy sees the header. RestLab's pages can still be requested through the proxy. A relay in between that removes the header defeats the check, so rate limiting is still needed (ADR-037).
 - Alternatives considered: Comparing the destination with the incoming `Host` (misses aliases); a configured list of own hostnames (needs a deployment target); the standard `Via` header (hosting platforms add it too, and some servers stop compressing when they see it).
+
+## ADR-037: Deploy to Vercel, with a shared rate limit in the proxy
+
+- Status: Accepted
+- Date: 2026-12-03
+- Context: OD-9. RestLab is a portfolio project, so hosting should be free or cheap. The proxy must not be public without a rate limit. Vercel, Render, Fly.io, Railway, Netlify, and Koyeb were compared.
+- Decision: The deployment target is Vercel, with the proxy available. The proxy allows 60 calls in a minute and 10 at once, for all visitors together, and refuses the rest with `RATE_LIMITED` (429). It counts only calls that passed the incoming checks. The counter is in memory in `src/server/proxy/rate-limit.ts`, with no dependency and no stored IP addresses. The client also shows a 429 without an envelope as `RATE_LIMITED`, because Vercel's firewall can answer before the proxy does.
+- Consequences: One visitor can use up the proxy's limit for everyone for up to a minute; browser-direct still works. Vercel can run several instances, each with its own counter, so a firewall rule per IP address is also needed. The steps before going public are in `API_INTEGRATION.md` §6.7. Vercel's acceptable use policy (read 2026-12-03) lists "Scrape, proxy, act as a VPN" among prohibited uses for all customers. A public request proxy may fall under it, and Vercel could suspend the project. Asking Vercel first, or leaving the proxy out of the public deployment, would remove that risk.
+- Alternatives considered: Render (free, one instance, no proxy ban found but the full policy could not be read, sleeps after 15 minutes); Fly.io (no general proxy ban, needs a card, and bills the whole month past $5 of usage); Railway and Netlify (both prohibit operating proxies); Koyeb (prohibits proxy anonymization services); a limit per IP address in the app (needs a trustworthy address from the host and shared storage).
+
+## ADR-038: axe checks in component tests, no coverage target
+
+- Status: Accepted
+- Date: 2026-12-03
+- Context: OD-11. Accessibility was audited once with `axe-core` in a throwaway script (M7), so a later change could undo it unnoticed. Coverage is not measured.
+- Decision: Component tests run `axe-core` on the playground in its main states, the template dialogs, the guide, the directory, and the not-found page. `axe-core` 4.14.1 is now a direct dev dependency; ESLint already installed the same version. A small helper, `src/test/axe.ts`, lists the problems. There is no coverage report and no numeric target.
+- Consequences: Missing names, wrong roles, and broken references fail the tests. axe accepts a placeholder as a field's name, so a missing label on such a field is not caught. jsdom has no layout, so the rules about color are off, and contrast, focus visibility, and reflow stay manual checks (`TESTING_STRATEGY.md` §7).
+- Alternatives considered: `vitest-axe` or `jest-axe` (a package around a few lines of code); axe in Playwright (end-to-end tests are deferred); a coverage threshold (rewards lines run instead of behavior checked).
 
 ## 5. Open Decisions Register
 
 This is the only list of open decisions. Other documents link here.
 
-| ID    | Decision                                              | Notes                                       | Decide in |
-| ----- | ----------------------------------------------------- | ------------------------------------------- | --------- |
-| OD-9  | Deployment target and rate limiting                   | Must be in place before the proxy is public | M8        |
-| OD-11 | Coverage reporting and automated accessibility checks | No numeric coverage target for the MVP      | M8        |
+None open.
 
-Resolved: OD-8 (theme implementation) by ADR-033 on 2026-12-02; OD-3 (limit values), OD-4 (proxy request limits), and OD-5 (proxy content-type and origin checks) by ADR-031 on 2026-12-02; OD-2 (DNS rebinding transport) by ADR-030 on 2026-11-28; OD-12 ("Try it" hand-off) by ADR-029 on 2026-11-28; OD-1 (envelope and result field names) by the ADR-009 note on 2026-11-26; OD-10 (continuous integration) by ADR-022 on 2026-11-25; OD-6 (display threshold) by ADR-023 and OD-7 (binary display) by ADR-024 on 2026-11-27.
+Resolved: OD-9 (deployment target and rate limiting) by ADR-037 and OD-11 (coverage and accessibility checks) by ADR-038 on 2026-12-03; OD-8 (theme implementation) by ADR-033 on 2026-12-02; OD-3 (limit values), OD-4 (proxy request limits), and OD-5 (proxy content-type and origin checks) by ADR-031 on 2026-12-02; OD-2 (DNS rebinding transport) by ADR-030 on 2026-11-28; OD-12 ("Try it" hand-off) by ADR-029 on 2026-11-28; OD-1 (envelope and result field names) by the ADR-009 note on 2026-11-26; OD-10 (continuous integration) by ADR-022 on 2026-11-25; OD-6 (display threshold) by ADR-023 and OD-7 (binary display) by ADR-024 on 2026-11-27.

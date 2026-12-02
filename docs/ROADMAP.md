@@ -44,7 +44,7 @@ Raise confidence before sharing the tool more widely.
 - End-to-end tests with Playwright.
 - Accessibility review beyond the baseline.
 - Performance work on large responses.
-- Proxy abuse protections appropriate to the chosen deployment (rate limits, quotas).
+- Proxy abuse protections for the deployment on Vercel (`API_INTEGRATION.md` §6.7).
 - Public deployment and a polished README.
 
 ## 6. Phase 4: Candidate Enhancements

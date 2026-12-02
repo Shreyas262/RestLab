@@ -12,7 +12,13 @@ export function renderPlayground(
   const user = userEvent.setup();
   const fake = controllableExecutor();
   const { unmount } = render(
-    <Playground executor={fake.executor} templateServices={templateServices} />,
+    // In a landmark, as on the page; axe reports content outside one.
+    <main>
+      <Playground
+        executor={fake.executor}
+        templateServices={templateServices}
+      />
+    </main>,
   );
 
   return {

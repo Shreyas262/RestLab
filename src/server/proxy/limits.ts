@@ -16,3 +16,8 @@ export const MAX_FORWARDED_HEADERS = 50;
 export const MAX_HEADER_VALUE_BYTES = 8 * 1024;
 /** Names and values of all forwarded headers together. */
 export const MAX_HEADERS_TOTAL_BYTES = 16 * 1024;
+
+// ADR-037. For all visitors together, in one server instance.
+export const MAX_CALLS_PER_MINUTE = 60;
+/** Each call can hold a response of several megabytes in memory. */
+export const MAX_CONCURRENT_CALLS = 10;

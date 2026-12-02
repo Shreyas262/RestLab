@@ -8,12 +8,21 @@ import {
 import { executeProxy } from "./execute-proxy";
 import { readIncomingRequest } from "./incoming";
 import { logProxyCall, type LogProxyCall, type ProxyLogEntry } from "./log";
+import { createRateLimiter, type RateLimiter } from "./rate-limit";
 import type { SendHop } from "./transport";
+
+const sharedLimiter = createRateLimiter();
+
+interface HandlerDeps {
+  send?: SendHop;
+  log?: LogProxyCall;
+  limiter?: RateLimiter;
+}
 
 /** Answers a call to `POST /api/execute` with an envelope (ADR-009). */
 export async function handleExecute(
   incoming: Request,
-  { send, log = logProxyCall }: { send?: SendHop; log?: LogProxyCall } = {},
+  { send, log = logProxyCall, limiter = sharedLimiter }: HandlerDeps = {},
 ): Promise<Response> {
   const entry: ProxyLogEntry = { outcome: "INTERNAL_ERROR" };
   let reply: Response;
@@ -22,13 +31,16 @@ export async function handleExecute(
     const checked = await readIncomingRequest(incoming);
     if (checked.ok) {
       entry.host = new URL(checked.request.url).hostname;
-      const envelope = await executeProxy(
-        checked.request,
-        incoming.signal,
-        send,
-      );
-      reply = toReply(envelope);
-      entry.outcome = envelope.ok ? "OK" : envelope.error.code;
+      const finish = limiter.start();
+      try {
+        const envelope: ProxyEnvelope = finish
+          ? await executeProxy(checked.request, incoming.signal, send)
+          : { ok: false, error: createFailure("RATE_LIMITED") };
+        reply = toReply(envelope);
+        entry.outcome = envelope.ok ? "OK" : envelope.error.code;
+      } finally {
+        finish?.();
+      }
     } else {
       reply = toReply({ ok: false, error: checked.failure }, checked.status);
       entry.outcome = checked.failure.code;

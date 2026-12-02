@@ -8,6 +8,7 @@ export const FAILURE_CODES = [
   "DESTINATION_BLOCKED",
   "UPSTREAM_UNREACHABLE",
   "TOO_MANY_REDIRECTS",
+  "RATE_LIMITED",
   "INTERNAL_ERROR",
 ] as const;
 
@@ -29,6 +30,7 @@ export const FAILURE_MESSAGES: Readonly<Record<FailureCode, string>> = {
   DESTINATION_BLOCKED: "This destination is not allowed through the proxy.",
   UPSTREAM_UNREACHABLE: "The proxy could not connect to the destination.",
   TOO_MANY_REDIRECTS: "The destination redirected too many times.",
+  RATE_LIMITED: "The proxy is handling too many requests right now.",
   INTERNAL_ERROR: "Something went wrong while running the request.",
 };
 

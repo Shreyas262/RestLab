@@ -93,6 +93,9 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - Resizable split layout in the playground: from 1280 px the editor and the response are side by side with a divider that can be dragged or moved with the keyboard (`split-pane.tsx`, ADR-034). Below that they are stacked as before. Nothing is reset when the window changes size.
 - `src/test/system-theme.ts`, a stand-in for `matchMedia` in jsdom tests, and tests for the theme script and select.
 - Security headers on every path: `X-Content-Type-Options: nosniff` and a Content-Security-Policy that stops other sites from framing the app (ADR-035).
+- A rate limit in the proxy: 60 calls in a minute and 10 at once for all visitors together, with the failure code `RATE_LIMITED` (429), a hint in the response area, and a note in the guide (ADR-037).
+- Accessibility checks with `axe-core` 4.14.1 in the component tests (ADR-038).
+- ADR-037 and ADR-038; OD-9 and OD-11 resolved. The deployment target is Vercel.
 
 ### Fixed
 

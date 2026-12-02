@@ -71,7 +71,7 @@ describe("executeThroughProxy (FR-04, FR-06, NFR-04)", () => {
     expect(JSON.parse(String(init?.body))).toEqual(request);
   });
 
-  test.each([200, 404, 500])(
+  test.each([200, 404, 429, 500])(
     "returns an upstream %i as a response with its parsed body",
     async (status) => {
       const response = proxied({
@@ -153,6 +153,16 @@ describe("executeThroughProxy (FR-04, FR-06, NFR-04)", () => {
 
     await expect(executeThroughProxy(makeRequest(), never)).resolves.toEqual(
       failure("INTERNAL_ERROR"),
+    );
+  });
+
+  test("maps a 429 that did not come from the proxy to RATE_LIMITED", async () => {
+    fetchMock.mockResolvedValue(
+      new Response("Too Many Requests", { status: 429 }),
+    );
+
+    await expect(executeThroughProxy(makeRequest(), never)).resolves.toEqual(
+      failure("RATE_LIMITED"),
     );
   });
 

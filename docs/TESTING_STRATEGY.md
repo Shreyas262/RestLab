@@ -26,6 +26,7 @@ This document defines what RestLab tests, with which tools, at which layer, and 
 | Static checks           | TypeScript strict mode, ESLint           | Present (`strict: true`) |
 | Formatting check        | Prettier                                 | Present (`format:check`) |
 | IndexedDB in tests      | `fake-indexeddb` (ADR-026)               | Present                  |
+| Accessibility checks    | `axe-core` (ADR-038)                     | Present                  |
 | Continuous integration  | GitHub Actions (ADR-022)                 | Present                  |
 
 Scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `format`, `format:check`, `test` (single run), `test:watch`.
@@ -74,6 +75,7 @@ The highest-priority tests in the project. Written before the endpoint is reacha
 - Incoming checks: wrong content type, cross-site `Sec-Fetch-Site` or `Origin`, a call the proxy made itself, oversized request.
 - Header policy: nothing forwarded from the incoming request; hop-by-hop headers stripped; no header values in logs.
 - Handler contract: invalid body returns `INVALID_REQUEST`; upstream errors return success envelopes; each failure code has its HTTP status; deeply nested JSON keeps its raw body; only `POST` exported.
+- Rate limit: calls in a minute and calls at once, a new minute, places freed after success and failure, and refused calls not counted.
 - Error messages leak no internal details.
 - Security headers: `src/app/security-headers.test.ts` checks the rule in `next.config.ts` (ADR-035).
 
@@ -97,6 +99,8 @@ React Testing Library. Query by role and label, as users do, which doubles as an
 - Templates UI: save with and without encryption, the plain-text warning, load fills the editor and every field stays editable, unlock and wrong passphrase, lock, Modified marker, rename, delete with confirmation, storage errors shown.
 - Guide and directory pages: render their topics and entries; the directory search filters entries and categories, announces the count, and says when nothing matches; every link in a guide topic points to an existing page or directory sample; an unknown topic is not found; "Try it" fills the editor without sending; the empty response area links to both pages.
 - Theme: the head script for each combination of system setting and cookie; the select applies and stores a choice, follows the system setting, and never applies the other theme while hydrating. jsdom has no `matchMedia`, so `src/test/setup.ts` installs the one in `src/test/system-theme.ts`.
+
+- Accessibility: `axe-core` finds no problems on the playground in its main states, the template dialogs, the guide, the directory, and the not-found page (`accessibility.test.tsx` in `features/playground` and `app`, ADR-038). The rules about color are off, because jsdom has no layout.
 
 ### 4.5 End-to-end (future)
 
@@ -162,4 +166,4 @@ Not all qualities are automated. Before the MVP is considered complete:
 
 ## 9. Open Items
 
-Tracked in `DECISIONS.md` §5 (OD-11 coverage and automated accessibility checks). Continuous integration was decided in ADR-022.
+None. Accessibility checks and coverage were decided in ADR-038, and continuous integration in ADR-022.

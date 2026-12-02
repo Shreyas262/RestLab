@@ -77,6 +77,7 @@ Following the Next.js 16.4 Vitest guide (ADR-019):
 - jsdom — DOM environment for component tests only.
 - `@testing-library/user-event` — realistic keyboard and pointer interactions, needed to test keyboard operability (added in M3).
 - `fake-indexeddb` — an in-memory IndexedDB for testing template storage in Node (ADR-026, added in M5).
+- `axe-core` — automated accessibility checks in component tests (ADR-038, added in M8).
 
 Optional, approved separately when first needed: `@testing-library/jest-dom` for DOM matchers.
 

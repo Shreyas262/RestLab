@@ -61,6 +61,9 @@ export function failureHint({
   if (failure.code === "DESTINATION_BLOCKED" && strategy === "proxy") {
     return "The proxy only reaches public addresses on ports 80 and 443. To call an API on localhost, a private network, or another port, send from Browser-direct.";
   }
+  if (failure.code === "RATE_LIMITED") {
+    return "All visitors share the proxy's limit. Wait a minute and try again, or send from Browser-direct.";
+  }
   return null;
 }
 

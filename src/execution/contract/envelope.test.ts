@@ -22,6 +22,7 @@ describe("proxy statuses (FR-06)", () => {
       INVALID_REQUEST: 400,
       FORBIDDEN_ORIGIN: 403,
       DESTINATION_BLOCKED: 403,
+      RATE_LIMITED: 429,
       TIMEOUT: 504,
       UPSTREAM_UNREACHABLE: 502,
       RESPONSE_TOO_LARGE: 502,

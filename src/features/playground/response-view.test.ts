@@ -39,9 +39,19 @@ describe("failureHint (FR-04, FR-06)", () => {
     expect(hint).toContain("send from Browser-direct");
   });
 
+  test("says what to do after RATE_LIMITED", () => {
+    const hint = failureHint(failureResult("RATE_LIMITED", "proxy"));
+
+    expect(hint).toContain("Wait a minute");
+    expect(hint).toContain("send from Browser-direct");
+  });
+
   test.each(
     FAILURE_CODES.filter(
-      (code) => code !== "NETWORK_ERROR" && code !== "DESTINATION_BLOCKED",
+      (code) =>
+        !["NETWORK_ERROR", "DESTINATION_BLOCKED", "RATE_LIMITED"].includes(
+          code,
+        ),
     ),
   )("has no hint for %s", (code) => {
     expect(failureHint(failureResult(code, "browser"))).toBeNull();

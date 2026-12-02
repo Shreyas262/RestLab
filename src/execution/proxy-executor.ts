@@ -1,7 +1,7 @@
 import type { FailureCode } from "@/domain/errors/failure-codes";
 import type { NormalizedResponse } from "@/domain/response/model";
 import { parseJson } from "@/domain/response/parse";
-import { proxyEnvelopeSchema } from "./contract/envelope";
+import { PROXY_FAILURE_STATUS, proxyEnvelopeSchema } from "./contract/envelope";
 import type { Executor } from "./contract/executor";
 import {
   failureResult,
@@ -39,6 +39,7 @@ export const executeThroughProxy: Executor = async (request, signal) => {
         : "NETWORK_ERROR";
 
   try {
+    let status: number;
     let text: string;
     try {
       const reply = await fetch(ENDPOINT, {
@@ -48,22 +49,33 @@ export const executeThroughProxy: Executor = async (request, signal) => {
         cache: "no-store",
         signal: controller.signal,
       });
+      status = reply.status;
       text = await reply.text();
     } catch {
       return failureResult(interruption(), "proxy");
     }
-    return readReply(text);
+    return readReply(text, status);
   } finally {
     clearTimeout(timer);
     signal.removeEventListener("abort", onCancel);
   }
 };
 
-/** The HTTP status is not needed: the envelope holds the outcome, and a reply without one is not from the proxy. */
-function readReply(text: string): ExecutionResult {
+/**
+ * The envelope holds the outcome. A reply without one is not from the proxy, and
+ * its status only tells whether the hosting platform's own rate limit answered.
+ */
+function readReply(text: string, status: number): ExecutionResult {
   const json = parseJson(text);
   const envelope = proxyEnvelopeSchema.safeParse(json.ok ? json.value : null);
-  if (!envelope.success) return failureResult("INTERNAL_ERROR", "proxy");
+  if (!envelope.success) {
+    return failureResult(
+      status === PROXY_FAILURE_STATUS.RATE_LIMITED
+        ? "RATE_LIMITED"
+        : "INTERNAL_ERROR",
+      "proxy",
+    );
+  }
 
   return envelope.data.ok
     ? responseResult(withParsedBody(envelope.data.response))

@@ -112,6 +112,7 @@ Every Failure result carries one code from this shared set. Both executors use t
 | `DESTINATION_BLOCKED`  | Destination failed the SSRF policy                                 | Proxy                                           |
 | `UPSTREAM_UNREACHABLE` | DNS, connection, or TLS failure upstream                           | Proxy                                           |
 | `TOO_MANY_REDIRECTS`   | Redirect limit exceeded                                            | Proxy                                           |
+| `RATE_LIMITED`         | Too many proxy calls, or a 429 from the hosting platform           | Proxy, proxy executor                           |
 | `INTERNAL_ERROR`       | Unexpected proxy failure, or a malformed reply from `/api/execute` | Proxy, proxy executor                           |
 
 `CANCELLED` is shown as a neutral "Request cancelled" state, not as an error.
@@ -154,23 +155,25 @@ The types are `ProxyEnvelope` and `PROXY_FAILURE_STATUS` in `src/execution/contr
 | `UPSTREAM_UNREACHABLE` | 502                                  |
 | `RESPONSE_TOO_LARGE`   | 502                                  |
 | `TOO_MANY_REDIRECTS`   | 502                                  |
+| `RATE_LIMITED`         | 429                                  |
 | `INTERNAL_ERROR`       | 500                                  |
 
 Messages must not reveal resolved IP addresses, internal hostnames, or stack traces. A blocked destination returns the same user-facing message regardless of why it was blocked.
 
-The proxy executor on the client maps both shapes into the same `ExecutionResult` the browser executor returns. A non-JSON or malformed reply from `/api/execute` itself (for example a platform error page) is mapped to `INTERNAL_ERROR`. The client shows its own message for a failure code, not the text in the reply.
+The proxy executor on the client maps both shapes into the same `ExecutionResult` the browser executor returns. A non-JSON or malformed reply from `/api/execute` itself (for example a platform error page) is mapped to `INTERNAL_ERROR`, or to `RATE_LIMITED` when its status is 429. The client shows its own message for a failure code, not the text in the reply.
 
 ### 6.3 Incoming request checks
 
 In order, before any upstream work:
 
 1. **Content type.** Require `Content-Type: application/json`, with optional parameters; otherwise `INVALID_REQUEST` (415). This forces a CORS preflight for cross-origin callers. The answer to it has no CORS headers, so the browser stops the call.
-2. **Origin.** Reject requests whose `Sec-Fetch-Site` header is present and not `same-origin`, or whose `Origin` header is present and does not match the request's `Host` (`FORBIDDEN_ORIGIN`). Host and port are compared, not the scheme, because TLS may end before the server. A deployment that rewrites `Host` needs this revisited (OD-9). This stops other websites from driving the proxy through visitors' browsers. It is not a substitute for rate limiting. A call with the `RestLab-Proxy` header is also refused with `FORBIDDEN_ORIGIN`, because the proxy sent it (§6.5, ADR-036).
+2. **Origin.** Reject requests whose `Sec-Fetch-Site` header is present and not `same-origin`, or whose `Origin` header is present and does not match the request's `Host` (`FORBIDDEN_ORIGIN`). Host and port are compared, not the scheme, because TLS may end before the server. A deployment that rewrites `Host` needs this revisited. This stops other websites from driving the proxy through visitors' browsers. It is not a substitute for rate limiting. A call with the `RestLab-Proxy` header is also refused with `FORBIDDEN_ORIGIN`, because the proxy sent it (§6.5, ADR-036).
 3. **Body size.** At most 1 MiB, counted while reading. A larger declared `Content-Length` is refused without reading the body.
 4. **Schema.** Re-validate with the shared Zod schema (ADR-006). Client-side validation is never trusted.
 5. **Request limits.** The final URL is at most 8,192 characters. At most 50 headers are forwarded, each value at most 8 KiB, and all names and values together at most 16 KiB. A derived `Content-Type` counts; stripped headers (§6.5) do not.
+6. **Rate limit.** At most 60 calls in a minute and 10 at once, for all visitors together (ADR-037, §6.7). Calls refused by the checks above do not count.
 
-A request that fails check 3, 4, or 5 gets `INVALID_REQUEST` (400). The values are in `src/server/proxy/limits.ts` (ADR-031).
+A request that fails check 3, 4, or 5 gets `INVALID_REQUEST` (400), and one over the rate limit gets `RATE_LIMITED` (429). The limits in check 5 are applied after the call is counted. The values are in `src/server/proxy/limits.ts` (ADR-031).
 
 ### 6.4 SSRF controls
 
@@ -224,7 +227,15 @@ The proxy blocks private and loopback destinations by design. A user who wants t
 
 ### 6.7 Abuse and deployment considerations
 
-Rate limiting, per-client quotas, and hosting-specific protections depend on where RestLab is deployed (open item OD-9). They must be decided and in place before the proxy is publicly exposed.
+The deployment target is Vercel (ADR-037). The proxy's own rate limit counts in memory, so each server instance has its own, and Vercel can run several. It protects one instance's memory and bandwidth; it is not a limit for the whole site.
+
+Before the proxy is public:
+
+1. Add a rate-limit rule per IP address for `/api/execute` in the Vercel firewall. The client shows its 429 as `RATE_LIMITED`.
+2. Handle Vercel's limit of 4.5 MB for responses that are not streamed. The proxy accepts 5 MB, and image data grows by a third in the envelope.
+3. Turn on request cancellation for the function (`supportsCancellation`). Without it, Cancel may not end the upstream call.
+4. Check on a preview deployment that the function sees the visitor's `Host`, which the origin check needs (§6.3).
+5. Settle the point about Vercel's acceptable use policy in ADR-037.
 
 ## 7. Public API Directory and Samples
 
@@ -237,7 +248,7 @@ Rate limiting, per-client quotas, and hosting-specific protections depend on whe
 
 ## 8. Open Decisions
 
-Tracked in one place: `DECISIONS.md` §5 (OD-9 concerns this document; OD-1 to OD-5 are resolved).
+Tracked in one place: `DECISIONS.md` §5 (none is open; OD-1 to OD-5 and OD-9 concerned this document).
 
 ## 9. References
 

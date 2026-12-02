@@ -73,6 +73,11 @@ export function StrategiesAndCors() {
           you about them on the Headers tab.
         </li>
         <li>
+          All visitors share a limit on how many requests it sends. Past the
+          limit, a request fails with <Code>RATE_LIMITED</Code>. Wait a minute
+          and try again, or use Browser-direct.
+        </li>
+        <li>
           The whole request passes through the RestLab server, including any
           token in its headers. The server doesn&apos;t store requests, and its
           log records only the API&apos;s host name and the outcome. Use
