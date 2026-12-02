@@ -87,7 +87,7 @@ Templates are the user's own saved requests (ADR-026). Behavior:
 - **Lock.** Lock forgets the key. A reload locks every template. Locking the loaded template detaches the editor from it: the editor keeps its content, and Save then creates a new template.
 - **Rename and delete.** Rename edits the name in place. Delete asks for confirmation and names the template.
 - **Errors.** A taken name appears under the name field in the save dialog. Other storage messages (unavailable, page not on HTTPS, full, limit of 50, not found) appear in the panel or on the loaded template line, near the action that caused them. Damaged records are counted, with a "Delete damaged records" action.
-- **Focus.** After a rename, focus returns to that entry's Rename button. After a delete, it moves to the panel heading.
+- **Focus.** After a rename, focus returns to that entry's Rename button. After a delete, also of damaged records, it moves to the panel heading. After Lock, it moves to that template.
 - Dialogs trap focus, close on Escape, and return focus to the control that opened them.
 
 ## 4. Response Inspector

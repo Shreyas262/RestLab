@@ -2,7 +2,10 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { templateFailure } from "@/domain/templates/errors";
 import { makeRequest, row } from "@/test/fixtures/requests";
-import { fakeTemplateServices } from "@/test/template-services";
+import {
+  fakeTemplateServices,
+  putDamagedRecord,
+} from "@/test/template-services";
 import { openTemplateStore } from "../template-store";
 import { useTemplates, type TemplateServices } from "./use-templates";
 
@@ -269,19 +272,7 @@ describe("useTemplates encrypted templates (FR-03)", () => {
 describe("useTemplates damaged records (FR-03)", () => {
   test("counts damaged records and removes them", async () => {
     const services = fakeTemplateServices();
-    const raw = services.factory.open("restlab", 1);
-    raw.onupgradeneeded = () =>
-      raw.result.createObjectStore("templates", { keyPath: "id" });
-    await new Promise<void>((resolve) => {
-      raw.onsuccess = () => {
-        const transaction = raw.result.transaction("templates", "readwrite");
-        transaction.objectStore("templates").put({ id: "broken" });
-        transaction.oncomplete = () => {
-          raw.result.close();
-          resolve();
-        };
-      };
-    });
+    await putDamagedRecord(services.factory);
 
     const hook = await renderTemplates(services);
     expect(hook.result.current.damaged).toBe(1);

@@ -22,6 +22,23 @@ export function fakeTemplateServices(
   };
 }
 
+/** Stores a record that fails validation. Call it before the store is opened. */
+export async function putDamagedRecord(factory: IDBFactory): Promise<void> {
+  const raw = factory.open("restlab", 1);
+  raw.onupgradeneeded = () =>
+    raw.result.createObjectStore("templates", { keyPath: "id" });
+  await new Promise<void>((resolve) => {
+    raw.onsuccess = () => {
+      const transaction = raw.result.transaction("templates", "readwrite");
+      transaction.objectStore("templates").put({ id: "broken" });
+      transaction.oncomplete = () => {
+        raw.result.close();
+        resolve();
+      };
+    };
+  });
+}
+
 /** Like `fakeTemplateServices`, but after `hold()` every create and update waits for `release()`. */
 export function holdableTemplateServices() {
   const services = fakeTemplateServices();

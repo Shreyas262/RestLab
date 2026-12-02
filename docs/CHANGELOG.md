@@ -99,6 +99,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 
 ### Fixed
 
+- Keyboard focus returns to the button that opened a template dialog when it closes. It went to the top of the page, because the dialogs are opened without a Radix trigger. Lock now moves focus to the template, and deleting damaged records moves it to the panel heading.
 - The proxy no longer accepts calls from itself. It marks every upstream request with `RestLab-Proxy: 1` and refuses calls that have the header (ADR-036).
 - An encrypted template with a corrupted iteration count is reported as damaged, instead of making the unlock dialog hang (ADR-027 note).
 - `npm audit` is clean: `cross-spawn` 7.1.2 and `shadcn` 4.23.1 with its `ts-morph` and `minimatch`, in the lockfile only.

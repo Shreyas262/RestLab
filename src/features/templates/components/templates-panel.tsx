@@ -75,7 +75,9 @@ export function TemplatesPanel({
   async function removeDamaged() {
     setActionError(null);
     const result = await templates.removeDamaged();
-    if (!result.ok) setActionError(result.error.message);
+    // The button is gone once nothing is damaged, so focus moves to the panel heading.
+    if (result.ok) headingRef.current?.focus();
+    else setActionError(result.error.message);
   }
 
   return (
@@ -233,6 +235,7 @@ function TemplateItem({
   onLock,
   onDelete,
 }: TemplateItemProps) {
+  const loadRef = useRef<HTMLButtonElement>(null);
   const renameRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -244,6 +247,7 @@ function TemplateItem({
       className={cn("flex items-center gap-1 rounded-lg", loaded && "bg-muted")}
     >
       <button
+        ref={loadRef}
         type="button"
         onClick={onLoad}
         aria-current={loaded ? "true" : undefined}
@@ -269,7 +273,14 @@ function TemplateItem({
         </span>
       </button>
       {template.encrypted && unlocked && (
-        <IconButton label={`Lock ${template.name}`} onClick={onLock}>
+        <IconButton
+          label={`Lock ${template.name}`}
+          onClick={() => {
+            // This button is gone once the template is locked.
+            loadRef.current?.focus();
+            onLock();
+          }}
+        >
           <LockIcon />
         </IconButton>
       )}

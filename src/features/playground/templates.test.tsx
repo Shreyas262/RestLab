@@ -6,6 +6,7 @@ import { PLAIN_TEXT_WARNING } from "@/features/templates/save-form";
 import {
   fakeTemplateServices,
   holdableTemplateServices,
+  putDamagedRecord,
 } from "@/test/template-services";
 import { renderPlayground } from "./test-utils";
 
@@ -569,6 +570,99 @@ describe("Focus after a refused template action (FR-03, NFR-06)", () => {
     await screen.findByText(message);
 
     await expectFocusedWithMessage(field, message);
+  });
+});
+
+describe("Focus after a template dialog or button is gone (FR-03, NFR-06)", () => {
+  async function expectFocusOn(element: () => HTMLElement) {
+    await waitFor(() => expect(document.activeElement).toBe(element()));
+  }
+  const button = (name: string) => () => screen.getByRole("button", { name });
+  const item = () => templateButton("Create user");
+
+  test.each([
+    ["Escape", (user: UserEvent) => user.keyboard("{Escape}")],
+    ["Cancel", (user: UserEvent) => user.click(button("Cancel")())],
+    ["Close", (user: UserEvent) => user.click(button("Close")())],
+  ])("the save dialog returns it to Save after %s", async (_name, close) => {
+    const { user } = renderPlayground();
+    await screen.findByText(EMPTY_LIST);
+    await openSaveDialog(user);
+
+    await close(user);
+
+    await expectFocusOn(button("Save"));
+  });
+
+  test("saving returns it to the button that opened the dialog", async () => {
+    const { user, url } = renderPlayground();
+    await screen.findByText(EMPTY_LIST);
+    await user.type(url(), "https://api.example.com/users");
+
+    await saveAs(user, "Users", "plain");
+    await expectFocusOn(button("Save"));
+
+    await saveAs(user, "Copy", "plain", "Save as new");
+    await expectFocusOn(button("Save as new"));
+  });
+
+  test("the unlock dialog returns it to the template, also after unlocking", async () => {
+    const { user } = await savedThenReloaded({ passphrase: PASSPHRASE });
+    await user.click(item());
+    await screen.findByRole("dialog");
+    await user.keyboard("{Escape}");
+    await expectFocusOn(item);
+
+    await user.click(item());
+    const dialog = await screen.findByRole("dialog");
+    await user.type(
+      within(dialog).getByLabelText("Passphrase"),
+      `${PASSPHRASE}{Enter}`,
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await expectFocusOn(item);
+  });
+
+  test("Lock moves it to the template", async () => {
+    const { user, url } = renderPlayground();
+    await screen.findByText(EMPTY_LIST);
+    await user.type(url(), "https://api.example.com/users");
+    await saveAs(user, "Create user", { passphrase: PASSPHRASE });
+
+    await user.click(button("Lock Create user")());
+
+    await expectFocusOn(item);
+  });
+
+  test("a cancelled delete returns it to Delete, a confirmed one to the heading", async () => {
+    const { user } = await savedThenReloaded("plain");
+    await user.click(button("Delete Create user")());
+    await screen.findByRole("alertdialog");
+    await user.keyboard("{Escape}");
+    await expectFocusOn(button("Delete Create user"));
+
+    await user.click(button("Delete Create user")());
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+    await screen.findByText(EMPTY_LIST);
+    await expectFocusOn(() =>
+      screen.getByRole("heading", { name: "Saved templates" }),
+    );
+  });
+
+  test("deleting damaged records moves it to the heading", async () => {
+    const services = fakeTemplateServices();
+    await putDamagedRecord(services.factory);
+    const { user } = renderPlayground(services);
+
+    await user.click(
+      await screen.findByRole("button", { name: "Delete damaged records" }),
+    );
+
+    await screen.findByText(EMPTY_LIST);
+    await expectFocusOn(() =>
+      screen.getByRole("heading", { name: "Saved templates" }),
+    );
   });
 });
 

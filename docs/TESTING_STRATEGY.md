@@ -89,6 +89,7 @@ React Testing Library. Query by role and label, as users do, which doubles as an
 - Execution states: initial, executing, success, HTTP error, execution failure, cancelled, processing error each render distinctly and not by color alone.
 - Editing after a template or sample is loaded, or after Save: the edited request is sent. Edits, loads, and locks while a save is still running are kept.
 - Refused actions: focus goes to the field, its message is tied to it, and it is announced, for Send, the save and unlock dialogs, and renaming.
+- Focus after a dialog closes or a button disappears: back to the control that opened the dialog, to the template after Lock, and to the panel heading after a delete.
 - Split layout: the divider follows the pointer from where it was grabbed, moves with the keyboard, keeps its limits, and resets on a double-click. Real dragging, the stacked layout, and overflow need a browser.
 - No permanent loading state after failure, timeout, or cancel.
 - A result from an aborted request does not overwrite newer state.
