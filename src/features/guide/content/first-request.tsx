@@ -47,8 +47,8 @@ export function FirstRequest() {
 
       <h2>3. Read the response</h2>
       <p>
-        The response appears on the right, or below the editor on a narrow
-        screen. A line at the top states the outcome in words:
+        The response appears below the editor. A line at the top states the
+        outcome in words:
       </p>
       <Example label="A successful response">
         Success: 200 OK · 143 ms · 292 bytes

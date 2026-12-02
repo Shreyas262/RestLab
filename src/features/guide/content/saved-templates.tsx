@@ -5,8 +5,9 @@ export function SavedTemplates() {
     <>
       <p>
         A template is a request you saved: the URL, method, parameters, headers,
-        and body. Templates are listed in the Saved templates panel, next to the
-        editor on a wide screen and above it on a narrow one.
+        body, and where it is sent from. Templates are listed in the Saved
+        templates panel, next to the editor on a wide screen and above it on a
+        narrow one.
       </p>
 
       <h2>Save a request</h2>

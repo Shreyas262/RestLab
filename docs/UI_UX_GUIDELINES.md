@@ -1,6 +1,6 @@
 # UI/UX Guidelines
 
-**Status:** Accepted · **Last reviewed:** 2026-11-28
+**Status:** Accepted · **Last reviewed:** 2026-12-02
 
 ## 1. Design Direction
 
@@ -80,7 +80,7 @@ Templates are the user's own saved requests (ADR-026). Behavior:
 - **Loaded template line.** Below the request bar: "Template: Users list", followed by "· Modified" in text when the editor differs from the saved version. Save errors appear on this line.
 - **Lock.** Lock forgets the key. A reload locks every template. Locking the loaded template detaches the editor from it: the editor keeps its content, and Save then creates a new template.
 - **Rename and delete.** Rename edits the name in place. Delete asks for confirmation and names the template.
-- **Errors.** A taken name appears under the name field in the save dialog. Other storage messages (unavailable, full, limit of 50, not found) appear in the panel or on the loaded template line, near the action that caused them. Damaged records are counted, with a "Delete damaged records" action.
+- **Errors.** A taken name appears under the name field in the save dialog. Other storage messages (unavailable, page not on HTTPS, full, limit of 50, not found) appear in the panel or on the loaded template line, near the action that caused them. Damaged records are counted, with a "Delete damaged records" action.
 - **Focus.** After a rename, focus returns to that entry's Rename button. After a delete, it moves to the panel heading.
 - Dialogs trap focus, close on Escape, and return focus to the control that opened them.
 
@@ -96,7 +96,7 @@ A one-line summary (outcome, status, duration, size) followed by the complete no
 
 ### Body
 
-The response body only. Formatted and highlighted JSON (plain text above 256 KB, with a note; ADR-023), plain text for textual types, a preview for raster images (ADR-024), an explicit empty state, and a "not displayed" message for other binary content. Copy button for textual bodies; it copies the text as shown (formatted JSON when formatted).
+The response body only. Formatted and highlighted JSON (plain text with a note above 256 KB or with extreme nesting; ADR-023), plain text for textual types, a preview for raster images (ADR-024), an explicit empty state, and a "not displayed" message for other binary content. Copy button for textual bodies; it copies the text as shown (formatted JSON when formatted).
 
 ### Metadata
 
@@ -180,7 +180,7 @@ Optimize the interface for frequent API experimentation.
 
 Help for first-time users lives on its own pages, so the playground stays uncluttered (ADR-028).
 
-- **Guide** (`/guide`). Short pages at `/guide/<topic>`, each with one topic: sending a first request; parameters, headers, and body; reading the Overview, Body, and Metadata tabs; execution strategies and CORS; saved templates, storage, and encryption limits. Plain prose with short examples, a table of contents at `/guide`, and links between topics. Each topic page has the topic list beside the article on wide screens (above it on narrow ones), with the current topic marked by `aria-current="page"`, and previous and next links at the end. The guide describes the product as built: the proxy strategy is described as planned until M6 ships it.
+- **Guide** (`/guide`). Short pages at `/guide/<topic>`, each with one topic: sending a first request; parameters, headers, and body; reading the Overview, Body, and Metadata tabs; execution strategies and CORS; saved templates, storage, and encryption limits. Plain prose with short examples, a table of contents at `/guide`, and links between topics. Each topic page has the topic list beside the article on wide screens (above it on narrow ones), with the current topic marked by `aria-current="page"`, and previous and next links at the end. The guide describes the product as built, so it changes with the product. For example, it says the response is below the editor until M7 adds the split layout.
 - **Public APIs directory** (`/apis`). One entry per API: name, what it offers, base URL, whether it needs a key, whether it works browser-direct, when it was last checked, and the sample request (method and final URL). Entries are grouped by category, with a list of in-page category links at the top. A search field labelled "Search APIs" sits above the category links. It filters as the user types, matching the name, description, category, and base URL; case and accents are ignored, and every word must match. Categories without matches are hidden, together with their links. A status line gives the count ("81 APIs", "12 of 81 APIs match.") or "No APIs match “…”." and is the only live region. The query is not kept in the URL. Each entry has a "Try it" link that opens the playground with the sample request in the editor, and a documentation link that opens in a new tab. The sample is not sent automatically (ADR-029).
 - **Entry point.** Before the first Send, the empty response area shows "New here? Read the guide or try a public API," linking to both pages. The line sits below the status line, outside its live region, so the links are not announced.
 - The pages follow the same theme, typography, and accessibility rules as the playground.

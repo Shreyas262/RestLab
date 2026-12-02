@@ -16,7 +16,7 @@ Both executors build the call from the same validated request model. Differences
 - The URL field holds the base URL. Query parameters are managed as rows (key, value, enabled) and merged into the final URL at execution time.
 - Parameters already present in the URL string are preserved. Duplicate keys are allowed, since many APIs accept repeated keys.
 - Disabled rows and rows with an empty key are skipped.
-- Keys and values are percent-encoded with `encodeURIComponent` when the final URL is built, so a space becomes `%20`, not `+`. New parameters are appended after any existing query string, which is kept as written.
+- Keys and values are percent-encoded with `encodeURIComponent` when the final URL is built, so a space becomes `%20`, not `+`. Half of a surrogate pair, which has no encoding, becomes U+FFFD. New parameters are appended after any existing query string, which is kept as written.
 - Only `http` and `https` are accepted. Any other scheme fails validation.
 - URLs containing credentials (`user:password@host`) fail validation in both strategies. Browser `fetch` rejects them, and the proxy must not forward them.
 - The editor shows the final URL, read-only, so the user can see exactly what will be called.
@@ -33,7 +33,7 @@ The body has a type: `none`, `json`, or `text`.
 
 ### 2.3 Headers
 
-- Users add, edit, remove, enable, and disable headers as rows. Names are trimmed and validated as HTTP header tokens (RFC 9110 §5.6.2). Values must not contain CR, LF, or NUL, which Fetch rejects. Disabled rows and rows with an empty name are skipped.
+- Users add, edit, remove, enable, and disable headers as rows. Names are trimmed and validated as HTTP header tokens (RFC 9110 §5.6.2). Values must not contain CR, LF, NUL, or characters outside Latin-1, which Fetch rejects. Disabled rows and rows with an empty name are skipped.
 - When a body is sent, `Content-Type` is derived from the body type (`json`: `application/json`, `text`: `text/plain`) unless the user sets one explicitly. A user-set value always wins.
 - **Browser-direct:** browsers refuse to set certain "forbidden" request headers (for example `Host`, `Cookie`, `Origin`). Validation warns when a configured header cannot be sent in this strategy rather than letting it fail silently. See MDN's "forbidden request header" list. In proxy mode the same kind of warning covers the headers the proxy drops (§6.5).
 - **Proxy:** only headers the user configured are forwarded. Nothing is copied from the incoming request to RestLab itself (§6.5).
@@ -95,7 +95,7 @@ HTML is text. It is displayed as text and never injected into the page (`ARCHITE
 ### 4.4 Large responses
 
 - Both strategies stop reading and return a `RESPONSE_TOO_LARGE` failure once the size limit of 5 MB (5 × 1024 × 1024 bytes; OD-3, decided 2026-11-26) is exceeded. The proxy enforces it regardless of what the client sends.
-- The display limit is separate: JSON above 256 KB is shown as plain text without formatting or highlighting (ADR-023).
+- The display limit is separate: JSON above 256 KB, or nested so deeply that its indentation would pass 4 Mi characters, is shown as plain text without formatting or highlighting (ADR-023).
 
 ## 5. Failure Codes and Error Mapping
 
@@ -201,8 +201,9 @@ Goal: the proxy must not be an unrestricted network relay (`SYSTEM_DESIGN.md` §
 8. **Redirects.** Followed by RestLab, at most 5. The full validation runs again on every `Location` target. The rules follow Fetch (ADR-031):
    - A 301 or 302 after a POST, and a 303 after any method but GET, becomes a GET without the body and its `Content-*` headers. Every other redirect keeps the method and body.
    - A redirect to another origin drops `Authorization` and `Cookie`, and later hops do not get them back. Other headers are kept, including custom API key headers.
+   - Raw non-ASCII bytes in `Location` are percent-encoded as they are, so a UTF-8 path stays intact.
    - A redirect without a usable `Location` is returned as the response. Bodies of followed redirects are not read.
-9. **Limits.** Enforce the timeout (§3) and response-size limit (§4.4) in the proxy regardless of what the client sends. One timeout covers DNS, every redirect, and the body. A response with more than five content encodings is refused.
+9. **Limits.** Enforce the timeout (§3) and response-size limit (§4.4) in the proxy regardless of what the client sends. One timeout covers DNS, every redirect, and the body. A response with more than five content encodings is refused, and so is a switch to another protocol (`101`), both with `UPSTREAM_UNREACHABLE`.
 10. **Logging.** One line per call that reaches the handler, with the outcome (`OK` or a failure code) and the requested host, for example `[proxy] TIMEOUT host=api.example.com`. A call refused by the incoming checks has no host. Never log paths, query strings, header values, bodies, or error details.
 
 ### 6.5 Header and credential handling
@@ -210,7 +211,7 @@ Goal: the proxy must not be an unrestricted network relay (`SYSTEM_DESIGN.md` §
 - Forward only user-configured headers. Never forward headers from the incoming request to RestLab (cookies, `Authorization`, `Host`, forwarding headers).
 - Strip hop-by-hop headers (`Connection` and every header it names, `Keep-Alive`, `Proxy-Authorization`, `Proxy-Connection`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`) and headers the transport controls (`Accept-Encoding`, `Content-Length`, `Expect`, `Host`).
 - The editor warns about stripped headers when the proxy strategy is selected. Both use the list in `src/domain/request/proxy-headers.ts`.
-- Repeated headers are combined into one, as Fetch does. A value that HTTP cannot carry, such as one with characters outside Latin-1, gives `INVALID_REQUEST`.
+- Repeated headers are combined into one, as Fetch does. A value that Node cannot send, such as one with a control character, gives `INVALID_REQUEST`.
 - The transport adds only `Host`, `Connection`, `Accept-Encoding`, `Content-Length`, and `User-Agent: RestLab`. The user's own `User-Agent` replaces the default, and the visitor's is never forwarded. It sends no default `Accept`.
 - Upstream `Set-Cookie` is returned only as data inside the envelope, so it has no effect on the RestLab origin.
 - The proxy stores nothing about requests. Saved templates live only in the user's browser (ADR-026) and are never sent to the server. The proxy sees a template's request only when the user sends it.

@@ -1,18 +1,18 @@
 # Tech Stack
 
-**Status:** Accepted · **Last reviewed:** 2026-11-28
+**Status:** Accepted · **Last reviewed:** 2026-12-02
 
 ## 1. Core Technologies
 
-| Area            | Technology   | Decision                                                         |
-| --------------- | ------------ | ---------------------------------------------------------------- |
-| Runtime         | Node.js      | 20.9 or later (Next.js 16 requirement). Developed on Node 24     |
-| Framework       | Next.js      | 16.4, App Router, React Compiler, Cache Components (ADR-016)     |
-| UI library      | React        | 19.3, as paired with the Next.js release                         |
-| Language        | TypeScript   | 5.9, strict mode                                                 |
-| Styling         | Tailwind CSS | v4 through `@tailwindcss/postcss` (ADR-003)                      |
-| Components      | shadcn/ui    | Radix base, `radix-nova` style, neutral base color, Lucide icons |
-| Package manager | npm          | Use `package-lock.json` for dependency consistency               |
+| Area            | Technology   | Decision                                                                                                                         |
+| --------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime         | Node.js      | 20.9 or later (Next.js 16 requirement) to run the app; 22.22.2 or 24.15 and later for the tests (jsdom 31). Developed on Node 24 |
+| Framework       | Next.js      | 16.4, App Router, React Compiler, Cache Components (ADR-016)                                                                     |
+| UI library      | React        | 19.3, as paired with the Next.js release                                                                                         |
+| Language        | TypeScript   | 5.9, strict mode                                                                                                                 |
+| Styling         | Tailwind CSS | v4 through `@tailwindcss/postcss` (ADR-003)                                                                                      |
+| Components      | shadcn/ui    | Radix base, `radix-nova` style, neutral base color, Lucide icons                                                                 |
+| Package manager | npm          | Use `package-lock.json` for dependency consistency                                                                               |
 
 Installed versions are the source of truth; check `package.json`. The current state of installation is in `PROGRESS.md`.
 
@@ -72,6 +72,7 @@ Following the Next.js 16.4 Vitest guide (ADR-019):
 
 - Vitest — test runner and unit tests.
 - `@vitejs/plugin-react` — Vitest integration. The `@/` alias resolves through Vite's native `resolve.tsconfigPaths` (ADR-019 note).
+- `@rolldown/plugin-babel` and `@babel/core` — run React Compiler in component tests, as the build does (ADR-032).
 - React Testing Library (`@testing-library/react`, `@testing-library/dom`) — component tests.
 - jsdom — DOM environment for component tests only.
 - `@testing-library/user-event` — realistic keyboard and pointer interactions, needed to test keyboard operability (added in M3).

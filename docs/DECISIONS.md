@@ -1,6 +1,6 @@
 # Decisions
 
-**Status:** Living document · **Last reviewed:** 2026-11-28
+**Status:** Living document · **Last reviewed:** 2026-12-02
 
 ## 1. Purpose
 
@@ -57,6 +57,13 @@ Template:
 | 023 | Plain text above a 256 KB display limit                      | Accepted |
 | 024 | Preview raster image responses                               | Accepted |
 | 025 | Format JSON from the raw text, not the parsed value          | Accepted |
+| 026 | User-saved request templates in IndexedDB                    | Accepted |
+| 027 | Optional passphrase encryption per template                  | Accepted |
+| 028 | In-app guide and public API directory                        | Accepted |
+| 029 | "Try it" uses a search parameter                             | Accepted |
+| 030 | Proxy transport with a validating `lookup`                   | Accepted |
+| 031 | Proxy limits, redirects, and incoming checks                 | Accepted |
+| 032 | Run React Compiler in component tests                        | Accepted |
 
 ## 4. Records
 
@@ -276,6 +283,7 @@ Template:
 - Decision: JSON bodies whose decoded size (ADR-014) is at most 256 KB (256 × 1024 bytes) are formatted and highlighted. Above that, the raw text is shown as plain text with a note saying why. The limit is `FORMAT_LIMIT_BYTES` in `src/domain/response/display.ts`.
 - Consequences: Large bodies stay readable and copyable, just unformatted. The limit is measured on the same byte count as the size shown to the user.
 - Alternatives considered: 1 MB, which risks freezing the page; 256 KB with a "Format anyway" button.
+- Note (2026-12-02): A second limit covers nesting. Indentation grows with the square of the depth, so 20 KB of nested brackets formatted to 200 million characters and 40 KB made the page throw. JSON whose indentation would pass 4 Mi characters (`MAX_FORMATTED_LENGTH`) is shown as plain text with its own note.
 
 ## ADR-024: Preview raster image responses
 
@@ -370,6 +378,15 @@ Template:
 - Consequences: The exact rules are in `API_INTEGRATION.md` §6.3 to §6.5. Five redirects leave room for a move to HTTPS, a canonical host, and a trailing slash. A custom API key header follows a cross-origin redirect, as it does in a browser. The origin check depends on `Host`, so a deployment that rewrites it must revisit the check (OD-9). It does not stop callers outside a browser, which is what rate limiting is for. The proxy sends no default `User-Agent`, so an API that requires one refuses the request unless the user sets it.
 - Alternatives considered: 3 redirects (too few for common chains); returning redirects to the user without following them (differs from browser-direct); a configured allowed origin (needs a deployment target, OD-9); decoding embedded IPv4 addresses (more code for address forms that public APIs do not use).
 - Note (2026-12-02): The proxy now sends `User-Agent: RestLab` unless the user sets their own. Some APIs refuse a request without one, and browsers always send one, so the same request could work browser-direct and fail through the proxy. The value is fixed; the visitor's `User-Agent` is never forwarded.
+
+## ADR-032: Run React Compiler in component tests
+
+- Status: Accepted
+- Date: 2026-12-02
+- Context: The build compiles components with React Compiler (ADR-004), but Vitest ran them uncompiled. This hid a serious bug. `form.reset()` in React Hook Form forgets every field and relies on the next render to register them again. The compiler memoizes `register`, so after loading a template or sample, or after Save, the inputs were no longer connected to the form: the editor showed the user's edits and Send sent the old request. Every test passed.
+- Decision: The `dom` project in `vitest.config.mts` runs React Compiler through `reactCompilerPreset` from `@vitejs/plugin-react`. This needs the dev dependencies `@rolldown/plugin-babel` and `@babel/core`. `src/app/` is left out, because tests call async Server Component pages outside a render, where compiled code cannot run. `src/test/compiler-probe.test.tsx` fails if the compiler stops running. Every form reset in the playground passes `keepFieldsRef: true`, which keeps the fields registered.
+- Consequences: Component tests exercise the same memoization as the build. Any new `form.reset()` on a mounted form needs `keepFieldsRef`. The compiler version is the one the build uses, `babel-plugin-react-compiler`.
+- Alternatives considered: Opting the form components out with `"use no memo"` (easy to forget on a new field); controlled fields everywhere (more code and renders); only browser tests (Playwright is deferred).
 
 ## 5. Open Decisions Register
 

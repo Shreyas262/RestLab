@@ -85,9 +85,25 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - Strategy selector "Send from" in the request editor (`strategy-select.tsx`): Browser-direct by default, or Backend proxy. `src/execution/execute-request.ts` runs the executor of the chosen strategy and never falls back to the other.
 - Hints after a browser-direct `NETWORK_ERROR` (CORS), a proxy `NETWORK_ERROR` (the RestLab server did not answer), and a proxy `DESTINATION_BLOCKED` (public addresses on ports 80 and 443 only), with a link to the guide.
 - Warnings on the Headers tab for headers the proxy drops, when Backend proxy is selected (`src/domain/request/proxy-headers.ts`).
+- React Compiler in component tests (ADR-032), with the dev dependencies `@rolldown/plugin-babel` 0.3.2 and `@babel/core` 7.29.13, and `src/test/compiler-probe.tsx` with a test that fails if the compiler stops running.
+- Template error code `INSECURE_PAGE`.
+
+### Fixed
+
+- After loading a template or a "Try it" sample, or after Save, the production build disconnected the editor from the form. The URL field was empty after a load, and Send sent the old request instead of the user's edits.
+- Working on while a save is still running is safe. An edit made meanwhile stays marked as modified, and a template loaded meanwhile stays loaded. Before, the editor could be attached to the saved template with the other one's content, and the next Save would overwrite it.
+- A small but deeply nested JSON response no longer breaks the page. It is shown as plain text with a note (ADR-023 note).
+- A proxied request no longer waits forever when the destination answers `101 Switching Protocols`. It fails with `UPSTREAM_UNREACHABLE`.
+- Header values with characters outside Latin-1 are reported next to the field before sending, instead of failing as `NETWORK_ERROR` with a CORS hint.
+- On a page without HTTPS, where browsers leave out Web Crypto, saving a template says why it is not possible instead of doing nothing.
+- Half of a surrogate pair in a parameter no longer breaks the final URL preview.
+- The proxy follows redirects whose `Location` has raw UTF-8 characters, and reads `deflate` bodies without a zlib header, as browsers do.
+- The guide says where the response appears today, and that templates keep the strategy.
 
 ### Changed
 
+- The proxy validates incoming requests through `validateRequest`, with the same behavior.
+- `README.md` and `TECH_STACK.md` state the Node.js versions the tests need. The ADR index in `DECISIONS.md` lists every record again, and outdated statements in `ARCHITECTURE.md`, `UI_UX_GUIDELINES.md`, and `PROGRESS.md` are corrected.
 - Documentation location settled as root `docs/`, with application code under `src/` (ADR-001, ADR-002).
 - Tailwind integration moved from `@tailwindcss/turbopack` to `@tailwindcss/postcss` (ADR-003); the `turbopack.rules` CSS entry was removed from `next.config.ts`. Rationale corrected on 2026-11-24.
 - Path alias `@/*` now points at `./src/*` (ADR-001).
@@ -125,6 +141,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 
 ### Removed
 
+- Unused code: `isFailureCode` and the types `ProxySuccessEnvelope`, `ProxyFailureEnvelope`, `EncryptionParams`, and `StorageChoice`.
 - Dev dependency `@tailwindcss/turbopack`.
 - The temporary `execution-output` component and its test, replaced by the response inspector.
 - Generic presets and the preset picker from the plan (ADR-026, ADR-028).

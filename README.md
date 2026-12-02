@@ -6,7 +6,7 @@ Status: in development. See [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Requirements
 
-- Node.js 20.9 or later (developed on Node 24)
+- Node.js 22.22.2 or later, or 24.15 or later (developed on Node 24). The app itself runs on 20.9, but the tests do not
 - npm
 
 ## Setup

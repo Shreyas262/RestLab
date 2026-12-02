@@ -1,6 +1,6 @@
 # Testing Strategy
 
-**Status:** Accepted · **Last reviewed:** 2026-11-28
+**Status:** Accepted · **Last reviewed:** 2026-12-02
 **Depends on:** `TECH_STACK.md` §7, `ARCHITECTURE.md` §12, `REQUIREMENTS.md`, `API_INTEGRATION.md`
 
 ## 1. Purpose
@@ -30,7 +30,7 @@ This document defines what RestLab tests, with which tools, at which layer, and 
 
 Scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `format`, `format:check`, `test` (single run), `test:watch`.
 
-Vitest environments: Node for domain, execution, and server tests; jsdom only for component tests. Vitest does not support async Server Components, so those are left to end-to-end tests.
+Vitest environments: Node for domain, execution, and server tests; jsdom only for component tests. Component tests run code compiled by React Compiler, as in the build (ADR-032). Vitest does not support async Server Components, so those are left to end-to-end tests.
 
 ## 4. Test Layers
 
@@ -43,7 +43,7 @@ Pure unit tests, no mocks needed.
 - Response normalization and classification: JSON, text, image, empty, binary, missing content type, charset decoding.
 - Parsing: valid JSON, malformed JSON (raw body and metadata kept), empty body.
 - Error categories and failure codes: each maps to the correct category.
-- JSON highlighter tokenizer: correct tokens for every JSON value type; output contains text only; formatting keeps large numbers and duplicate keys as received.
+- JSON highlighter tokenizer: correct tokens for every JSON value type; output contains text only; formatting keeps large numbers and duplicate keys as received, and gives up on extreme nesting.
 - Display limit and base64 helpers.
 - Templates: stored-template schemas accept plain and encrypted records, accept unfinished requests, and reject malformed records; name rules and sorting.
 - Public API directory: every "Try it" sample passes the request schema; search matches name, description, category, and base URL, ignores case and accents, and requires every word.
@@ -84,6 +84,7 @@ React Testing Library. Query by role and label, as users do, which doubles as an
 
 - Request editor: add, edit, remove, enable, and disable parameter and header rows; final URL preview; body disabled for GET with content kept; validation messages appear; Send becomes Cancel while executing.
 - Execution states: initial, executing, success, HTTP error, execution failure, cancelled, processing error each render distinctly and not by color alone.
+- Editing after a template or sample is loaded, or after Save: the edited request is sent. Edits, loads, and locks while a save is still running are kept.
 - No permanent loading state after failure, timeout, or cancel.
 - A result from an aborted request does not overwrite newer state.
 - Response inspector: three tabs, keyboard operable; Body tab for JSON, JSON above the display limit, text, image, invalid image data, empty, binary, and unparseable; copy action gives feedback.
@@ -125,6 +126,7 @@ Keep this table current when requirements change. Test names reference the requi
 - The extension selects the environment (Vitest projects in `vitest.config.mts`): `*.test.ts` runs in Node, `*.test.tsx` runs in jsdom with `src/test/setup.ts`. Hook and component tests use `.tsx`.
 - Test files import `describe`, `test`, and `expect` from `vitest`; globals are off.
 - Every top-level `describe`, and every `test` outside a `describe`, ends with the requirement IDs it covers in parentheses, for example `describe("buildFinalUrl (FR-01)", …)`. The IDs then appear in every full test name and in Vitest output.
+- `src/app/` and test files are not compiled by React Compiler in tests, because tests call async pages outside a render. `src/test/compiler-probe.test.tsx` fails if the compiler stops running.
 - Shared fixtures (sample responses, request configs) live in `src/test/`. Fixtures represent realistic API output, including large, malformed, and empty payloads.
 - No snapshot tests for large rendered output. Assert on specific content.
 - No arbitrary time delays. Use fake timers for timeout and duration tests.
@@ -144,7 +146,6 @@ Not all qualities are automated. Before the MVP is considered complete:
 - Resize and device check at desktop, tablet, and mobile widths.
 - Behavior against the real directory APIs, once each, to confirm every "Try it" sample still works. This is a manual check, not part of the automated suite.
 - Templates in a real browser: plain and encrypted templates survive a reload, encrypted ones ask for the passphrase again, and private browsing shows the unavailable message if storage is blocked.
-
 - The proxy endpoint on a production build: an HTTPS request succeeds, `GET` is refused, and a client that disconnects ends the upstream call (logged as `CANCELLED`).
 
 ## 8. Definition of Done for a Milestone or Feature
