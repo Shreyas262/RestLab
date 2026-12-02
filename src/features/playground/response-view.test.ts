@@ -11,6 +11,7 @@ import {
   formatBytes,
   formatDuration,
   OVER_LIMIT_NOTE,
+  TOO_NESTED_NOTE,
   overviewValue,
   statusLabel,
 } from "./response-view";
@@ -120,6 +121,18 @@ describe("bodyView (FR-05, FR-06, NFR-04)", () => {
       kind: "text",
       text: '{"a":1}',
       note: OVER_LIMIT_NOTE,
+    });
+  });
+
+  test("shows JSON that is nested too deeply as plain text with a note", () => {
+    const rawBody = "[".repeat(20_000) + "]".repeat(20_000);
+    const view = bodyView(
+      makeResponse({ bodyClass: "json", rawBody, sizeBytes: rawBody.length }),
+    );
+    expect(view).toEqual({
+      kind: "text",
+      text: rawBody,
+      note: TOO_NESTED_NOTE,
     });
   });
 

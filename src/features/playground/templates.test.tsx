@@ -392,6 +392,21 @@ describe("Renaming and deleting templates (FR-03)", () => {
 });
 
 describe("Template storage problems (FR-03)", () => {
+  test("says why saving is not possible on a page without HTTPS", async () => {
+    const { user } = renderPlayground({
+      openStore: () => Promise.resolve(templateFailure("INSECURE_PAGE")),
+      iterations: 1,
+    });
+    await screen.findByText(/^Saved templates need a secure page/);
+
+    const dialog = await openSaveDialog(user);
+    await fillSaveDialog(user, dialog, "Users", "plain");
+
+    expect((await within(dialog).findByRole("alert")).textContent).toContain(
+      "Saved templates need a secure page",
+    );
+  });
+
   test("explains when storage is unavailable", async () => {
     renderPlayground({
       openStore: () => Promise.resolve(templateFailure("STORAGE_UNAVAILABLE")),

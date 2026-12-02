@@ -1,5 +1,5 @@
 import { IDBFactory } from "fake-indexeddb";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { MAX_TEMPLATES } from "@/domain/templates/model";
 import { makePlainTemplate } from "@/test/fixtures/templates";
 import { makeRequest } from "@/test/fixtures/requests";
@@ -45,6 +45,17 @@ afterEach(() => {
 });
 
 describe("openTemplateStore (FR-03)", () => {
+  test("reports a page without Web Crypto, as over plain HTTP", async () => {
+    vi.stubGlobal("crypto", {});
+    const opened = await openTemplateStore(factory);
+    vi.unstubAllGlobals();
+
+    expect(opened).toMatchObject({
+      ok: false,
+      error: { code: "INSECURE_PAGE" },
+    });
+  });
+
   test("reports that storage is unavailable without IndexedDB", async () => {
     expect(await openTemplateStore(null)).toMatchObject({
       ok: false,

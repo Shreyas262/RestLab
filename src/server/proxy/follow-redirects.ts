@@ -53,10 +53,21 @@ function redirectTarget(response: UpstreamResponse, current: URL): URL | null {
   if (location === undefined) return null;
 
   try {
-    return new URL(location, current);
+    return new URL(encodeRawBytes(location), current);
   } catch {
     return null;
   }
+}
+
+/**
+ * Node reads header bytes as Latin-1 characters. Encoding each one gives the URL
+ * parser the bytes the server sent, usually UTF-8, instead of those characters.
+ */
+function encodeRawBytes(location: string): string {
+  return location.replace(
+    /[\u0080-\u00ff]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
 }
 
 function nextHop(

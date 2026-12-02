@@ -90,6 +90,17 @@ describe("validateRequest: headers (FR-01)", () => {
     expect(pathsFor(request)).toEqual(["headers.0.value", "headers.1.value"]);
   });
 
+  test("rejects header values that HTTP cannot carry, and keeps Latin-1 ones", () => {
+    const request = makeRequest({
+      headers: [
+        row("X-A", "price \u2192 10"),
+        row("X-B", "\u{1f600}"),
+        row("X-C", "caf\u00e9"),
+      ],
+    });
+    expect(pathsFor(request)).toEqual(["headers.0.value", "headers.1.value"]);
+  });
+
   test("ignores disabled rows and rows with an empty name", () => {
     const request = makeRequest({
       headers: [

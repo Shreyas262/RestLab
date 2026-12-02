@@ -1,3 +1,5 @@
+import { MAX_FORMATTED_LENGTH } from "./display";
+
 export type JsonTokenType =
   | "key"
   | "string"
@@ -77,7 +79,8 @@ function markKeys(tokens: JsonToken[]): JsonToken[] {
  * Re-indents JSON text from its tokens instead of `JSON.stringify(JSON.parse(text))`,
  * so large numbers, duplicate keys, and escapes appear exactly as received (ADR-025).
  * The layout matches `JSON.stringify(value, null, indent)`. Returns `null` if the
- * text cannot be tokenized or its brackets do not balance.
+ * text cannot be tokenized, its brackets do not balance, or the indentation would
+ * take more than `MAX_FORMATTED_LENGTH` characters.
  */
 export function formatJson(text: string, indent = 2): JsonToken[] | null {
   const tokens = tokenizeJson(text);
@@ -86,12 +89,14 @@ export function formatJson(text: string, indent = 2): JsonToken[] | null {
   const significant = tokens.filter((token) => token.type !== "whitespace");
   const output: JsonToken[] = [];
   let depth = 0;
-  const newline = (level: number): JsonToken => ({
-    type: "whitespace",
-    text: "\n" + " ".repeat(level * indent),
-  });
+  let indentation = 0;
+  const newline = (level: number): JsonToken => {
+    indentation += level * indent;
+    return { type: "whitespace", text: "\n" + " ".repeat(level * indent) };
+  };
 
   for (let index = 0; index < significant.length; index++) {
+    if (indentation > MAX_FORMATTED_LENGTH) return null;
     const token = significant[index];
     const next = significant[index + 1];
 

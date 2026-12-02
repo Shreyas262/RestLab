@@ -80,6 +80,27 @@ describe("followRedirects (NFR-05)", () => {
     expect(sentHop(send, 2).url.href).toBe("https://www.example.com/c?d=1");
   });
 
+  // Node gives header bytes as Latin-1 characters, so "é" in UTF-8 arrives as two of them.
+  test.each([
+    ["a UTF-8 path", "/caf\u00c3\u00a9", "https://api.example.com/caf%C3%A9"],
+    ["a Latin-1 path", "/caf\u00e9", "https://api.example.com/caf%E9"],
+    [
+      "a UTF-8 host",
+      "https://caf\u00c3\u00a9.example.com/",
+      "https://xn--caf-dma.example.com/",
+    ],
+    ["an encoded path", "/caf%C3%A9", "https://api.example.com/caf%C3%A9"],
+  ])(
+    "keeps the bytes of %s in Location",
+    async (_label, location, expected) => {
+      const send = sendInOrder(respond(302, location), respond(200));
+
+      await followRedirects(hop(), send, signal);
+
+      expect(sentHop(send, 1).url.href).toBe(expected);
+    },
+  );
+
   test.each([
     "http://169.254.169.254/latest/meta-data/",
     "http://localhost/",

@@ -40,6 +40,10 @@ export function openTemplateStore(
     : indexedDB,
 ): Promise<TemplateResult<TemplateStore>> {
   if (!factory) return Promise.resolve(templateFailure("STORAGE_UNAVAILABLE"));
+  // Template ids and encryption need Web Crypto, which browsers leave out on plain HTTP pages.
+  if (!globalThis.crypto?.subtle) {
+    return Promise.resolve(templateFailure("INSECURE_PAGE"));
+  }
 
   return new Promise((resolve) => {
     let request: IDBOpenDBRequest;

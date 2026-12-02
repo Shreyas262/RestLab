@@ -122,6 +122,15 @@ describe("formatJson (FR-05)", () => {
     ]);
   });
 
+  test("gives up on nesting whose indentation would grow without bound", () => {
+    const nested = (depth: number) => "[".repeat(depth) + "]".repeat(depth);
+
+    expect(format(nested(500))).toBe(
+      JSON.stringify(JSON.parse(nested(500)), null, 2),
+    );
+    expect(formatJson(nested(20_000))).toBeNull();
+  });
+
   test.each(["{a:1}", '{"a":1', '{"a":1}}', "]"])(
     "returns null for text it cannot format: %s",
     (text) => {

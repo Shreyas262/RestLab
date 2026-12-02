@@ -48,7 +48,8 @@ export const requestSchema = requestShape.superRefine((request, ctx) => {
       ctx.addIssue({
         code: "custom",
         path: ["headers", index, "value"],
-        message: "Header values cannot contain line breaks or null characters.",
+        message:
+          "Header values cannot contain line breaks, null characters, or characters outside Latin-1, such as emoji.",
       });
     }
   });

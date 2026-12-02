@@ -135,7 +135,7 @@ export function useTemplates(
   async function write<T>(
     run: (current: TemplateStore) => Promise<TemplateResult<T>>,
   ): Promise<TemplateResult<T>> {
-    if (!store) return templateFailure("STORAGE_UNAVAILABLE");
+    if (!store) return templateFailure(error?.code ?? "STORAGE_UNAVAILABLE");
     const result = await run(store);
     await refresh(store);
     return result;

@@ -65,6 +65,15 @@ describe("buildFinalUrl (FR-01)", () => {
     );
   });
 
+  test("replaces half of a surrogate pair, which has no encoding, with U+FFFD", () => {
+    expect(
+      buildFinalUrl("https://example.com/", [
+        row("half\ud83d", "\ude00x"),
+        row("whole", "\u{1f600}"),
+      ]),
+    ).toBe("https://example.com/?half%EF%BF%BD=%EF%BF%BDx&whole=%F0%9F%98%80");
+  });
+
   test("keeps the fragment after the query", () => {
     expect(
       buildFinalUrl("https://example.com/a#section", [row("x", "1")]),

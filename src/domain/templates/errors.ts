@@ -2,6 +2,7 @@ import { MAX_TEMPLATES } from "./model";
 
 export const TEMPLATE_ERROR_CODES = [
   "STORAGE_UNAVAILABLE",
+  "INSECURE_PAGE",
   "STORAGE_FULL",
   "STORAGE_ERROR",
   "TEMPLATE_LIMIT",
@@ -24,6 +25,8 @@ export const TEMPLATE_ERROR_MESSAGES: Readonly<
 > = {
   STORAGE_UNAVAILABLE:
     "Saved templates are not available in this browser. Private browsing or blocked site data can cause this.",
+  INSECURE_PAGE:
+    "Saved templates need a secure page. Open RestLab over HTTPS, or on localhost.",
   STORAGE_FULL:
     "The browser has no room left for this template. Delete templates you no longer need and try again.",
   STORAGE_ERROR: "The browser could not read or save templates.",

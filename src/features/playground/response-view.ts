@@ -74,6 +74,9 @@ export type BodyView =
 
 export const OVER_LIMIT_NOTE = `This JSON body is larger than ${FORMAT_LIMIT_BYTES / 1024} KB, so it is shown as plain text without formatting or highlighting.`;
 
+export const TOO_NESTED_NOTE =
+  "This JSON body is nested too deeply to format, so it is shown as plain text without formatting or highlighting.";
+
 /** Decides how the Body tab shows a response, so the component only renders (ADR-023, ADR-024, ADR-025). */
 export function bodyView(response: NormalizedResponse): BodyView {
   switch (response.bodyClass) {
@@ -115,7 +118,10 @@ function textualBodyView(response: NormalizedResponse): BodyView {
       return { kind: "text", text: raw, note: OVER_LIMIT_NOTE };
     }
     const tokens = formatJson(raw);
-    if (tokens) return { kind: "json", tokens, text: tokensToText(tokens) };
+    // The body has been parsed, so only its nesting can stop it from being formatted.
+    return tokens
+      ? { kind: "json", tokens, text: tokensToText(tokens) }
+      : { kind: "text", text: raw, note: TOO_NESTED_NOTE };
   }
 
   return { kind: "text", text: raw };

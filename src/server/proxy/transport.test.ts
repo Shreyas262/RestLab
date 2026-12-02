@@ -1,5 +1,10 @@
 import type { IncomingMessage, RequestListener } from "node:http";
-import { brotliCompressSync, deflateSync, gzipSync } from "node:zlib";
+import {
+  brotliCompressSync,
+  deflateRawSync,
+  deflateSync,
+  gzipSync,
+} from "node:zlib";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { MAX_RESPONSE_BYTES } from "@/execution/limits";
 import { startUpstream, type UpstreamServer } from "@/test/upstream-server";
@@ -140,10 +145,13 @@ describe("transport (FR-04, NFR-05)", () => {
     ["x-gzip", gzipSync("decoded")],
     ["GZIP", gzipSync("decoded")],
     ["deflate", deflateSync("decoded")],
+    ["deflate (without its zlib header)", deflateRawSync("decoded")],
+    ["gzip, deflate", deflateRawSync(gzipSync("decoded"))],
     ["br", brotliCompressSync("decoded")],
     ["gzip, br", brotliCompressSync(gzipSync("decoded"))],
     ["identity", Buffer.from("decoded")],
-  ])("decodes a %s body", async (encoding, body) => {
+  ])("decodes a %s body", async (label, body) => {
+    const encoding = label.replace(/ \(.*\)$/, "");
     const url = await serve((_request, response) => {
       response.writeHead(200, { "Content-Encoding": encoding }).end(body);
     });
@@ -163,11 +171,16 @@ describe("transport (FR-04, NFR-05)", () => {
     expect(Buffer.from(await response.readBody()).toString()).toBe("raw");
   });
 
-  test.each([200, 204, 304])(
-    "reads an empty %i that declares an encoding",
-    async (status) => {
+  test.each([
+    [200, "gzip"],
+    [204, "gzip"],
+    [304, "gzip"],
+    [200, "deflate"],
+  ])(
+    "reads an empty %i that declares %s encoding",
+    async (status, encoding) => {
       const url = await serve((_request, response) => {
-        response.writeHead(status, { "Content-Encoding": "gzip" }).end();
+        response.writeHead(status, { "Content-Encoding": encoding }).end();
       });
 
       const response = await send(hop(url), never);
@@ -179,6 +192,38 @@ describe("transport (FR-04, NFR-05)", () => {
   test("fails on a body that does not match its encoding", async () => {
     const url = await serve((_request, response) => {
       response.writeHead(200, { "Content-Encoding": "gzip" }).end("not gzip");
+    });
+
+    const response = await send(hop(url), never);
+
+    await expect(response.readBody()).rejects.toMatchObject({
+      code: "UPSTREAM_UNREACHABLE",
+    });
+  });
+
+  test.each([
+    ["with", deflateSync],
+    ["without", deflateRawSync],
+  ])(
+    "ignores bytes after a deflate body %s its zlib header",
+    async (_label, pack) => {
+      const url = await serve((_request, response) => {
+        response.writeHead(200, { "Content-Encoding": "deflate" });
+        response.write(Buffer.concat([pack("decoded"), Buffer.from("extra")]));
+        setImmediate(() => response.end("more"));
+      });
+
+      const response = await send(hop(url), never);
+
+      expect(Buffer.from(await response.readBody()).toString()).toBe("decoded");
+    },
+  );
+
+  test("fails on a deflate body that is neither form", async () => {
+    const url = await serve((_request, response) => {
+      response
+        .writeHead(200, { "Content-Encoding": "deflate" })
+        .end(Buffer.alloc(64, 0xff));
     });
 
     const response = await send(hop(url), never);
@@ -223,19 +268,26 @@ describe("transport (FR-04, NFR-05)", () => {
     });
   });
 
-  test("counts decoded bytes, so a decompression bomb is stopped", async () => {
-    const bomb = gzipSync(Buffer.alloc(MAX_RESPONSE_BYTES * 4));
-    expect(bomb.length).toBeLessThan(MAX_RESPONSE_BYTES / 10);
-    const url = await serve((_request, response) => {
-      response.writeHead(200, { "Content-Encoding": "gzip" }).end(bomb);
-    });
+  test.each([
+    ["gzip", gzipSync],
+    ["deflate", deflateSync],
+    ["deflate", deflateRawSync],
+  ])(
+    "counts decoded bytes, so a %s bomb is stopped",
+    async (encoding, pack) => {
+      const bomb = pack(Buffer.alloc(MAX_RESPONSE_BYTES * 4));
+      expect(bomb.length).toBeLessThan(MAX_RESPONSE_BYTES / 10);
+      const url = await serve((_request, response) => {
+        response.writeHead(200, { "Content-Encoding": encoding }).end(bomb);
+      });
 
-    const response = await send(hop(url), never);
+      const response = await send(hop(url), never);
 
-    await expect(response.readBody()).rejects.toMatchObject({
-      code: "RESPONSE_TOO_LARGE",
-    });
-  });
+      await expect(response.readBody()).rejects.toMatchObject({
+        code: "RESPONSE_TOO_LARGE",
+      });
+    },
+  );
 
   test.each([
     ["TIMEOUT", new ProxyFailureError("TIMEOUT")],
@@ -295,6 +347,18 @@ describe("transport (FR-04, NFR-05)", () => {
     const url = await serve(() => undefined);
     await upstream?.close();
     upstream = undefined;
+
+    await expect(send(hop(url), never)).rejects.toMatchObject({
+      code: "UPSTREAM_UNREACHABLE",
+    });
+  });
+
+  test("refuses a switch to another protocol instead of waiting forever", async () => {
+    const url = await serve((_request, response) => {
+      response
+        .writeHead(101, { Connection: "Upgrade", Upgrade: "websocket" })
+        .end();
+    });
 
     await expect(send(hop(url), never)).rejects.toMatchObject({
       code: "UPSTREAM_UNREACHABLE",
