@@ -1,6 +1,6 @@
 # UI/UX Guidelines
 
-**Status:** Accepted · **Last reviewed:** 2026-12-02
+**Status:** Accepted · **Last reviewed:** 2026-12-03
 
 ## 1. Design Direction
 
@@ -71,6 +71,7 @@ Support:
 - After a browser-direct `NETWORK_ERROR`, show a hint that CORS may be the cause and that the proxy strategy might help. Never switch strategy automatically.
 - After a proxy `DESTINATION_BLOCKED`, explain that the proxy only reaches public addresses on ports 80 and 443, and that other destinations need browser-direct execution.
 - After a proxy `NETWORK_ERROR`, say that the RestLab server did not answer. CORS is not a possible cause there.
+- After `RATE_LIMITED`, say that all visitors share the proxy's limit, and to wait a minute or use browser-direct execution (ADR-037).
 - A hint follows the strategy that ran, not the one selected since. It is part of the status live region; a link to the strategies and CORS guide page follows outside it. Hints are text only: they never change the strategy or send anything.
 
 ### Saved templates

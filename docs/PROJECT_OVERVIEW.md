@@ -1,6 +1,6 @@
 # RestLab — Project Overview
 
-**Status:** Accepted · **Last reviewed:** 2026-11-27
+**Status:** Accepted · **Last reviewed:** 2026-12-03
 
 ## 1. Project Vision
 
@@ -79,7 +79,7 @@ Its focus is on simplifying API experimentation rather than replicating every ca
 
 ## 6. Initial API Sources
 
-RestLab will initially use public APIs for development and experimentation.
+RestLab started with two public APIs for development and experimentation.
 
 - JSONPlaceholder: https://jsonplaceholder.typicode.com/
 - DummyJSON: https://dummyjson.com/
@@ -100,7 +100,7 @@ The in-app public API directory lists further APIs (`REQUIREMENTS.md` FR-09).
 
 ### Initial Scope
 
-The initial development will prioritize:
+The MVP covers:
 
 - Request configuration.
 - Common HTTP methods.
@@ -118,6 +118,7 @@ The exact MVP boundary is defined in `REQUIREMENTS.md` §4 and §5.
 The following capabilities are potential future additions:
 
 - Request history.
+- Template import and export.
 - Collections and folders.
 - Authentication support.
 - Environment variables.

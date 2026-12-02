@@ -1,6 +1,6 @@
 # Testing Strategy
 
-**Status:** Accepted · **Last reviewed:** 2026-12-02
+**Status:** Accepted · **Last reviewed:** 2026-12-03
 **Depends on:** `TECH_STACK.md` §7, `ARCHITECTURE.md` §12, `REQUIREMENTS.md`, `API_INTEGRATION.md`
 
 ## 1. Purpose
@@ -56,7 +56,7 @@ Unit tests with a fake `fetch`.
 - Browser executor: a 200 response, 404 and 500 returned as responses (not failures), network rejection as `NETWORK_ERROR`, `TIMEOUT`, `CANCELLED`, `RESPONSE_TOO_LARGE`, `cache: "no-store"` set.
 - Body is read exactly once.
 - Size equals decoded bytes read.
-- Proxy executor: maps the success envelope (including upstream 404) to a response and derives the parsed body; maps each failure code and uses the client's own message; maps a non-JSON or malformed reply from the endpoint to `INTERNAL_ERROR`; its own timeout, cancellation, and an unreachable proxy.
+- Proxy executor: maps the success envelope (including upstream 404) to a response and derives the parsed body; maps each failure code and uses the client's own message; maps a non-JSON or malformed reply from the endpoint to `INTERNAL_ERROR`, or to `RATE_LIMITED` when its status is 429; its own timeout, cancellation, and an unreachable proxy.
 - Both executors return the same result shape for equivalent inputs.
 - `executeRequest`: each strategy calls only its own executor, and a failure never tries the other one.
 
@@ -145,7 +145,7 @@ Keep this table current when requirements change. Test names reference the requi
 
 ## 7. Manual Checks
 
-Not all qualities are automated. Before the MVP is considered complete:
+Not all qualities are automated. These checks were done for the MVP on 2026-12-03 (`PROGRESS.md` §5). Repeat the ones a change affects, and all of them before a release:
 
 - Keyboard-only pass through the full workflow.
 - Screen reader spot check of loading and error announcements.

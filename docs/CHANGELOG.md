@@ -1,10 +1,14 @@
 # Changelog
 
-All notable changes to RestLab are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning will follow [Semantic Versioning](https://semver.org/) once releases begin.
+All notable changes to RestLab are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
 Each task that changes behavior, structure, dependencies, or documentation adds its entries under "Unreleased".
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-03
+
+The MVP. Not deployed.
 
 ### Added
 
@@ -121,6 +125,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 
 ### Changed
 
+- Documentation compared with the code at the end of the MVP. `README.md` describes the features, the two ways to send, and the limits. `ARCHITECTURE.md` §2 no longer lists every file, and `PROGRESS.md` §1 is a short summary.
 - The request bar follows the width of its pane: the buttons move below the method and URL when the pane is narrow, also on phones.
 - The header and every page share a maximum width of 100rem instead of 80rem.
 - The proxy validates incoming requests through `validateRequest`, with the same behavior.

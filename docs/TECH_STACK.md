@@ -1,6 +1,6 @@
 # Tech Stack
 
-**Status:** Accepted · **Last reviewed:** 2026-12-02
+**Status:** Accepted · **Last reviewed:** 2026-12-03
 
 ## 1. Core Technologies
 

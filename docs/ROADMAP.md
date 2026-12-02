@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** Accepted · **Last reviewed:** 2026-11-27
+**Status:** Accepted · **Last reviewed:** 2026-12-03
 **Depends on:** `PROJECT_OVERVIEW.md`, `REQUIREMENTS.md`
 
 ## 1. Purpose
@@ -18,6 +18,8 @@ RestLab is a portfolio project that may later become a public developer tool. Th
 
 ## 3. Phase 1: Foundation
 
+Done (M0 in `PROJECT_PLAN.md`).
+
 Make the repository ready for feature work.
 
 - Tooling and dependencies from `TECH_STACK.md` installed and configured.
@@ -26,6 +28,8 @@ Make the repository ready for feature work.
 - Scripts for linting, type checking, formatting, and testing.
 
 ## 4. Phase 2: MVP
+
+Done on 2026-12-03 (M1 to M8 in `PROJECT_PLAN.md`).
 
 Everything listed under "MVP Scope" in `REQUIREMENTS.md`:
 
@@ -39,10 +43,12 @@ Everything listed under "MVP Scope" in `REQUIREMENTS.md`:
 
 ## 5. Phase 3: Hardening and Quality
 
+Next.
+
 Raise confidence before sharing the tool more widely.
 
 - End-to-end tests with Playwright.
-- Accessibility review beyond the baseline.
+- Accessibility review beyond the baseline. Automated checks already run in the component tests (ADR-038).
 - Performance work on large responses.
 - Proxy abuse protections for the deployment on Vercel (`API_INTEGRATION.md` §6.7).
 - Public deployment and a polished README.

@@ -1,25 +1,29 @@
 # Progress
 
 **Last updated:** 2026-12-03
-**Current milestone:** M8 MVP Hardening, tasks 1 (security review) and 2 (open decisions) done, task 3 (walkthrough) done apart from the checks by hand in §7. The browser checks of M3 to M7 were done in the walkthrough
+**Current milestone:** None. The MVP (M0 to M8) is complete. Next is `ROADMAP.md` phase 3, starting with the public deployment
 
 This file is the current-status snapshot. Update it at the end of every milestone, and whenever a task changes the status below. Plans live in `PROJECT_PLAN.md`; history lives in `CHANGELOG.md`; open decisions live in `DECISIONS.md` §5.
 
 ## 1. Summary
 
-RestLab has a Next.js application shell, the full M0 toolchain, and a finalized documentation set. M0 (Foundation) and M1 (Domain Core) are complete: errors, request, response, and the execution contract are implemented and tested, with no UI. M2 (Browser Execution and State) is complete: the browser executor and the execution state hook are implemented and tested. M3 (Request Editor) is complete: method, URL, final URL preview, Send/Cancel, Params, Headers, and Body tabs with row enable toggles, validation next to each field, the forbidden-header warning. M4 (Response Inspector) is complete: a status line in words, and Overview, Body, and Metadata tabs. JSON is formatted from the raw text and highlighted up to 256 KB (ADR-023, ADR-025), raster images are previewed (ADR-024), and empty, binary, malformed, and undecodable bodies each have their own display. Copy buttons give inline feedback. M5 replaces predefined presets with user-saved templates and adds a guide and public API directory (ADR-026 to ADR-028). Tasks 1 to 3 are done: the scope change is documented; the template model, IndexedDB store, and optional passphrase encryption are implemented; and the templates UI is in place: a saved-templates panel, Save and Save as new next to Send, the save dialog with the encryption choice and plain-text warning, unlock and lock, rename, delete with confirmation, and a Modified marker. Task 4 is done in two parts. 4a: OD-12 is decided (ADR-029), and the directory at `/apis` lists 81 free APIs checked on 2026-11-28, each with a "Try it" link that loads its sample into the editor without sending it. 4b: the guide at `/guide` has a table of contents and five prerendered topic pages, the header links the Playground, the Guide, and the Public APIs, and the empty response area links to the guide and the directory. M5 is complete apart from its manual acceptance checks. M6 (Backend Proxy) is complete apart from its browser check: the OD-2 spike confirmed that `node:http`/`node:https` with a validating `lookup` connects only to the checked address, and ADR-030 records the decision. Task 2 is done: `src/server/proxy` has the destination policy, validating lookup, transport, redirect handling, header policy, limits, and incoming checks (ADR-031), with the `TESTING_STRATEGY.md` §4.3 tests that do not need the route. Task 3 is done: `POST /api/execute` answers with the proxy envelope and logs only the outcome and host, and the proxy executor turns replies into the same result as the browser executor. Task 4 is done: the "Send from" selector chooses the strategy, failures that depend on it come with a hint, the Headers tab also warns about headers the proxy drops, and the guide describes both strategies. The endpoint has a simple rate limit (ADR-037), but the app must not be deployed publicly before the steps in `API_INTEGRATION.md` §6.7 are done.
+The MVP is complete. All milestones in `PROJECT_PLAN.md` are done, and every acceptance criterion in `REQUIREMENTS.md` §8 is met.
+
+- **Playground** (`/`): request editor, browser-direct and backend proxy execution, response inspector, and saved templates with optional encryption.
+- **Help**: the guide (`/guide`) and a directory of 81 public APIs with "Try it" (`/apis`).
+- **Proxy** (`POST /api/execute`): the controls in `API_INTEGRATION.md` §6 are in place and reviewed.
+
+RestLab is not deployed. The steps that must come first are in `API_INTEGRATION.md` §6.7.
 
 ## 2. Documentation Status
 
-| Document                                                                                | Status                                |
-| --------------------------------------------------------------------------------------- | ------------------------------------- |
-| `ARCHITECTURE`, `API_INTEGRATION`, `UI_UX_GUIDELINES`, `TESTING_STRATEGY`, `TECH_STACK` | Accepted, reviewed 2026-12-02         |
-| `PROJECT_PLAN`                                                                          | Accepted, reviewed 2026-11-28         |
-| `REQUIREMENTS`, `PROJECT_OVERVIEW`, `SYSTEM_DESIGN`, `ROADMAP`                          | Accepted, reviewed 2026-11-27         |
-| `DECISIONS`                                                                             | ADR-001 to ADR-038; none open         |
-| `PROGRESS`, `CHANGELOG`                                                                 | Living documents                      |
-| Root `AGENTS.md`                                                                        | Present                               |
-| `README.md`                                                                             | Purpose, requirements, setup, scripts |
+| Document                                                   | Status                           |
+| ---------------------------------------------------------- | -------------------------------- |
+| All specification documents, `ROADMAP`, and `PROJECT_PLAN` | Accepted, reviewed 2026-12-03    |
+| `DECISIONS`                                                | ADR-001 to ADR-038; none open    |
+| `PROGRESS`, `CHANGELOG`                                    | Living documents                 |
+| Root `AGENTS.md`                                           | Present                          |
+| `README.md`                                                | Features, limits, setup, scripts |
 
 ## 3. Implementation Status
 
@@ -50,6 +54,7 @@ RestLab has a Next.js application shell, the full M0 toolchain, and a finalized 
 
 ## 5. Recent Decisions
 
+- MVP closed (M8 task 4): the documentation was compared with the code and corrected, and the changelog has its first version, 0.1.0. The project owner did the checks that need a person (screen reader, phone, touch, and the Chess.com sample) and reported them as good (2026-12-03).
 - Walkthrough (M8 task 3): every acceptance criterion in `REQUIREMENTS.md` §8 was checked on the production build in headless Edge with real mouse and key input, and all are met. Covered: the five methods with both strategies, bodies, parameters, headers, every response type, copy, failures and hints, timeout, Cancel (the proxy logs `CANCELLED`), templates with and without encryption across reloads and in a private window, blocked storage, guide, directory search, "Try it", keyboard-only use, live regions, theme without a flash, axe with contrast in both themes, and no sideways overflow from 320 to 1920 px. Of the 81 "Try it" samples, 80 answered; RoboHash was slow and timed out once. Chess.com could not be checked, because it shows headless browsers a bot check. It found one bug, now fixed: keyboard focus was lost when a template dialog closed (2026-12-03).
 - OD-9: deploy to Vercel with the proxy available, and a limit of 60 proxy calls in a minute and 10 at once for all visitors (ADR-037). Vercel's acceptable use policy may not allow a public proxy (§6.7 of `API_INTEGRATION.md`). Checked on the production build: call 61 in a minute gets 429. OD-11: `axe-core` in component tests, no coverage target (ADR-038); it found no problems in the app (2026-12-03).
 - Security review (M8 task 1): security headers on every path (ADR-035), and the proxy's blocked ranges compared with the IANA registries. The production build was checked in headless Edge: no policy violations on the playground, the directory, the guide, and a guide topic; a browser-direct request and an image preview work; another origin cannot frame the app. The proxy refuses calls from itself (ADR-036), a corrupted iteration count marks a template as damaged (ADR-027 note), and `npm audit` reports nothing (2026-12-03).
@@ -91,11 +96,7 @@ None.
 
 ## 7. Next Actions
 
-Checks left for a person:
+Nothing is open for the MVP. Next, from `ROADMAP.md` §5:
 
-1. A screen reader pass over Send, a refused Send, the response tabs, and the template dialogs.
-2. The playground on a real phone.
-3. The divider by touch on a device at least 1280 px wide.
-4. The Chess.com "Try it" sample in a normal browser.
-
-Then M8 task 4: bring the documentation in line and close the milestone. The steps before a public deployment are in `API_INTEGRATION.md` §6.7.
+1. The public deployment on Vercel, after the steps in `API_INTEGRATION.md` §6.7.
+2. End-to-end tests with Playwright.

@@ -1,11 +1,13 @@
 # Project Plan
 
-**Status:** Accepted · **Last reviewed:** 2026-11-28
+**Status:** Accepted · **Last reviewed:** 2026-12-03
 **Depends on:** `ROADMAP.md`, `ARCHITECTURE.md`, `TESTING_STRATEGY.md`, `DECISIONS.md`
 
 ## 1. Purpose
 
 This plan breaks the MVP into milestones. Each milestone has a goal, deliverables, acceptance criteria, and the open decisions it must close. Dates are intentionally omitted. Status is tracked in `PROGRESS.md`.
+
+All milestones, M0 to M8, are done. The MVP was completed on 2026-12-03.
 
 ## 2. Working Method
 
@@ -155,17 +157,17 @@ M0 comes before everything. M5 and M6 can run in either order. M6 needs M3; M5 a
 
 ## 5. Risks
 
-| Risk                                             | Mitigation                                                                                                   |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| SSRF protection incomplete or bypassable         | Test matrix first, proxy kept private until M6 acceptance, security review in M8 before public exposure      |
-| DNS rebinding cannot be closed with native Fetch | Closed by ADR-030: `node:https` with a validating `lookup`, confirmed by the M6 spike                        |
-| CORS limits browser-direct usefulness            | Clear UI hints; user-chosen proxy strategy; documented limits                                                |
-| Public example APIs change or go down            | Directory samples are starting points with a "last checked" date; manual check; no live APIs in tests        |
-| Secrets saved in browser storage                 | Per-template passphrase encryption (ADR-027), a plain-text warning, never sent to the server, M8 review      |
-| Large responses freeze the UI                    | Size limit while reading (M2); display threshold and plain-text fallback (M4)                                |
-| Theme flash or Cache Components friction         | Closed by ADR-033: a script in `<head>` applies the theme before the first paint, and pages stay prerendered |
-| Version drift in Next.js, React, or Tailwind     | Check official documentation before version-sensitive work; record upgrades in `CHANGELOG.md`                |
-| Scope creep in a first production-level project  | Follow the roadmap; record scope changes in `REQUIREMENTS.md` and `DECISIONS.md` before implementing them    |
+| Risk                                             | Mitigation                                                                                                     |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| SSRF protection incomplete or bypassable         | Test matrix (M6) and security review (M8) done. Before public exposure, the steps in `API_INTEGRATION.md` §6.7 |
+| DNS rebinding cannot be closed with native Fetch | Closed by ADR-030: `node:https` with a validating `lookup`, confirmed by the M6 spike                          |
+| CORS limits browser-direct usefulness            | Clear UI hints; user-chosen proxy strategy; documented limits                                                  |
+| Public example APIs change or go down            | Directory samples are starting points with a "last checked" date; manual check; no live APIs in tests          |
+| Secrets saved in browser storage                 | Per-template passphrase encryption (ADR-027), a plain-text warning, never sent to the server, reviewed in M8   |
+| Large responses freeze the UI                    | Size limit while reading (M2); display threshold and plain-text fallback (M4)                                  |
+| Theme flash or Cache Components friction         | Closed by ADR-033: a script in `<head>` applies the theme before the first paint, and pages stay prerendered   |
+| Version drift in Next.js, React, or Tailwind     | Check official documentation before version-sensitive work; record upgrades in `CHANGELOG.md`                  |
+| Scope creep in a first production-level project  | Follow the roadmap; record scope changes in `REQUIREMENTS.md` and `DECISIONS.md` before implementing them      |
 
 ## 6. Out of Plan
 

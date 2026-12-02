@@ -1,6 +1,6 @@
 # System Design
 
-**Status:** Accepted · **Last reviewed:** 2026-11-27
+**Status:** Accepted · **Last reviewed:** 2026-12-03
 
 ## 1. Purpose
 
@@ -49,7 +49,7 @@ This is a logical architecture. It does not prescribe specific modules or compon
 
 ## 3. Request Model
 
-RestLab will use a unified logical request model.
+RestLab uses a unified logical request model.
 
 The request configuration is one domain-level representation, while the UI manages its sections independently.
 
@@ -71,7 +71,7 @@ These are independent concepts:
 
 **API source**
 
-- Predefined API example.
+- Sample from the public API directory.
 - User-provided URL.
 
 **Execution strategy**
@@ -79,7 +79,7 @@ These are independent concepts:
 - Browser-direct.
 - Backend proxy.
 
-A predefined public API may still require proxy execution because of CORS restrictions. A user-provided URL may also be publicly accessible or privately hosted.
+A public API may still require proxy execution because of CORS restrictions. A user-provided URL may also be publicly accessible or privately hosted.
 
 Therefore, API source must not determine execution strategy.
 
@@ -178,11 +178,11 @@ Browser-direct execution also requires safe handling of user-provided URLs and r
 
 ## 6. Response Representation
 
-RestLab will preserve the raw response content and derive parsed data separately.
+RestLab preserves the raw response content and derives parsed data separately.
 
 It must not treat the native browser Fetch `Response` object as the application's complete response representation. That object contains runtime-specific behavior and a consumable body stream; it is not a suitable normalized, serializable domain object.
 
-Instead, RestLab will use a normalized response representation containing relevant information such as:
+Instead, RestLab uses a normalized response representation containing relevant information such as:
 
 - HTTP status code.
 - Status text.
@@ -201,7 +201,7 @@ The normalized representation should remain consistent across browser-direct and
 
 ## 7. Response Inspector
 
-The response inspector will provide three tabs.
+The response inspector provides three tabs.
 
 ### 7.1 Overview
 

@@ -1,6 +1,6 @@
 # RestLab — Requirements
 
-**Status:** Accepted · **Last reviewed:** 2026-11-27
+**Status:** Accepted · **Last reviewed:** 2026-12-03
 
 ## 1. Purpose
 
@@ -162,7 +162,10 @@ The application must help first-time users without getting in the way of experie
 - Handle reasonably large API responses without unnecessarily blocking the interface.
 - Display request execution feedback promptly.
 
-Specific performance targets will be established during implementation and optimization.
+No timing targets are set. These limits keep the interface responsive:
+
+- A request stops after 15 seconds, and a response body after 5 MB (`API_INTEGRATION.md` §3 and §4.4).
+- JSON above 256 KB is shown as plain text, without formatting and highlighting (ADR-023).
 
 ### NFR-04: Reliability
 
@@ -262,7 +265,7 @@ External API availability, response behavior, and browser access policies are ou
 
 ## 8. Acceptance Criteria
 
-The MVP will be considered functionally complete when:
+The MVP is functionally complete when the criteria below are met. All of them were checked on the production build and met on 2026-12-03 (`PROGRESS.md` §5).
 
 - Users can configure and execute all five supported HTTP methods.
 - Users can choose browser-direct or proxy execution, and the strategy never changes on its own.
