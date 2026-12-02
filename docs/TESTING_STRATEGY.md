@@ -55,7 +55,7 @@ Unit tests with a fake `fetch`.
 - Browser executor: a 200 response, 404 and 500 returned as responses (not failures), network rejection as `NETWORK_ERROR`, `TIMEOUT`, `CANCELLED`, `RESPONSE_TOO_LARGE`, `cache: "no-store"` set.
 - Body is read exactly once.
 - Size equals decoded bytes read.
-- Proxy executor: maps the success envelope (including upstream 404) to a response; maps each failure code; maps a non-JSON reply from the endpoint to `INTERNAL_ERROR`.
+- Proxy executor: maps the success envelope (including upstream 404) to a response and derives the parsed body; maps each failure code and uses the client's own message; maps a non-JSON or malformed reply from the endpoint to `INTERNAL_ERROR`; its own timeout, cancellation, and an unreachable proxy.
 - Both executors return the same result shape for equivalent inputs.
 
 ### 4.3 Server and proxy (`src/server`, Route Handler)
@@ -72,12 +72,10 @@ The highest-priority tests in the project. Written before the endpoint is reacha
 - Timeout and oversized response handling.
 - Incoming checks: wrong content type, cross-site `Sec-Fetch-Site` or `Origin`, oversized request.
 - Header policy: nothing forwarded from the incoming request; hop-by-hop headers stripped; no header values in logs.
-- Handler contract: invalid body returns `INVALID_REQUEST`; upstream errors return success envelopes; only `POST` accepted.
+- Handler contract: invalid body returns `INVALID_REQUEST`; upstream errors return success envelopes; each failure code has its HTTP status; deeply nested JSON keeps its raw body; only `POST` exported.
 - Error messages leak no internal details.
 
 DNS resolution and the upstream transport are injected, and replaced by controllable fakes in tests (`ARCHITECTURE.md` §6.5). The transport's own tests use a real HTTP server on `127.0.0.1` (`src/test/upstream-server.ts`) with fake DNS and an address policy that allows loopback. They cover what a fake would hide: the connection going to the checked address, decompression, size limits, and aborts. They have no certificate, so the HTTPS success path is checked by hand.
-
-The handler contract and log rows above are covered when the Route Handler is added (M6 task 3).
 
 ### 4.4 Components and features (`src/features`)
 
@@ -145,6 +143,8 @@ Not all qualities are automated. Before the MVP is considered complete:
 - Resize and device check at desktop, tablet, and mobile widths.
 - Behavior against the real directory APIs, once each, to confirm every "Try it" sample still works. This is a manual check, not part of the automated suite.
 - Templates in a real browser: plain and encrypted templates survive a reload, encrypted ones ask for the passphrase again, and private browsing shows the unavailable message if storage is blocked.
+
+- The proxy endpoint on a production build: an HTTPS request succeeds, `GET` is refused, and a client that disconnects ends the upstream call (logged as `CANCELLED`).
 
 ## 8. Definition of Done for a Milestone or Feature
 

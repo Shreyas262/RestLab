@@ -25,6 +25,9 @@ import {
 
 const ACCEPT_ENCODING = "gzip, deflate, br";
 
+// Some APIs refuse a request without one. Fixed, so it says nothing about the visitor.
+const DEFAULT_USER_AGENT = "RestLab";
+
 // Each encoding adds a decoder, so a server could otherwise ask for thousands of them.
 const MAX_CONTENT_ENCODINGS = 5;
 
@@ -100,6 +103,8 @@ function sendAndWait(
     request.on("error", reject);
 
     request.setHeader("Accept-Encoding", ACCEPT_ENCODING);
+    // Before the user's headers, so theirs replaces it.
+    request.setHeader("User-Agent", DEFAULT_USER_AGENT);
     for (const [name, value] of hop.headers) request.setHeader(name, value);
 
     if (hop.body === null) {

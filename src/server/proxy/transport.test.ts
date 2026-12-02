@@ -73,11 +73,28 @@ describe("transport (FR-04, NFR-05)", () => {
         host: url.host,
         connection: "close",
         "accept-encoding": "gzip, deflate, br",
+        "user-agent": "RestLab",
         "content-length": "6",
         "x-custom": "yes",
       },
       body: "héllo",
     });
+  });
+
+  test("sends the user's User-Agent instead of the default", async () => {
+    const received = vi.fn();
+    const url = await serve((request, response) => {
+      received(request.headers["user-agent"]);
+      response.end();
+    });
+
+    const response = await send(
+      hop(url, { headers: [["user-agent", "my-client/1.0"]] }),
+      never,
+    );
+    await response.readBody();
+
+    expect(received).toHaveBeenCalledExactlyOnceWith("my-client/1.0");
   });
 
   test("returns the status, reason phrase, headers, and body of an error response", async () => {

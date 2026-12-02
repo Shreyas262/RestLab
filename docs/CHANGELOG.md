@@ -80,6 +80,8 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - ADR-031; OD-3, OD-4, and OD-5 resolved: proxy limits, redirect handling, and incoming checks.
 - Tests for every `server/proxy` module, a local HTTP server for the transport tests (`src/test/upstream-server.ts`), and an empty `server-only` stand-in for Vitest (`src/test/server-only.ts`, mapped in `vitest.config.mts`).
 - Root layout with `<html lang="en">`, `<body>`, global CSS import, and page metadata; placeholder home page.
+- `POST /api/execute` (`src/app/api/execute/route.ts`) with `handleExecute` in `src/server/proxy`: runs the incoming checks and the proxy, and answers with the envelope, its HTTP status, and `Cache-Control: no-store`. `log.ts` writes one line per call with the outcome and the requested host only. Tests cover the handler contract, what is forwarded, and what is logged.
+- `src/execution/proxy-executor.ts`: posts the request to the proxy, checks the reply against `proxyEnvelopeSchema`, and returns the same `ExecutionResult` as the browser executor. It waits 30 s (`PROXY_CALL_TIMEOUT_MS`). The UI does not use it yet.
 
 ### Changed
 
@@ -113,6 +115,8 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - The directory entry list moved into the `PublicApiSearch` Client Component, and the entry markup into `public-api-entry.tsx` unchanged; the page is still fully prerendered. `ARCHITECTURE.md` §2, §6.8, and §7, an ADR-028 note, `UI_UX_GUIDELINES.md` §11, and `TESTING_STRATEGY.md` §4.1 and §4.4 describe the search.
 - ADR-030; OD-2 resolved: the proxy's upstream requests use `node:http`/`node:https` with a validating `lookup` instead of Fetch, confirmed by a spike. ADR-011 has a dated note. `API_INTEGRATION.md` §6.4 item 7 and §4.2 (server header list), `ARCHITECTURE.md` §6.5, `TECH_STACK.md` §4, and the `PROJECT_PLAN.md` risk table describe the transport.
 - `API_INTEGRATION.md` §6.2 to §6.5 state the final proxy values and rules, with nothing left marked Proposed. `ARCHITECTURE.md` §2 and §6.5 and `TESTING_STRATEGY.md` §4.3 and §6 describe the proxy modules and their tests.
+- The proxy sends `User-Agent: RestLab` unless the user sets one (ADR-031 note), and the success envelope leaves out `parsedBody` (ADR-009 note). `API_INTEGRATION.md` §3 and §6, `ARCHITECTURE.md` §2, §6.4, §6.5, and §7, and `TESTING_STRATEGY.md` §4 and §7 describe the endpoint, and correct how `OPTIONS` is answered.
+- The manual browser checks of M3 to M5 are deferred to M8 (`PROJECT_PLAN.md`, `PROGRESS.md` §7).
 
 ### Removed
 

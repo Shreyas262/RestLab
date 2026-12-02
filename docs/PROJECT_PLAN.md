@@ -96,7 +96,7 @@ Optional: decide OD-10 and add a CI workflow that runs lint, typecheck, format c
 3. Templates UI: a saved-templates panel, Save and Save as new, the encryption choice with the plain-text warning, unlock and lock, rename, delete with confirmation, and a "Modified" marker.
 4. Guide pages, the public API directory with "Try it" links, a header navigation, and a guide link in the empty response area. Close OD-12 first. Each directory entry is checked against its current documentation.
 
-**Acceptance.** Templates survive a reload, and encrypted ones need their passphrase again after it. Damaged records and missing storage show a message instead of breaking the page. Every directory sample passes the request schema. Manual run of each "Try it" sample against its real API.
+**Acceptance.** Templates survive a reload, and encrypted ones need their passphrase again after it. Damaged records and missing storage show a message instead of breaking the page. Every directory sample passes the request schema. Manual run of each "Try it" sample against its real API (deferred to M8 on 2026-12-02).
 
 ### M6: Backend Proxy
 
@@ -130,7 +130,7 @@ Optional: decide OD-10 and add a CI workflow that runs lint, typecheck, format c
 
 **Deliverables**
 
-- Walkthrough of every acceptance criterion and manual check.
+- Walkthrough of every acceptance criterion and manual check, including the browser checks of M3 to M5 that were deferred to this milestone (`PROGRESS.md` §7).
 - Review of error messages for leaked detail, and a security review of the proxy and of template storage and encryption.
 - Decide the deployment target and rate limiting (OD-9) before any public deployment. Decide OD-11.
 - Documentation brought in line with the implementation.

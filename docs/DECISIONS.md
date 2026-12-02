@@ -143,6 +143,7 @@ Template:
 - Consequences: Defines the proxy contract the client and server must both follow. Exact field names are fixed when the types are written in M1.
 - Alternatives considered: Passing the upstream status through as the proxy's HTTP status.
 - Note (2026-11-26, closes OD-1): The envelope is `{ ok: true, response }` or `{ ok: false, error }`, where `error` is a `Failure` (`code`, `message`). The client-side `ExecutionResult` is `{ kind: "response", response }` or `{ kind: "failure", failure, strategy }`. Different discriminants keep the wire format and the internal result from being confused. Types live in `src/execution/contract`.
+- Note (2026-12-02): The success envelope leaves out `parsedBody`; the proxy executor derives it from `rawBody`, so the execution result is unchanged. `JSON.stringify` overflows the stack on nesting that `JSON.parse` accepts (seen at 5,000 levels on Node 24.22), which would have turned a valid response into a failure and lost its raw body. It also roughly halves the reply for JSON (9.9 MB to 5.4 MB for a 4.5 MB body).
 
 ## ADR-010: Execution state machine with per-execution abort
 
@@ -368,6 +369,7 @@ Template:
   - IPv6 ranges that carry an IPv4 address (NAT64, 6to4, Teredo, IPv4-compatible) are blocked as a whole instead of being decoded.
 - Consequences: The exact rules are in `API_INTEGRATION.md` §6.3 to §6.5. Five redirects leave room for a move to HTTPS, a canonical host, and a trailing slash. A custom API key header follows a cross-origin redirect, as it does in a browser. The origin check depends on `Host`, so a deployment that rewrites it must revisit the check (OD-9). It does not stop callers outside a browser, which is what rate limiting is for. The proxy sends no default `User-Agent`, so an API that requires one refuses the request unless the user sets it.
 - Alternatives considered: 3 redirects (too few for common chains); returning redirects to the user without following them (differs from browser-direct); a configured allowed origin (needs a deployment target, OD-9); decoding embedded IPv4 addresses (more code for address forms that public APIs do not use).
+- Note (2026-12-02): The proxy now sends `User-Agent: RestLab` unless the user sets their own. Some APIs refuse a request without one, and browsers always send one, so the same request could work browser-direct and fail through the proxy. The value is fixed; the visitor's `User-Agent` is never forwarded.
 
 ## 5. Open Decisions Register
 

@@ -52,7 +52,7 @@ User-triggered requests must never reuse cached responses.
 ## 3. Execution and Timing
 
 - Each execution creates one `AbortController` (ADR-010). Its signal is combined with a timeout signal, so one signal covers cancellation, unmount, and timeout. The failure code records which one fired (§5).
-- **Timeout:** 15 seconds in both strategies (OD-3, decided 2026-11-26). A timeout is an execution failure, not an HTTP response.
+- **Timeout:** 15 seconds in both strategies (OD-3, decided 2026-11-26). A timeout is an execution failure, not an HTTP response. In proxy mode the server applies it to the upstream call, and the browser waits up to 30 seconds for the proxy's reply, so a slow download does not hide the proxy's own answer.
 - **Duration** is measured with `performance.now()` from just before the call starts to just after the response body is fully read. In proxy mode, the server-measured upstream duration is reported; the round trip to the proxy is not included. The Metadata tab labels which one is shown.
 - **Redirects:**
   - Browser-direct: the browser follows redirects automatically and does not expose intermediate hops. The final response is what RestLab sees.
@@ -131,17 +131,19 @@ Every Failure result carries one code from this shared set. Both executors use t
 
 - Route: `POST /api/execute`, implemented as a Route Handler at `src/app/api/execute/route.ts`, on the Node.js runtime.
 - Accepts the request model as JSON. Responds with the envelope in §6.2.
-- Uses the Web `Request` and `Response` APIs. Only `POST` is exported, so other methods receive `405`.
+- Uses the Web `Request` and `Response` APIs. Only `POST` is exported, so Next.js answers other methods with `405`, except `OPTIONS`, which it answers with `204` and an `Allow` header.
 
 ### 6.2 Envelope (ADR-009)
 
 The HTTP status of the proxy call describes the proxy, not the upstream API.
 
-**Success.** HTTP 200. Body is `{ "ok": true, "response": NormalizedResponse }`. This applies to every upstream status, including 404 and 500.
+**Success.** HTTP 200. Body is `{ "ok": true, "response": NormalizedResponse }`. This applies to every upstream status, including 404 and 500. `parsedBody` is left out, and the proxy executor derives it from `rawBody` (ADR-009 note).
 
 **Failure.** Body is `{ "ok": false, "error": { "code": FailureCode, "message": string } }`, with a failure code from §5 and a user-safe message.
 
-The types are `ProxyEnvelope` and `PROXY_FAILURE_STATUS` in `src/execution/contract/envelope.ts`. `NETWORK_ERROR` and `CANCELLED` arise only in the client; the proxy never sends them, and they map to 500 if it does.
+Every reply has `Cache-Control: no-store`.
+
+The types are `ProxyEnvelope` and `PROXY_FAILURE_STATUS` in `src/execution/contract/envelope.ts`, with the schema the client checks replies against. `NETWORK_ERROR` and `CANCELLED` describe the client's side and map to 500. The proxy produces `CANCELLED` only when the caller has gone away, so nobody receives that reply.
 
 | Code                   | Proxy HTTP status                    |
 | ---------------------- | ------------------------------------ |
@@ -156,13 +158,13 @@ The types are `ProxyEnvelope` and `PROXY_FAILURE_STATUS` in `src/execution/contr
 
 Messages must not reveal resolved IP addresses, internal hostnames, or stack traces. A blocked destination returns the same user-facing message regardless of why it was blocked.
 
-The proxy executor on the client maps both shapes into the same `ExecutionResult` the browser executor returns. A non-JSON or malformed reply from `/api/execute` itself (for example a platform error page) is mapped to `INTERNAL_ERROR`.
+The proxy executor on the client maps both shapes into the same `ExecutionResult` the browser executor returns. A non-JSON or malformed reply from `/api/execute` itself (for example a platform error page) is mapped to `INTERNAL_ERROR`. The client shows its own message for a failure code, not the text in the reply.
 
 ### 6.3 Incoming request checks
 
 In order, before any upstream work:
 
-1. **Content type.** Require `Content-Type: application/json`, with optional parameters; otherwise `INVALID_REQUEST` (415). This forces a CORS preflight for cross-origin callers, which the endpoint does not answer.
+1. **Content type.** Require `Content-Type: application/json`, with optional parameters; otherwise `INVALID_REQUEST` (415). This forces a CORS preflight for cross-origin callers. The answer to it has no CORS headers, so the browser stops the call.
 2. **Origin.** Reject requests whose `Sec-Fetch-Site` header is present and not `same-origin`, or whose `Origin` header is present and does not match the request's `Host` (`FORBIDDEN_ORIGIN`). Host and port are compared, not the scheme, because TLS may end before the server. A deployment that rewrites `Host` needs this revisited (OD-9). This stops other websites from driving the proxy through visitors' browsers. It is not a substitute for rate limiting.
 3. **Body size.** At most 1 MiB, counted while reading. A larger declared `Content-Length` is refused without reading the body.
 4. **Schema.** Re-validate with the shared Zod schema (ADR-006). Client-side validation is never trusted.
@@ -201,14 +203,14 @@ Goal: the proxy must not be an unrestricted network relay (`SYSTEM_DESIGN.md` §
    - A redirect to another origin drops `Authorization` and `Cookie`, and later hops do not get them back. Other headers are kept, including custom API key headers.
    - A redirect without a usable `Location` is returned as the response. Bodies of followed redirects are not read.
 9. **Limits.** Enforce the timeout (§3) and response-size limit (§4.4) in the proxy regardless of what the client sends. One timeout covers DNS, every redirect, and the body. A response with more than five content encodings is refused.
-10. **Logging.** Log destination host and failure codes only. Never log header values or bodies.
+10. **Logging.** One line per call that reaches the handler, with the outcome (`OK` or a failure code) and the requested host, for example `[proxy] TIMEOUT host=api.example.com`. A call refused by the incoming checks has no host. Never log paths, query strings, header values, bodies, or error details.
 
 ### 6.5 Header and credential handling
 
 - Forward only user-configured headers. Never forward headers from the incoming request to RestLab (cookies, `Authorization`, `Host`, forwarding headers).
 - Strip hop-by-hop headers (`Connection` and every header it names, `Keep-Alive`, `Proxy-Authorization`, `Proxy-Connection`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`) and headers the transport controls (`Accept-Encoding`, `Content-Length`, `Expect`, `Host`).
 - Repeated headers are combined into one, as Fetch does. A value that HTTP cannot carry, such as one with characters outside Latin-1, gives `INVALID_REQUEST`.
-- The transport adds only `Host`, `Connection`, `Accept-Encoding`, and `Content-Length`. It sends no default `Accept` or `User-Agent`.
+- The transport adds only `Host`, `Connection`, `Accept-Encoding`, `Content-Length`, and `User-Agent: RestLab`. The user's own `User-Agent` replaces the default, and the visitor's is never forwarded. It sends no default `Accept`.
 - Upstream `Set-Cookie` is returned only as data inside the envelope, so it has no effect on the RestLab origin.
 - The proxy stores nothing about requests. Saved templates live only in the user's browser (ADR-026) and are never sent to the server. The proxy sees a template's request only when the user sends it.
 - Users may type credentials into header values. The proxy treats them as sensitive in transit and never writes them to logs.
