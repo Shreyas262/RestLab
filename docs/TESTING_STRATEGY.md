@@ -75,7 +75,9 @@ The highest-priority tests in the project. Written before the endpoint is reacha
 - Handler contract: invalid body returns `INVALID_REQUEST`; upstream errors return success envelopes; only `POST` accepted.
 - Error messages leak no internal details.
 
-DNS resolution and the upstream transport are injected, and replaced by controllable fakes in tests (`ARCHITECTURE.md` §6.5).
+DNS resolution and the upstream transport are injected, and replaced by controllable fakes in tests (`ARCHITECTURE.md` §6.5). The transport's own tests use a real HTTP server on `127.0.0.1` (`src/test/upstream-server.ts`) with fake DNS and an address policy that allows loopback. They cover what a fake would hide: the connection going to the checked address, decompression, size limits, and aborts. They have no certificate, so the HTTPS success path is checked by hand.
+
+The handler contract and log rows above are covered when the Route Handler is added (M6 task 3).
 
 ### 4.4 Components and features (`src/features`)
 
@@ -129,6 +131,7 @@ Keep this table current when requirements change. Test names reference the requi
 - No arbitrary time delays. Use fake timers for timeout and duration tests.
 - Mock only at boundaries (`fetch`, DNS, upstream transport, IndexedDB, the Next.js router). Do not mock domain functions to test other domain functions.
 - jsdom has no App Router, so `src/test/setup.ts` mocks `next/navigation` for every jsdom test. Tests set the pathname and search parameters, and read `replace` calls, through `navigation` in `src/test/next-navigation.ts`; it is reset after each test. The mocked `notFound()` throws `NOT_FOUND_ERROR`, so a page test can expect the rejection.
+- Vitest cannot resolve `server-only`, which Next.js handles itself (ADR-013). `vitest.config.mts` maps it to the empty `src/test/server-only.ts`, so server modules can be tested.
 - Async Server Component pages are tested by awaiting the page function and rendering the element it returns.
 
 ## 7. Manual Checks

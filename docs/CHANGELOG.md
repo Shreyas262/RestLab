@@ -76,6 +76,9 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - A Guide link in the site header, and "New here? Read the guide or try a public API." in the empty response area, outside the status live region.
 - Tests for the guide topics, the guide pages (every link in a topic points to an existing page or directory sample), the Guide header link, and the empty response area links.
 - Search on the public API directory: a "Search APIs" field that filters entries as you type by name, description, category, and base URL, ignoring case and accents and requiring every word. Categories without matches and their links are hidden, and a status line announces the count or that nothing matches. `searchPublicApis` in `src/features/guide/search-public-apis.ts` and the `PublicApiSearch` Client Component, with unit and component tests.
+- `src/server/proxy/`: the server side of proxy execution, not yet reachable through a route. It has the destination and address policy, a validating DNS lookup, the `node:http`/`node:https` transport with decompression and a decoded size limit, redirect handling, the header policy, checks on incoming calls, and `executeProxy`, which returns the proxy envelope.
+- ADR-031; OD-3, OD-4, and OD-5 resolved: proxy limits, redirect handling, and incoming checks.
+- Tests for every `server/proxy` module, a local HTTP server for the transport tests (`src/test/upstream-server.ts`), and an empty `server-only` stand-in for Vitest (`src/test/server-only.ts`, mapped in `vitest.config.mts`).
 - Root layout with `<html lang="en">`, `<body>`, global CSS import, and page metadata; placeholder home page.
 
 ### Changed
@@ -109,6 +112,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - The `next/navigation` mock also provides `notFound`, which throws like the real one. `ARCHITECTURE.md` §2, §5, and §6.8, `UI_UX_GUIDELINES.md` §11, and `TESTING_STRATEGY.md` §6 describe the guide pages.
 - The directory entry list moved into the `PublicApiSearch` Client Component, and the entry markup into `public-api-entry.tsx` unchanged; the page is still fully prerendered. `ARCHITECTURE.md` §2, §6.8, and §7, an ADR-028 note, `UI_UX_GUIDELINES.md` §11, and `TESTING_STRATEGY.md` §4.1 and §4.4 describe the search.
 - ADR-030; OD-2 resolved: the proxy's upstream requests use `node:http`/`node:https` with a validating `lookup` instead of Fetch, confirmed by a spike. ADR-011 has a dated note. `API_INTEGRATION.md` §6.4 item 7 and §4.2 (server header list), `ARCHITECTURE.md` §6.5, `TECH_STACK.md` §4, and the `PROJECT_PLAN.md` risk table describe the transport.
+- `API_INTEGRATION.md` §6.2 to §6.5 state the final proxy values and rules, with nothing left marked Proposed. `ARCHITECTURE.md` §2 and §6.5 and `TESTING_STRATEGY.md` §4.3 and §6 describe the proxy modules and their tests.
 
 ### Removed
 

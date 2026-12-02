@@ -1,13 +1,11 @@
 # API Integration
 
-**Status:** Accepted, with values marked Proposed still to confirm · **Last reviewed:** 2026-11-28
+**Status:** Accepted · **Last reviewed:** 2026-12-02
 **Depends on:** `SYSTEM_DESIGN.md`, `ARCHITECTURE.md`, `DECISIONS.md`
 
 ## 1. Purpose
 
 This document specifies how RestLab turns a request configuration into an HTTP call and an HTTP response into the normalized response model. It covers request construction, response handling, failure codes, the proxy contract, proxy security controls, and known constraints of external APIs.
-
-Values marked **Proposed** are defaults to confirm in the milestone named in the open-decisions register (`DECISIONS.md` §5). Everything else is settled.
 
 ## 2. Request Construction
 
@@ -145,7 +143,7 @@ The HTTP status of the proxy call describes the proxy, not the upstream API.
 
 The types are `ProxyEnvelope` and `PROXY_FAILURE_STATUS` in `src/execution/contract/envelope.ts`. `NETWORK_ERROR` and `CANCELLED` arise only in the client; the proxy never sends them, and they map to 500 if it does.
 
-| Code                   | Proxy HTTP status (Proposed)         |
+| Code                   | Proxy HTTP status                    |
 | ---------------------- | ------------------------------------ |
 | `INVALID_REQUEST`      | 400, or 415 for a wrong content type |
 | `FORBIDDEN_ORIGIN`     | 403                                  |
@@ -164,17 +162,20 @@ The proxy executor on the client maps both shapes into the same `ExecutionResult
 
 In order, before any upstream work:
 
-1. **Content type (Proposed).** Require `Content-Type: application/json`; otherwise `INVALID_REQUEST` (415). This forces a CORS preflight for cross-origin callers, which the endpoint does not answer.
-2. **Origin (Proposed).** Reject requests whose `Sec-Fetch-Site` header is present and not `same-origin`, or whose `Origin` header is present and does not match the RestLab origin (`FORBIDDEN_ORIGIN`). This stops other websites from driving the proxy through visitors' browsers. It is not a substitute for rate limiting.
-3. **Size limits (Proposed values set in M6).** Maximum request body size, header count, and header size.
+1. **Content type.** Require `Content-Type: application/json`, with optional parameters; otherwise `INVALID_REQUEST` (415). This forces a CORS preflight for cross-origin callers, which the endpoint does not answer.
+2. **Origin.** Reject requests whose `Sec-Fetch-Site` header is present and not `same-origin`, or whose `Origin` header is present and does not match the request's `Host` (`FORBIDDEN_ORIGIN`). Host and port are compared, not the scheme, because TLS may end before the server. A deployment that rewrites `Host` needs this revisited (OD-9). This stops other websites from driving the proxy through visitors' browsers. It is not a substitute for rate limiting.
+3. **Body size.** At most 1 MiB, counted while reading. A larger declared `Content-Length` is refused without reading the body.
 4. **Schema.** Re-validate with the shared Zod schema (ADR-006). Client-side validation is never trusted.
+5. **Request limits.** The final URL is at most 8,192 characters. At most 50 headers are forwarded, each value at most 8 KiB, and all names and values together at most 16 KiB. A derived `Content-Type` counts; stripped headers (§6.5) do not.
+
+A request that fails check 3, 4, or 5 gets `INVALID_REQUEST` (400). The values are in `src/server/proxy/limits.ts` (ADR-031).
 
 ### 6.4 SSRF controls
 
 Goal: the proxy must not be an unrestricted network relay (`SYSTEM_DESIGN.md` §5.3).
 
 1. **Protocols.** Allow `http` and `https` only.
-2. **Ports.** Restrict to an allowlist (Proposed: 80 and 443). Revisit if non-standard ports prove necessary.
+2. **Ports.** Only 80 and 443, with either scheme. Revisit if non-standard ports prove necessary.
 3. **Credentials in URLs.** Reject `user:password@host` forms.
 4. **Resolve, then validate.** Resolve the hostname server-side and check every returned address, IPv4 and IPv6, against the blocked ranges below.
 5. **Blocked ranges.**
@@ -183,22 +184,31 @@ Goal: the proxy must not be an unrestricted network relay (`SYSTEM_DESIGN.md` §
    - Link-local: `169.254.0.0/16`, `fe80::/10`. This includes the cloud metadata address `169.254.169.254`.
    - Unspecified and "this network": `0.0.0.0/8`, `::`
    - Carrier-grade NAT: `100.64.0.0/10`
-   - Multicast and reserved ranges
-   - IPv4-mapped IPv6 forms, which must be checked as their IPv4 equivalents
-   - Known metadata hostnames
+   - Multicast: `224.0.0.0/4`, `ff00::/8`
+   - Reserved and special-purpose IPv4: `192.0.0.0/24`, `198.18.0.0/15`, `240.0.0.0/4` (includes broadcast), and the documentation ranges `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`
+   - Special-purpose IPv6: `100::/64` (discard), `2001:db8::/32` (documentation), `fec0::/10` (site-local, deprecated)
+   - IPv6 forms that carry an IPv4 address, blocked as a whole: `::/96` (IPv4-compatible), `64:ff9b::/96` and `64:ff9b:1::/48` (NAT64), `2002::/16` (6to4), `2001::/32` (Teredo)
+   - IPv4-mapped IPv6 (`::ffff:0:0/96`) is checked as its IPv4 equivalent
+   - Hostnames: `localhost`, `*.localhost`, `metadata.google.internal`, `metadata.goog`
+   - Anything that is not a plain IP address, including one with a zone identifier
 6. **Bypass forms.** Normalize hosts before checking so decimal, octal, hex, and shortened IPv4 notations cannot evade the rules. Prefer parsing to an address and checking the address over matching strings.
 7. **DNS rebinding.** Validating a name and then letting the HTTP client resolve it again leaves a gap. The connection must be made to the validated address (ADR-030):
    - Upstream requests use `request` from `node:http` / `node:https` with a custom `lookup`. It resolves every address, refuses the request if any is blocked, and passes only validated addresses to the connection, so nothing resolves the name a second time.
    - IP literals never reach `lookup`, so a literal host is validated before the request is made. IPv4-mapped IPv6 literals are checked as their IPv4 equivalent.
    - Over HTTPS, the server name and certificate check use the URL's hostname.
-8. **Redirects.** Manual redirect handling. Run the full validation again on every `Location` target. Limit hops (Proposed: 3).
-9. **Limits.** Enforce the timeout (§3) and response-size limit (§4.4) in the proxy regardless of what the client sends.
+8. **Redirects.** Followed by RestLab, at most 5. The full validation runs again on every `Location` target. The rules follow Fetch (ADR-031):
+   - A 301 or 302 after a POST, and a 303 after any method but GET, becomes a GET without the body and its `Content-*` headers. Every other redirect keeps the method and body.
+   - A redirect to another origin drops `Authorization` and `Cookie`, and later hops do not get them back. Other headers are kept, including custom API key headers.
+   - A redirect without a usable `Location` is returned as the response. Bodies of followed redirects are not read.
+9. **Limits.** Enforce the timeout (§3) and response-size limit (§4.4) in the proxy regardless of what the client sends. One timeout covers DNS, every redirect, and the body. A response with more than five content encodings is refused.
 10. **Logging.** Log destination host and failure codes only. Never log header values or bodies.
 
 ### 6.5 Header and credential handling
 
 - Forward only user-configured headers. Never forward headers from the incoming request to RestLab (cookies, `Authorization`, `Host`, forwarding headers).
-- Strip hop-by-hop headers and anything that would alter connection semantics.
+- Strip hop-by-hop headers (`Connection` and every header it names, `Keep-Alive`, `Proxy-Authorization`, `Proxy-Connection`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`) and headers the transport controls (`Accept-Encoding`, `Content-Length`, `Expect`, `Host`).
+- Repeated headers are combined into one, as Fetch does. A value that HTTP cannot carry, such as one with characters outside Latin-1, gives `INVALID_REQUEST`.
+- The transport adds only `Host`, `Connection`, `Accept-Encoding`, and `Content-Length`. It sends no default `Accept` or `User-Agent`.
 - Upstream `Set-Cookie` is returned only as data inside the envelope, so it has no effect on the RestLab origin.
 - The proxy stores nothing about requests. Saved templates live only in the user's browser (ADR-026) and are never sent to the server. The proxy sees a template's request only when the user sends it.
 - Users may type credentials into header values. The proxy treats them as sensitive in transit and never writes them to logs.
@@ -222,7 +232,7 @@ Rate limiting, per-client quotas, and hosting-specific protections depend on whe
 
 ## 8. Open Decisions
 
-Tracked in one place: `DECISIONS.md` §5 (OD-3 to OD-5 and OD-9 concern this document; OD-1 and OD-2 are resolved).
+Tracked in one place: `DECISIONS.md` §5 (OD-9 concerns this document; OD-1 to OD-5 are resolved).
 
 ## 9. References
 

@@ -355,17 +355,28 @@ Template:
 - Consequences: The proxy writes what Fetch would otherwise do: decompression (it sends its own `Accept-Encoding: gzip, deflate, br` instead of the user's, so only decodable encodings arrive), building the header list from the raw response headers in the same shape the browser executor produces, and turning the response stream into bytes under the size limit. Redirects, timeout, and size limits are written by RestLab in either design. The proxy does not use Next.js's patched `fetch`, so no framework caching applies to the upstream call.
 - Alternatives considered: An `undici` `Agent` with `connect.lookup` and undici's own `fetch` (keeps Fetch semantics but adds a dependency); resolving once and requesting the IP literal with a `Host` header (breaks TLS server names and certificate checks).
 
+## ADR-031: Proxy limits, redirect handling, and incoming checks
+
+- Status: Accepted
+- Date: 2026-12-02
+- Context: The proxy needed values for its redirect, port, body, and header limits (OD-3 second half, OD-4), and the proposed content-type and origin checks needed a decision (OD-5). Because the transport does not follow redirects (ADR-030), RestLab also has to define how a redirect changes the request.
+- Decision:
+  - At most 5 redirects, and only ports 80 and 443. One 15-second timeout covers the whole chain.
+  - An incoming body of at most 1 MiB, a final URL of at most 8,192 characters, and at most 50 forwarded headers with 8 KiB per value and 16 KiB in total.
+  - Require `Content-Type: application/json`. Reject a `Sec-Fetch-Site` other than `same-origin`, and an `Origin` that does not match the request's `Host`.
+  - Redirects change the method, body, and headers as Fetch does, and also drop `Cookie` when the origin changes.
+  - IPv6 ranges that carry an IPv4 address (NAT64, 6to4, Teredo, IPv4-compatible) are blocked as a whole instead of being decoded.
+- Consequences: The exact rules are in `API_INTEGRATION.md` §6.3 to §6.5. Five redirects leave room for a move to HTTPS, a canonical host, and a trailing slash. A custom API key header follows a cross-origin redirect, as it does in a browser. The origin check depends on `Host`, so a deployment that rewrites it must revisit the check (OD-9). It does not stop callers outside a browser, which is what rate limiting is for. The proxy sends no default `User-Agent`, so an API that requires one refuses the request unless the user sets it.
+- Alternatives considered: 3 redirects (too few for common chains); returning redirects to the user without following them (differs from browser-direct); a configured allowed origin (needs a deployment target, OD-9); decoding embedded IPv4 addresses (more code for address forms that public APIs do not use).
+
 ## 5. Open Decisions Register
 
 This is the only list of open decisions. Other documents link here.
 
 | ID    | Decision                                              | Notes                                                                              | Decide in |
 | ----- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- | --------- |
-| OD-3  | Limit values                                          | 15 s timeout and 5 MB size decided 2026-11-26; proposed: 3 redirects, ports 80/443 | M6        |
-| OD-4  | Proxy request body and header limits                  | Values to set                                                                      | M6        |
-| OD-5  | Proxy content-type and origin checks                  | Proposed in `API_INTEGRATION.md` §6.3                                              | M6        |
 | OD-8  | Theme implementation                                  | Cookie read on server vs pre-paint script; Cache Components impact; library or not | M7        |
 | OD-9  | Deployment target and rate limiting                   | Must be in place before the proxy is public                                        | M8        |
 | OD-11 | Coverage reporting and automated accessibility checks | No numeric coverage target for the MVP                                             | M8        |
 
-Resolved: OD-2 (DNS rebinding transport) by ADR-030 on 2026-11-28; OD-12 ("Try it" hand-off) by ADR-029 on 2026-11-28; OD-1 (envelope and result field names) by the ADR-009 note on 2026-11-26; OD-10 (continuous integration) by ADR-022 on 2026-11-25; OD-6 (display threshold) by ADR-023 and OD-7 (binary display) by ADR-024 on 2026-11-27.
+Resolved: OD-3 (limit values), OD-4 (proxy request limits), and OD-5 (proxy content-type and origin checks) by ADR-031 on 2026-12-02; OD-2 (DNS rebinding transport) by ADR-030 on 2026-11-28; OD-12 ("Try it" hand-off) by ADR-029 on 2026-11-28; OD-1 (envelope and result field names) by the ADR-009 note on 2026-11-26; OD-10 (continuous integration) by ADR-022 on 2026-11-25; OD-6 (display threshold) by ADR-023 and OD-7 (binary display) by ADR-024 on 2026-11-27.
