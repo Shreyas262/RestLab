@@ -106,7 +106,7 @@ The response body only. Formatted and highlighted JSON (plain text with a note a
 
 ### Metadata
 
-A scannable view of status and status text, headers (as a table), duration, size (decoded body), content type, execution strategy, and execution outcome. In browser-direct mode, note that only CORS-exposed headers are visible.
+A scannable view of status and status text, headers (as a table that wraps long names and values), duration, size (decoded body), content type, execution strategy, and execution outcome. In browser-direct mode, note that only CORS-exposed headers are visible. In a pane narrower than 28rem each label stands above its value.
 
 The inspector must handle empty bodies, parsing failures, and unsupported content types gracefully. On a Failure result there is no response: show the failure state with its message instead of the tabs.
 
@@ -155,11 +155,12 @@ Support desktop, tablet, and mobile.
 ## 8. Accessibility
 
 - Support keyboard navigation.
-- Provide visible focus indicators.
+- Provide visible focus indicators. One rule in `globals.css` gives every focused element a 2px outline in `--ring`, which has at least 3:1 contrast in both themes. The divider thickens its line instead.
 - Use semantic HTML and accessible controls.
 - Associate form fields with labels.
-- Maintain sufficient color contrast.
+- Maintain sufficient color contrast: 4.5:1 for text, also on muted and tinted backgrounds and on hover, and 3:1 for field borders and the focus outline. Colors that differ from the shadcn defaults for this are in `globals.css`.
 - Communicate loading and execution states accessibly.
+- Announce refused actions. After a failed Send, focus moves to the first problem and a hidden live region says "Request not sent." with its message. In the template dialogs and the rename field, errors are alerts, and focus goes to the field.
 - Do not rely on color alone to communicate status.
 
 ## 9. Developer Experience

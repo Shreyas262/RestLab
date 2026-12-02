@@ -31,6 +31,18 @@ describe("BodyTab (FR-05, FR-06, NFR-04, NFR-05)", () => {
     );
   });
 
+  test("the body is a named region that the keyboard can reach and scroll (NFR-06)", () => {
+    render(
+      <BodyTab
+        response={makeResponse({ bodyClass: "text", rawBody: "hello" })}
+      />,
+    );
+
+    const region = screen.getByRole("region", { name: "Response body" });
+    expect(region.textContent).toBe("hello");
+    expect(region.tabIndex).toBe(0);
+  });
+
   test("shows JSON above the display limit as plain text with a note", () => {
     render(
       <BodyTab

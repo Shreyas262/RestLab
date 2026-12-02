@@ -96,7 +96,8 @@ export function SplitPane({ start, end, label }: SplitPaneProps) {
         onPointerMove={drag}
         onDoubleClick={() => setShare(DEFAULT_SHARE)}
         onKeyDown={moveWithKey}
-        className="group hidden w-8 cursor-col-resize touch-none justify-center outline-none select-none xl:flex"
+        // Its line thickens on focus instead of getting the global outline.
+        className="group hidden w-8 cursor-col-resize touch-none justify-center outline-none! select-none xl:flex"
       >
         <div className="w-px rounded-full bg-border transition-colors group-hover:bg-muted-foreground group-focus-visible:w-1 group-focus-visible:bg-foreground group-active:bg-foreground" />
       </div>

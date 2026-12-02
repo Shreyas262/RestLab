@@ -1,4 +1,5 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -57,10 +58,17 @@ function UnlockForm({
   const [passphrase, setPassphrase] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [unlocking, setUnlocking] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function refuse(message: string) {
+    // The message must be on the page before the field it describes gets focus.
+    flushSync(() => setError(message));
+    inputRef.current?.focus();
+  }
 
   async function submit() {
     if (passphrase === "") {
-      setError("Enter the passphrase.");
+      refuse("Enter the passphrase.");
       return;
     }
     setUnlocking(true);
@@ -69,7 +77,7 @@ function UnlockForm({
     if (result.ok) {
       onDone();
     } else {
-      setError(result.error.message);
+      refuse(result.error.message);
     }
   }
 
@@ -87,6 +95,7 @@ function UnlockForm({
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={id}>Passphrase</Label>
         <Input
+          ref={inputRef}
           id={id}
           type="password"
           autoComplete="current-password"
@@ -99,7 +108,7 @@ function UnlockForm({
           aria-describedby={error ? errorId : undefined}
         />
         {error && (
-          <p id={errorId} className="text-destructive">
+          <p id={errorId} role="alert" className="text-destructive">
             {error}
           </p>
         )}

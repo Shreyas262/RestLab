@@ -9,6 +9,8 @@ interface CodeBlockProps {
 export function CodeBlock({ label, children }: CodeBlockProps) {
   return (
     <pre
+      // A plain <pre> cannot carry a name, so assistive technology may ignore the label.
+      role="region"
       tabIndex={0}
       aria-label={label}
       className="max-h-[60vh] min-w-0 overflow-auto rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"

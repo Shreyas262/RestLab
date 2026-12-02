@@ -1,5 +1,5 @@
 import type { FieldErrors } from "react-hook-form";
-import type { RequestConfig } from "@/domain/request/schema";
+import type { KeyValueRow, RequestConfig } from "@/domain/request/schema";
 
 export const REQUEST_TABS = ["params", "headers", "body"] as const;
 export type RequestTab = (typeof REQUEST_TABS)[number];
@@ -13,6 +13,20 @@ export function tabHasErrors(
   tab: RequestTab,
 ): boolean {
   return errors[tab] !== undefined;
+}
+
+/** The message of the first error, in the order the fields appear. */
+export function firstErrorMessage(
+  errors: FieldErrors<RequestConfig>,
+): string | undefined {
+  const headerErrors = (errors.headers ?? []) as readonly (
+    FieldErrors<KeyValueRow> | undefined
+  )[];
+  return [
+    errors.url,
+    ...headerErrors.flatMap((row) => [row?.key, row?.value]),
+    errors.body?.content,
+  ].find((error) => error?.message)?.message;
 }
 
 /**

@@ -7,6 +7,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -326,14 +327,22 @@ function RenameForm({
   const errorId = `${id}-error`;
   const [name, setName] = useState(template.name);
   const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function refuse(message: string) {
+    // The message must be on the page before the field it describes gets focus.
+    flushSync(() => setError(message));
+    inputRef.current?.focus();
+  }
 
   async function submit() {
     const parsed = templateNameSchema.safeParse(name);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Enter a name.");
+      refuse(parsed.error.issues[0]?.message ?? "Enter a name.");
       return;
     }
-    setError(await onRename(parsed.data));
+    const problem = await onRename(parsed.data);
+    if (problem !== null) refuse(problem);
   }
 
   return (
@@ -349,6 +358,7 @@ function RenameForm({
         New name for {template.name}
       </Label>
       <Input
+        ref={inputRef}
         id={id}
         autoFocus
         autoComplete="off"
@@ -364,7 +374,7 @@ function RenameForm({
         aria-describedby={error ? errorId : undefined}
       />
       {error && (
-        <p id={errorId} className="text-destructive">
+        <p id={errorId} role="alert" className="text-destructive">
           {error}
         </p>
       )}

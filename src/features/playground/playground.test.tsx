@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { HTTP_METHODS } from "@/domain/request/schema";
@@ -165,6 +165,25 @@ describe("Playground keyboard use (NFR-06)", () => {
     expect(document.activeElement).toBe(
       screen.getByRole("combobox", { name: "Send from" }),
     );
+  });
+
+  test("announces why a request was not sent, again on every try, until it is fixed", async () => {
+    const { user, url, executor } = renderPlayground();
+    const announcement = () => screen.queryByText(/^Request not sent\./);
+
+    await user.type(url(), "{Enter}");
+    const first = await screen.findByText("Request not sent. Enter a URL.");
+    expect(first.parentElement?.getAttribute("aria-live")).toBe("assertive");
+
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(announcement()).not.toBe(first));
+    expect(announcement()?.textContent).toBe("Request not sent. Enter a URL.");
+
+    await user.type(url(), "https://api.example.com");
+    await waitFor(() => expect(announcement()).toBeNull());
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(executor).toHaveBeenCalledTimes(1));
+    expect(announcement()).toBeNull();
   });
 
   test("the divider comes after the editor and before the response", () => {

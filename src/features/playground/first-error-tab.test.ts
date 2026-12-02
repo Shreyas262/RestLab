@@ -1,7 +1,11 @@
 import type { FieldErrors } from "react-hook-form";
 import { describe, expect, test } from "vitest";
 import type { RequestConfig } from "@/domain/request/schema";
-import { isRequestTab, tabToShowForErrors } from "./first-error-tab";
+import {
+  firstErrorMessage,
+  isRequestTab,
+  tabToShowForErrors,
+} from "./first-error-tab";
 
 const headerError: FieldErrors<RequestConfig> = {
   headers: [{ key: { type: "custom", message: "bad name" } }],
@@ -9,6 +13,23 @@ const headerError: FieldErrors<RequestConfig> = {
 const bodyError: FieldErrors<RequestConfig> = {
   body: { content: { type: "custom", message: "bad JSON" } },
 };
+
+describe("firstErrorMessage (FR-06, NFR-06)", () => {
+  const problem = (message: string) => ({ type: "custom", message });
+
+  test("goes through URL, headers, and body in that order", () => {
+    const body = { content: problem("body") };
+    // Rows without an error are holes in the array.
+    const headers = [undefined, { value: problem("value") }];
+
+    expect(firstErrorMessage({ url: problem("url"), headers, body })).toBe(
+      "url",
+    );
+    expect(firstErrorMessage({ headers, body })).toBe("value");
+    expect(firstErrorMessage({ body })).toBe("body");
+    expect(firstErrorMessage({})).toBeUndefined();
+  });
+});
 
 describe("tabToShowForErrors (FR-01)", () => {
   test("keeps the active tab when there are no tab errors", () => {

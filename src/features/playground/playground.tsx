@@ -22,7 +22,11 @@ import { ResponseInspector } from "./components/response/response-inspector";
 import { SplitPane } from "./components/split-pane";
 import { StrategySelect } from "./components/strategy-select";
 import { DEFAULT_REQUEST } from "./default-request";
-import { tabToShowForErrors, type RequestTab } from "./first-error-tab";
+import {
+  firstErrorMessage,
+  tabToShowForErrors,
+  type RequestTab,
+} from "./first-error-tab";
 import { useExecution } from "./hooks/use-execution";
 import { SampleLoader } from "./sample-loader";
 
@@ -48,11 +52,16 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
     defaultValues: DEFAULT_REQUEST,
   });
   // reset() makes the loaded template the form's defaults, so isDirty means "differs from the template".
-  const { isDirty } = useFormState({ control: form.control });
+  const { isDirty, errors } = useFormState({ control: form.control });
 
   const [activeTab, setActiveTab] = useState<RequestTab>("params");
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  // The attempt makes the same problem a new announcement after another Send.
+  const [refusedSend, setRefusedSend] = useState({ attempt: 0, problem: "" });
+  const stillRefused =
+    refusedSend.problem !== "" &&
+    refusedSend.problem === firstErrorMessage(errors);
   // Changes whenever the editor gets other content, so a save that finishes later can tell.
   const editorContent = useRef(0);
   const loaded =
@@ -60,7 +69,13 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
 
   const onSubmit = form.handleSubmit(
     (request) => send(request),
-    (errors) => setActiveTab((current) => tabToShowForErrors(errors, current)),
+    (errors) => {
+      setActiveTab((current) => tabToShowForErrors(errors, current));
+      setRefusedSend(({ attempt }) => ({
+        attempt: attempt + 1,
+        problem: firstErrorMessage(errors) ?? "",
+      }));
+    },
   );
 
   function loadRequest(request: RequestConfig, templateId: string | null) {
@@ -132,6 +147,14 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
               modified={isDirty}
               saveError={saveError}
             />
+            {/* Focus moves to the first problem, but Enter in that field leaves focus where it is and nothing is read. */}
+            <div aria-live="assertive" className="sr-only">
+              {stillRefused && (
+                <p key={refusedSend.attempt}>
+                  Request not sent. {refusedSend.problem}
+                </p>
+              )}
+            </div>
             <FinalUrlPreview control={form.control} />
             <RequestTabs
               control={form.control}

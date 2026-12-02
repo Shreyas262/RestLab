@@ -95,6 +95,11 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 
 ### Fixed
 
+- Contrast: grey text on muted backgrounds, error text, the Delete button, field borders, and the focus indicator now meet WCAG AA in both themes.
+- Every focused element has a visible outline. Tab panels had none, and most rings were too faint.
+- Screen readers hear why a request was not sent, and why saving, unlocking, or renaming a template was refused. In the template dialogs and the rename field, focus also returns to the field.
+- The response code block is a named region, because a name on a plain `<pre>` may be ignored.
+- The Metadata tab is readable in a narrow pane: labels stand above their values, and the header table wraps instead of scrolling inside itself.
 - After loading a template or a "Try it" sample, or after Save, the production build disconnected the editor from the form. The URL field was empty after a load, and Send sent the old request instead of the user's edits.
 - Working on while a save is still running is safe. An edit made meanwhile stays marked as modified, and a template loaded meanwhile stays loaded. Before, the editor could be attached to the saved template with the other one's content, and the next Save would overwrite it.
 - A small but deeply nested JSON response no longer breaks the page. It is shown as plain text with a note (ADR-023 note).

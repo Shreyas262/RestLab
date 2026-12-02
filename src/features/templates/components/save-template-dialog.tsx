@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useId, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,7 +79,9 @@ function SaveTemplateForm({
     if (result.ok) {
       onDone();
     } else if (result.error.code === "NAME_TAKEN") {
-      form.setError("name", { message: result.error.message });
+      // The message must be on the page before the field it describes gets focus.
+      flushSync(() => form.setError("name", { message: result.error.message }));
+      form.setFocus("name");
     } else {
       form.setError("root", { message: result.error.message });
     }
@@ -117,7 +120,11 @@ function SaveTemplateForm({
           Save without encryption
         </label>
         {errors.storage && (
-          <p id={`${id}-storage-error`} className="text-destructive">
+          <p
+            id={`${id}-storage-error`}
+            role="alert"
+            className="text-destructive"
+          >
             {errors.storage.message}
           </p>
         )}
@@ -210,7 +217,7 @@ function Field({
         "aria-describedby": error ? errorId : undefined,
       })}
       {error && (
-        <p id={errorId} className="text-destructive">
+        <p id={errorId} role="alert" className="text-destructive">
           {error}
         </p>
       )}

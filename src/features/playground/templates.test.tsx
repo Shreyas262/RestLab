@@ -506,6 +506,72 @@ describe("Renaming and deleting templates (FR-03)", () => {
   });
 });
 
+describe("Focus after a refused template action (FR-03, NFR-06)", () => {
+  /** An alert as well, because focusing a field that already has focus announces nothing. */
+  async function expectFocusedWithMessage(field: HTMLElement, message: string) {
+    await waitFor(() => expect(document.activeElement).toBe(field));
+    const description = document.getElementById(
+      field.getAttribute("aria-describedby") ?? "",
+    );
+    expect(description?.textContent).toBe(message);
+    expect(description?.getAttribute("role")).toBe("alert");
+  }
+
+  test("a taken name in the save dialog", async () => {
+    const { user } = await savedThenReloaded("plain");
+    const dialog = await openSaveDialog(user);
+    await fillSaveDialog(user, dialog, "create user", "plain");
+    await within(dialog).findByText(
+      "A template with this name already exists.",
+    );
+
+    await expectFocusedWithMessage(
+      within(dialog).getByRole("textbox", { name: "Name" }),
+      "A template with this name already exists.",
+    );
+  });
+
+  test.each([
+    ["no passphrase", "", "Enter the passphrase."],
+    [
+      "a wrong passphrase",
+      "wrong passphrase",
+      "The passphrase is wrong, or the template data is damaged.",
+    ],
+  ])("%s in the unlock dialog", async (_label, passphrase, message) => {
+    const { user } = await savedThenReloaded({ passphrase: PASSPHRASE });
+    await user.click(templateButton("Create user"));
+    const dialog = await screen.findByRole("dialog");
+    const field = within(dialog).getByLabelText("Passphrase");
+    if (passphrase) await user.type(field, passphrase);
+    await user.click(within(dialog).getByRole("button", { name: "Unlock" }));
+    await within(dialog).findByText(message);
+
+    await expectFocusedWithMessage(field, message);
+  });
+
+  test.each([
+    ["an empty name", "", "Enter a name for the template."],
+    [
+      "a taken name",
+      "create user",
+      "A template with this name already exists.",
+    ],
+  ])("%s while renaming", async (_label, name, message) => {
+    const { user, url } = await savedThenReloaded("plain");
+    await user.type(url(), "https://api.example.com/other");
+    await saveAs(user, "Other", "plain");
+    await user.click(screen.getByRole("button", { name: "Rename Other" }));
+    const field = screen.getByRole("textbox", { name: "New name for Other" });
+    await user.clear(field);
+    if (name) await user.type(field, name);
+    await user.click(screen.getByRole("button", { name: "Save name" }));
+    await screen.findByText(message);
+
+    await expectFocusedWithMessage(field, message);
+  });
+});
+
 describe("Template storage problems (FR-03)", () => {
   test("says why saving is not possible on a page without HTTPS", async () => {
     const { user } = renderPlayground({
