@@ -64,7 +64,6 @@ export const storedTemplateSchema = z.discriminatedUnion("encrypted", [
 export type PlainTemplate = z.infer<typeof plainTemplateSchema>;
 export type EncryptedTemplate = z.infer<typeof encryptedTemplateSchema>;
 export type StoredTemplate = z.infer<typeof storedTemplateSchema>;
-export type EncryptionParams = z.infer<typeof encryptionParamsSchema>;
 
 /** Names are compared without case or surrounding spaces, so "Users" and "users " collide. */
 export function sameTemplateName(a: string, b: string): boolean {

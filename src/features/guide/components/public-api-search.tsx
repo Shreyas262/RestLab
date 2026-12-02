@@ -3,9 +3,10 @@
 import { useId, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { linkClass } from "../content/prose";
 import { API_CATEGORIES, PUBLIC_APIS } from "../public-apis";
 import { searchPublicApis } from "../search-public-apis";
-import { ApiEntry, linkClass } from "./public-api-entry";
+import { ApiEntry } from "./public-api-entry";
 
 /**
  * The search field, the category links, and the entries. With an empty query it renders

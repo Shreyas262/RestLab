@@ -35,10 +35,3 @@ export const FAILURE_MESSAGES: Readonly<Record<FailureCode, string>> = {
 export function createFailure(code: FailureCode): Failure {
   return { code, message: FAILURE_MESSAGES[code] };
 }
-
-export function isFailureCode(value: unknown): value is FailureCode {
-  return (
-    typeof value === "string" &&
-    (FAILURE_CODES as readonly string[]).includes(value)
-  );
-}

@@ -14,9 +14,6 @@ import { BODY_CLASSES, type NormalizedResponse } from "@/domain/response/model";
 export type ProxyEnvelope =
   { ok: true; response: NormalizedResponse } | { ok: false; error: Failure };
 
-export type ProxySuccessEnvelope = Extract<ProxyEnvelope, { ok: true }>;
-export type ProxyFailureEnvelope = Extract<ProxyEnvelope, { ok: false }>;
-
 /** Checks a reply in the client, because a platform or network device may answer instead of the proxy. */
 export const proxyEnvelopeSchema: z.ZodType<ProxyEnvelope> =
   z.discriminatedUnion("ok", [

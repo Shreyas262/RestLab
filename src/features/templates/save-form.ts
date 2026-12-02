@@ -2,7 +2,6 @@ import { z } from "zod";
 import { passphraseSchema, templateNameSchema } from "@/domain/templates/model";
 
 export const STORAGE_CHOICES = ["encrypted", "plain"] as const;
-export type StorageChoice = (typeof STORAGE_CHOICES)[number];
 
 /** `""` means no choice yet: the dialog starts with neither option selected (ADR-027). */
 export const saveFormSchema = z

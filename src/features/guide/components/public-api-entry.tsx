@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { buildFinalUrl } from "@/domain/request/build-url";
+import { linkClass } from "../content/prose";
 import { sampleHref, type PublicApi } from "../public-apis";
 
 const KEY_LABELS: Readonly<Record<PublicApi["apiKey"], string>> = {
   none: "Not needed",
   optional: "Optional",
 };
-
-export const linkClass =
-  "rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 export function ApiEntry({ api }: { api: PublicApi }) {
   const sampleUrl = buildFinalUrl(api.sample.url, api.sample.params);

@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import { LockIcon, LockOpenIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import {
   useEffect,
@@ -17,6 +16,7 @@ import {
   templateNameSchema,
   type StoredTemplate,
 } from "@/domain/templates/model";
+import { cn } from "@/lib/utils";
 import type { Templates } from "../hooks/use-templates";
 import { DeleteTemplateDialog } from "./delete-template-dialog";
 import { UnlockTemplateDialog } from "./unlock-template-dialog";

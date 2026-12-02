@@ -3,7 +3,6 @@ import {
   createFailure,
   FAILURE_CODES,
   FAILURE_MESSAGES,
-  isFailureCode,
 } from "./failure-codes";
 import {
   createProcessingError,
@@ -41,20 +40,12 @@ describe("failure codes (FR-06)", () => {
       message: FAILURE_MESSAGES.TIMEOUT,
     });
   });
-
-  test("isFailureCode accepts known codes and rejects anything else", () => {
-    expect(isFailureCode("NETWORK_ERROR")).toBe(true);
-    expect(isFailureCode("network_error")).toBe(false);
-    expect(isFailureCode("JSON_PARSE_ERROR")).toBe(false);
-    expect(isFailureCode(42)).toBe(false);
-    expect(isFailureCode(undefined)).toBe(false);
-  });
 });
 
 describe("processing errors (FR-06)", () => {
   test("are distinct from failure codes", () => {
     for (const code of PROCESSING_ERROR_CODES) {
-      expect(isFailureCode(code)).toBe(false);
+      expect(FAILURE_CODES).not.toContain(code);
     }
   });
 

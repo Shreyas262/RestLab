@@ -4,7 +4,8 @@ import {
   type Failure,
   type FailureCode,
 } from "@/domain/errors/failure-codes";
-import { requestSchema, type RequestConfig } from "@/domain/request/schema";
+import type { RequestConfig } from "@/domain/request/schema";
+import { validateRequest } from "@/domain/request/validate";
 import { parseContentType } from "@/domain/response/content-type";
 import {
   PROXY_FAILURE_STATUS,
@@ -37,10 +38,8 @@ export async function readIncomingRequest(
     return reject("INVALID_REQUEST");
   }
 
-  const parsed = requestSchema.safeParse(json);
-  return parsed.success
-    ? { ok: true, request: parsed.data }
-    : reject("INVALID_REQUEST");
+  const validated = validateRequest(json);
+  return validated.ok ? validated : reject("INVALID_REQUEST");
 }
 
 function reject(
