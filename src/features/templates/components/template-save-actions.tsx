@@ -4,11 +4,17 @@ import type { RequestConfig } from "@/domain/request/schema";
 import type { Templates } from "../hooks/use-templates";
 import { SaveTemplateDialog } from "./save-template-dialog";
 
+export interface PendingSave {
+  /** The request as it was when the save started. */
+  request: RequestConfig;
+  /** Called with the template's id once it is stored. */
+  onSaved: (id: string) => void;
+}
+
 interface TemplateSaveActionsProps {
   templates: Templates;
   loadedId: string | null;
-  getRequest: () => RequestConfig;
-  onSaved: (id: string) => void;
+  beginSave: () => PendingSave;
   onError: (message: string | null) => void;
 }
 
@@ -19,8 +25,7 @@ interface TemplateSaveActionsProps {
 export function TemplateSaveActions({
   templates,
   loadedId,
-  getRequest,
-  onSaved,
+  beginSave,
   onError,
 }: TemplateSaveActionsProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -35,7 +40,8 @@ export function TemplateSaveActions({
       return;
     }
     setSaving(true);
-    const result = await templates.update(loaded.id, getRequest());
+    const { request, onSaved } = beginSave();
+    const result = await templates.update(loaded.id, request);
     setSaving(false);
     if (result.ok) onSaved(result.value.id);
     else onError(result.error.message);
@@ -68,11 +74,8 @@ export function TemplateSaveActions({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         onSave={async ({ name, passphrase }) => {
-          const result = await templates.create({
-            name,
-            passphrase,
-            request: getRequest(),
-          });
+          const { request, onSaved } = beginSave();
+          const result = await templates.create({ name, passphrase, request });
           if (result.ok) onSaved(result.value.id);
           return result;
         }}

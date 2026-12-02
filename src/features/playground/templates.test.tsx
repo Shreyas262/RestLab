@@ -3,7 +3,10 @@ import type { UserEvent } from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { templateFailure } from "@/domain/templates/errors";
 import { PLAIN_TEXT_WARNING } from "@/features/templates/save-form";
-import { fakeTemplateServices } from "@/test/template-services";
+import {
+  fakeTemplateServices,
+  holdableTemplateServices,
+} from "@/test/template-services";
 import { renderPlayground } from "./test-utils";
 
 const PASSPHRASE = "correct horse battery";
@@ -289,6 +292,118 @@ describe("Editing after a template is loaded or saved (FR-03, FR-04)", () => {
     await user.click(send());
 
     expect(calls[0]?.request.params).toEqual([]);
+  });
+});
+
+describe("Working on while a save is still running (FR-03)", () => {
+  const loadedName = () =>
+    screen.queryByText("Template:")?.parentElement?.textContent;
+
+  /** Saves "First" and "Second", and leaves "Second" loaded. */
+  async function twoTemplates() {
+    const { hold, release, services } = holdableTemplateServices();
+    const playground = renderPlayground(services);
+    const { user, url } = playground;
+    await screen.findByText(EMPTY_LIST);
+    await user.type(url(), "https://api.example.com/first");
+    await saveAs(user, "First", "plain");
+    await user.clear(url());
+    await user.type(url(), "https://api.example.com/second");
+    await saveAs(user, "Second", "plain", "Save as new");
+    return { ...playground, hold, release };
+  }
+
+  async function finishSave(release: () => void) {
+    release();
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Saving…" })).toBeNull(),
+    );
+  }
+
+  test("keeps an edit made meanwhile, marked as Modified and not stored", async () => {
+    const { user, url, hold, release } = await twoTemplates();
+    await user.type(url(), "/saved");
+    hold();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.type(url(), "/later");
+
+    await finishSave(release);
+
+    expect(url().value).toBe("https://api.example.com/second/saved/later");
+    expect(screen.getByText("· Modified")).toBeDefined();
+    await user.click(templateButton("Second"));
+    await waitFor(() =>
+      expect(url().value).toBe("https://api.example.com/second/saved"),
+    );
+  });
+
+  test("keeps the template that was loaded meanwhile", async () => {
+    const { user, url, hold, release } = await twoTemplates();
+    await user.type(url(), "/saved");
+    hold();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(templateButton("First"));
+    await waitFor(() =>
+      expect(url().value).toBe("https://api.example.com/first"),
+    );
+
+    await finishSave(release);
+
+    expect(loadedName()).toBe("Template: First");
+    expect(url().value).toBe("https://api.example.com/first");
+  });
+
+  test("does not attach a new template when another was loaded meanwhile", async () => {
+    const { user, url, hold, release } = await twoTemplates();
+    hold();
+    const dialog = await openSaveDialog(user, "Save as new");
+    await fillSaveDialog(user, dialog, "Third", "plain");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await user.click(templateButton("First"));
+    await waitFor(() =>
+      expect(url().value).toBe("https://api.example.com/first"),
+    );
+
+    release();
+    await screen.findByRole("button", { name: /^Third/ });
+
+    expect(loadedName()).toBe("Template: First");
+  });
+
+  test("stays detached from a template that was locked meanwhile", async () => {
+    const { hold, release, services } = holdableTemplateServices();
+    const { user, url } = renderPlayground(services);
+    await screen.findByText(EMPTY_LIST);
+    await user.type(url(), "https://api.example.com/users");
+    await saveAs(user, "Secret", { passphrase: PASSPHRASE });
+    hold();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Lock Secret" }));
+
+    await finishSave(release);
+
+    expect(loadedName()).toBeUndefined();
+    expect(url().value).toBe("https://api.example.com/users");
+  });
+
+  test("keeps rows added meanwhile, and they stay editable", async () => {
+    const { user, hold, release, send, calls } = await twoTemplates();
+    hold();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Add parameter" }));
+    const name = () =>
+      screen.getByRole("textbox", { name: "Parameter 1 name" });
+    await user.type(name(), "pa");
+
+    await finishSave(release);
+    await user.type(name(), "ge");
+    expect(screen.getByText("· Modified")).toBeDefined();
+    await user.click(send());
+
+    expect(calls[0]?.request.params).toEqual([
+      { key: "page", value: "", enabled: true },
+    ]);
   });
 });
 

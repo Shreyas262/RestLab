@@ -1,6 +1,9 @@
 import { IDBFactory } from "fake-indexeddb";
 import type { TemplateServices } from "@/features/templates/hooks/use-templates";
-import { openTemplateStore } from "@/features/templates/template-store";
+import {
+  openTemplateStore,
+  type TemplateStore,
+} from "@/features/templates/template-store";
 
 /** A low count keeps encryption tests fast; records store the count they used. */
 export const TEST_ITERATIONS = 1_000;
@@ -16,5 +19,35 @@ export function fakeTemplateServices(
     factory,
     openStore: () => openTemplateStore(factory),
     iterations: TEST_ITERATIONS,
+  };
+}
+
+/** Like `fakeTemplateServices`, but after `hold()` every create and update waits for `release()`. */
+export function holdableTemplateServices() {
+  const services = fakeTemplateServices();
+  let gate = Promise.resolve();
+  let release = () => {};
+
+  return {
+    hold() {
+      gate = new Promise((resolve) => {
+        release = resolve;
+      });
+    },
+    release: () => release(),
+    services: {
+      ...services,
+      openStore: async () => {
+        const opened = await services.openStore();
+        if (!opened.ok) return opened;
+        const store = opened.value;
+        const held: TemplateStore = {
+          ...store,
+          create: (template) => gate.then(() => store.create(template)),
+          update: (template) => gate.then(() => store.update(template)),
+        };
+        return { ...opened, value: held };
+      },
+    },
   };
 }

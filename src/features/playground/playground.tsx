@@ -1,12 +1,15 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { useForm, useFormState } from "react-hook-form";
 import { requestSchema, type RequestConfig } from "@/domain/request/schema";
 import type { Executor } from "@/execution/contract/executor";
 import { LoadedTemplate } from "@/features/templates/components/loaded-template";
-import { TemplateSaveActions } from "@/features/templates/components/template-save-actions";
+import {
+  TemplateSaveActions,
+  type PendingSave,
+} from "@/features/templates/components/template-save-actions";
 import { TemplatesPanel } from "@/features/templates/components/templates-panel";
 import {
   useTemplates,
@@ -49,6 +52,8 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
   const [activeTab, setActiveTab] = useState<RequestTab>("params");
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  // Changes whenever the editor gets other content, so a save that finishes later can tell.
+  const editorContent = useRef(0);
   const loaded =
     templates.templates.find((template) => template.id === loadedId) ?? null;
 
@@ -58,15 +63,32 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
   );
 
   function loadRequest(request: RequestConfig, templateId: string | null) {
+    editorContent.current += 1;
     form.reset(request, KEEP_FIELDS);
     setLoadedId(templateId);
     setSaveError(null);
     setActiveTab(request.body.type === "none" ? "params" : "body");
   }
 
-  function markSaved(id: string) {
-    form.reset(form.getValues(), KEEP_FIELDS);
-    setLoadedId(id);
+  function detachTemplate(id: string) {
+    if (id !== loadedId) return;
+    editorContent.current += 1;
+    setLoadedId(null);
+  }
+
+  /** Saving takes a moment, and the user can keep editing or load something else meanwhile. */
+  function beginSave(): PendingSave {
+    const request = structuredClone(form.getValues());
+    const content = editorContent.current;
+    return {
+      request,
+      onSaved(id) {
+        if (editorContent.current !== content) return;
+        // What was saved becomes the baseline; edits made since stay, and count as modified.
+        form.reset(request, { ...KEEP_FIELDS, keepValues: true });
+        setLoadedId(id);
+      },
+    };
   }
 
   return (
@@ -78,9 +100,7 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
         templates={templates}
         loadedId={loadedId}
         onLoad={(id, request) => loadRequest(request, id)}
-        onDetach={(id) => {
-          if (id === loadedId) setLoadedId(null);
-        }}
+        onDetach={detachTemplate}
       />
       <div className="flex min-w-0 flex-col gap-6">
         <form
@@ -98,8 +118,7 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
               <TemplateSaveActions
                 templates={templates}
                 loadedId={loaded?.id ?? null}
-                getRequest={() => form.getValues()}
-                onSaved={markSaved}
+                beginSave={beginSave}
                 onError={setSaveError}
               />
             }
