@@ -1,6 +1,6 @@
 # API Integration
 
-**Status:** Accepted · **Last reviewed:** 2026-12-02
+**Status:** Accepted · **Last reviewed:** 2026-12-03
 **Depends on:** `SYSTEM_DESIGN.md`, `ARCHITECTURE.md`, `DECISIONS.md`
 
 ## 1. Purpose
@@ -165,7 +165,7 @@ The proxy executor on the client maps both shapes into the same `ExecutionResult
 In order, before any upstream work:
 
 1. **Content type.** Require `Content-Type: application/json`, with optional parameters; otherwise `INVALID_REQUEST` (415). This forces a CORS preflight for cross-origin callers. The answer to it has no CORS headers, so the browser stops the call.
-2. **Origin.** Reject requests whose `Sec-Fetch-Site` header is present and not `same-origin`, or whose `Origin` header is present and does not match the request's `Host` (`FORBIDDEN_ORIGIN`). Host and port are compared, not the scheme, because TLS may end before the server. A deployment that rewrites `Host` needs this revisited (OD-9). This stops other websites from driving the proxy through visitors' browsers. It is not a substitute for rate limiting.
+2. **Origin.** Reject requests whose `Sec-Fetch-Site` header is present and not `same-origin`, or whose `Origin` header is present and does not match the request's `Host` (`FORBIDDEN_ORIGIN`). Host and port are compared, not the scheme, because TLS may end before the server. A deployment that rewrites `Host` needs this revisited (OD-9). This stops other websites from driving the proxy through visitors' browsers. It is not a substitute for rate limiting. A call with the `RestLab-Proxy` header is also refused with `FORBIDDEN_ORIGIN`, because the proxy sent it (§6.5, ADR-036).
 3. **Body size.** At most 1 MiB, counted while reading. A larger declared `Content-Length` is refused without reading the body.
 4. **Schema.** Re-validate with the shared Zod schema (ADR-006). Client-side validation is never trusted.
 5. **Request limits.** The final URL is at most 8,192 characters. At most 50 headers are forwarded, each value at most 8 KiB, and all names and values together at most 16 KiB. A derived `Content-Type` counts; stripped headers (§6.5) do not.
@@ -187,12 +187,13 @@ Goal: the proxy must not be an unrestricted network relay (`SYSTEM_DESIGN.md` §
    - Unspecified and "this network": `0.0.0.0/8`, `::`
    - Carrier-grade NAT: `100.64.0.0/10`
    - Multicast: `224.0.0.0/4`, `ff00::/8`
-   - Reserved and special-purpose IPv4: `192.0.0.0/24`, `198.18.0.0/15`, `240.0.0.0/4` (includes broadcast), and the documentation ranges `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`
-   - Special-purpose IPv6: `100::/64` (discard), `2001:db8::/32` (documentation), `fec0::/10` (site-local, deprecated)
-   - IPv6 forms that carry an IPv4 address, blocked as a whole: `::/96` (IPv4-compatible), `64:ff9b::/96` and `64:ff9b:1::/48` (NAT64), `2002::/16` (6to4), `2001::/32` (Teredo)
+   - Reserved and special-purpose IPv4: `192.0.0.0/24`, `198.18.0.0/15`, `240.0.0.0/4` (includes broadcast), and the documentation ranges `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, and the deprecated 6to4 relay range `192.88.99.0/24`
+   - Special-purpose IPv6: `100::/64` (discard), `100:0:0:1::/64` (dummy prefix), `2001::/23` (IETF protocol assignments, includes Teredo), `2001:db8::/32` and `3fff::/20` (documentation), `5f00::/16` (segment routing), `fec0::/10` (site-local, deprecated)
+   - IPv6 forms that carry an IPv4 address, blocked as a whole: `::/96` (IPv4-compatible), `64:ff9b::/96` and `64:ff9b:1::/48` (NAT64), `2002::/16` (6to4), `2001::/32` (Teredo, inside `2001::/23`)
    - IPv4-mapped IPv6 (`::ffff:0:0/96`) is checked as its IPv4 equivalent
    - Hostnames: `localhost`, `*.localhost`, `metadata.google.internal`, `metadata.goog`
    - Anything that is not a plain IP address, including one with a zone identifier
+   - The list was compared with the IANA special-purpose address registries of 2025-10-09. Their globally reachable anycast services outside these ranges, such as AS112, are not blocked
 6. **Bypass forms.** Normalize hosts before checking so decimal, octal, hex, and shortened IPv4 notations cannot evade the rules. Prefer parsing to an address and checking the address over matching strings.
 7. **DNS rebinding.** Validating a name and then letting the HTTP client resolve it again leaves a gap. The connection must be made to the validated address (ADR-030):
    - Upstream requests use `request` from `node:http` / `node:https` with a custom `lookup`. It resolves every address, refuses the request if any is blocked, and passes only validated addresses to the connection, so nothing resolves the name a second time.
@@ -209,10 +210,10 @@ Goal: the proxy must not be an unrestricted network relay (`SYSTEM_DESIGN.md` §
 ### 6.5 Header and credential handling
 
 - Forward only user-configured headers. Never forward headers from the incoming request to RestLab (cookies, `Authorization`, `Host`, forwarding headers).
-- Strip hop-by-hop headers (`Connection` and every header it names, `Keep-Alive`, `Proxy-Authorization`, `Proxy-Connection`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`) and headers the transport controls (`Accept-Encoding`, `Content-Length`, `Expect`, `Host`).
+- Strip hop-by-hop headers (`Connection` and every header it names, `Keep-Alive`, `Proxy-Authorization`, `Proxy-Connection`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`) and headers the transport controls (`Accept-Encoding`, `Content-Length`, `Expect`, `Host`, `RestLab-Proxy`).
 - The editor warns about stripped headers when the proxy strategy is selected. Both use the list in `src/domain/request/proxy-headers.ts`.
 - Repeated headers are combined into one, as Fetch does. A value that Node cannot send, such as one with a control character, gives `INVALID_REQUEST`.
-- The transport adds only `Host`, `Connection`, `Accept-Encoding`, `Content-Length`, and `User-Agent: RestLab`. The user's own `User-Agent` replaces the default, and the visitor's is never forwarded. It sends no default `Accept`.
+- The transport adds only `Host`, `Connection`, `Accept-Encoding`, `Content-Length`, `User-Agent: RestLab`, and `RestLab-Proxy: 1`. The user's own `User-Agent` replaces the default, and the visitor's is never forwarded. It sends no default `Accept`.
 - Upstream `Set-Cookie` is returned only as data inside the envelope, so it has no effect on the RestLab origin.
 - The proxy stores nothing about requests. Saved templates live only in the user's browser (ADR-026) and are never sent to the server. The proxy sees a template's request only when the user sends it.
 - Users may type credentials into header values. The proxy treats them as sensitive in transit and never writes them to logs.

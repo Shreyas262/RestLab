@@ -66,6 +66,8 @@ Template:
 | 032 | Run React Compiler in component tests                        | Accepted |
 | 033 | Apply the theme with an inline script before the first paint | Accepted |
 | 034 | In-house divider between editor and response                 | Accepted |
+| 035 | Security headers without a script policy                     | Accepted |
+| 036 | A marker header stops the proxy from calling itself          | Accepted |
 
 ## 4. Records
 
@@ -329,6 +331,7 @@ Template:
   - After unlocking, the key is kept in memory only, as a non-extractable `CryptoKey`, until the page reloads or the user locks the template. Updates re-encrypt with the same key and a new IV.
 - Consequences: Encrypted templates are protected at rest: against other people using the device, copies of the browser profile, and scripts that run while the template is locked. They are not protected while unlocked. A forgotten passphrase cannot be recovered; the template can only be deleted. Unlocking takes a noticeable fraction of a second, by design. Template names are visible.
 - Alternatives considered: Always encrypting with a key kept in IndexedDB (little real protection); one passphrase for all templates; Argon2id (not in Web Crypto, needs a WebAssembly dependency).
+- Note (2026-12-03): A stored iteration count above 10,000,000 counts as damaged. Without a limit, a corrupted count made unlocking fail without a message or run for a very long time.
 
 ## ADR-028: In-app guide and public API directory instead of predefined examples
 
@@ -408,6 +411,24 @@ Template:
 - Decision: `SplitPane` in `features/playground` is a CSS grid whose two column widths come from custom properties. From 1280 px the panes are side by side with a divider; below that the same elements are stacked by CSS alone. The divider is a focusable `separator` with its position and limits: pointer dragging (mouse, touch, pen) through pointer capture, the arrow keys, Home and End, and a double-click back to the middle. Each pane keeps at least 30%. The position is not stored. The request bar follows the width of its pane with a container query, because the divider changes it without changing the window.
 - Consequences: No dependency. Resizing the window never loses state. The position returns to the middle on reload; remembering it would need a change of the storage rule (ADR-018, ADR-026). jsdom has no layout, so drag tests supply the sizes, and real dragging is checked in a browser.
 - Alternatives considered: `react-resizable-panels`; CSS `resize` (no keyboard use, and a handle only in the corner); a fixed split.
+
+## ADR-035: Security headers without a script policy
+
+- Status: Accepted
+- Date: 2026-12-03
+- Context: The app sent no security headers, so any site could show it in a frame and trick a visitor into clicking its controls. A full Content-Security-Policy would also limit scripts and connections. Prerendered pages (ADR-016) hold inline scripts from Next.js and the theme script (ADR-033), and a nonce would need dynamic rendering. Browser-direct requests may go to any host.
+- Decision: `next.config.ts` sends two headers on every path: `X-Content-Type-Options: nosniff`, and a Content-Security-Policy with `frame-ancestors 'none'`, `base-uri 'self'`, `object-src 'none'`, and `form-action 'self'`.
+- Consequences: Other sites cannot frame the app. The policy does not stop injected scripts; that still rests on never rendering response content as HTML. Pages stay prerendered, and the theme script needs no hash because there is no `script-src`.
+- Alternatives considered: `script-src 'self' 'unsafe-inline'` (allows injected inline scripts, so it adds little); nonces (no prerendering); hashes through Next.js's Subresource Integrity support (experimental); `X-Frame-Options` (`frame-ancestors` replaces it).
+
+## ADR-036: A marker header stops the proxy from calling itself
+
+- Status: Accepted
+- Date: 2026-12-03
+- Context: Once RestLab is public, its own address is an allowed destination, and the origin check lets callers outside a browser through. In a simulated test, one request of 1 MiB nested 14 proxy calls. The inner calls come from the server's own address, so they would also get around a rate limit per IP address.
+- Decision: The transport puts `RestLab-Proxy: 1` on every upstream request, including each redirect. The incoming checks refuse any call that has the header, with `FORBIDDEN_ORIGIN`. The header is on the list of headers the proxy drops, so a user cannot set or remove it, and the editor warns about it.
+- Consequences: The check does not depend on knowing RestLab's hostnames, and works for aliases, redirects, and other RestLab deployments. Every API called through the proxy sees the header. RestLab's pages can still be requested through the proxy. A relay in between that removes the header defeats the check, so rate limiting is still needed (OD-9).
+- Alternatives considered: Comparing the destination with the incoming `Host` (misses aliases); a configured list of own hostnames (needs a deployment target); the standard `Via` header (hosting platforms add it too, and some servers stop compressing when they see it).
 
 ## 5. Open Decisions Register
 

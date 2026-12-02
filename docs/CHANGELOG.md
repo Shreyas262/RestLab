@@ -92,9 +92,14 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - ADR-033; OD-8 resolved.
 - Resizable split layout in the playground: from 1280 px the editor and the response are side by side with a divider that can be dragged or moved with the keyboard (`split-pane.tsx`, ADR-034). Below that they are stacked as before. Nothing is reset when the window changes size.
 - `src/test/system-theme.ts`, a stand-in for `matchMedia` in jsdom tests, and tests for the theme script and select.
+- Security headers on every path: `X-Content-Type-Options: nosniff` and a Content-Security-Policy that stops other sites from framing the app (ADR-035).
 
 ### Fixed
 
+- The proxy no longer accepts calls from itself. It marks every upstream request with `RestLab-Proxy: 1` and refuses calls that have the header (ADR-036).
+- An encrypted template with a corrupted iteration count is reported as damaged, instead of making the unlock dialog hang (ADR-027 note).
+- `npm audit` is clean: `cross-spawn` 7.1.2 and `shadcn` 4.23.1 with its `ts-morph` and `minimatch`, in the lockfile only.
+- The proxy also blocks the special-purpose ranges `192.88.99.0/24`, `100:0:0:1::/64`, `2001::/23` (before, only Teredo in it), `3fff::/20`, and `5f00::/16`, after a comparison with the IANA registries.
 - Contrast: grey text on muted backgrounds, error text, the Delete button, field borders, and the focus indicator now meet WCAG AA in both themes.
 - Every focused element has a visible outline. Tab panels had none, and most rings were too faint.
 - Screen readers hear why a request was not sent, and why saving, unlocking, or renaming a template was refused. In the template dialogs and the rename field, focus also returns to the field.

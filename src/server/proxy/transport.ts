@@ -19,6 +19,7 @@ import {
   createInflate,
   createInflateRaw,
 } from "node:zlib";
+import { PROXY_MARKER_HEADER } from "@/domain/request/proxy-headers";
 import type { HttpMethod } from "@/domain/request/schema";
 import { MAX_RESPONSE_BYTES } from "@/execution/limits";
 import { failureFromAbort, ProxyFailureError } from "./failure";
@@ -117,6 +118,8 @@ function sendAndWait(
     // Before the user's headers, so theirs replaces it.
     request.setHeader("User-Agent", DEFAULT_USER_AGENT);
     for (const [name, value] of hop.headers) request.setHeader(name, value);
+    // After the user's headers, so theirs cannot replace it.
+    request.setHeader(PROXY_MARKER_HEADER, "1");
 
     if (hop.body === null) {
       request.end();

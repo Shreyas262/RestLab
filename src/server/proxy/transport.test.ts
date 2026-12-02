@@ -79,6 +79,7 @@ describe("transport (FR-04, NFR-05)", () => {
         connection: "close",
         "accept-encoding": "gzip, deflate, br",
         "user-agent": "RestLab",
+        "restlab-proxy": "1",
         "content-length": "6",
         "x-custom": "yes",
       },
@@ -100,6 +101,22 @@ describe("transport (FR-04, NFR-05)", () => {
     await response.readBody();
 
     expect(received).toHaveBeenCalledExactlyOnceWith("my-client/1.0");
+  });
+
+  test("marks every request as sent by the proxy, whatever the user sets", async () => {
+    const received = vi.fn();
+    const url = await serve((request, response) => {
+      received(request.headers["restlab-proxy"]);
+      response.end();
+    });
+
+    const response = await send(
+      hop(url, { headers: [["restlab-proxy", "other"]] }),
+      never,
+    );
+    await response.readBody();
+
+    expect(received).toHaveBeenCalledExactlyOnceWith("1");
   });
 
   test("returns the status, reason phrase, headers, and body of an error response", async () => {

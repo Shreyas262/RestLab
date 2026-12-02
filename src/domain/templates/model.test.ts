@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { makePlainTemplate } from "@/test/fixtures/templates";
 import { makeRequest } from "@/test/fixtures/requests";
 import {
+  MAX_ITERATIONS,
   passphraseSchema,
   sameTemplateName,
   sortByRecentlyUpdated,
@@ -36,6 +37,14 @@ describe("storedTemplateSchema (FR-03)", () => {
 
   test("accepts an encrypted template", () => {
     expect(storedTemplateSchema.safeParse(encrypted).success).toBe(true);
+  });
+
+  test("accepts the highest iteration count", () => {
+    const template = {
+      ...encrypted,
+      encryption: { ...encrypted.encryption, iterations: MAX_ITERATIONS },
+    };
+    expect(storedTemplateSchema.safeParse(template).success).toBe(true);
   });
 
   test("accepts a request that would not pass validation yet", () => {
@@ -82,6 +91,13 @@ describe("storedTemplateSchema (FR-03)", () => {
     [
       "zero iterations",
       { ...encrypted, encryption: { ...encrypted.encryption, iterations: 0 } },
+    ],
+    [
+      "more iterations than the limit",
+      {
+        ...encrypted,
+        encryption: { ...encrypted.encryption, iterations: MAX_ITERATIONS + 1 },
+      },
     ],
   ])("rejects %s", (_, value) => {
     expect(storedTemplateSchema.safeParse(value).success).toBe(false);

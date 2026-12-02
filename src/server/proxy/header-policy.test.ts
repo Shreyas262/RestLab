@@ -33,6 +33,7 @@ describe("buildForwardHeaders (NFR-05)", () => {
     "Content-Length",
     "Expect",
     "Accept-Encoding",
+    "RestLab-Proxy",
     "hOsT",
   ])("strips %s", (name) => {
     expect(

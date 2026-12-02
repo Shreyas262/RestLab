@@ -4,6 +4,11 @@ import { requestShape } from "@/domain/request/schema";
 export const TEMPLATE_NAME_MAX_LENGTH = 100;
 export const MAX_TEMPLATES = 50;
 export const PASSPHRASE_MIN_LENGTH = 8;
+/**
+ * Well above the count in use, so it can be raised later. Without a limit, a
+ * damaged record could keep the browser deriving a key for hours.
+ */
+export const MAX_ITERATIONS = 10_000_000;
 
 export const templateNameSchema = z
   .string()
@@ -44,7 +49,7 @@ export const plainTemplateSchema = z.object({
 export const encryptionParamsSchema = z.object({
   algorithm: z.literal("AES-GCM"),
   kdf: z.literal("PBKDF2-SHA-256"),
-  iterations: z.number().int().positive(),
+  iterations: z.number().int().positive().max(MAX_ITERATIONS),
   salt: base64Schema,
   iv: base64Schema,
 });

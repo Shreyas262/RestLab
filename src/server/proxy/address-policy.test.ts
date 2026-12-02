@@ -11,6 +11,7 @@ describe("isBlockedAddress (NFR-05)", () => {
     ["private 172.16/12", "172.16.0.0", "172.31.255.255"],
     ["IETF protocol assignments", "192.0.0.0", "192.0.0.255"],
     ["documentation 1", "192.0.2.0", "192.0.2.255"],
+    ["6to4 relay anycast", "192.88.99.0", "192.88.99.255"],
     ["private 192.168/16", "192.168.0.0", "192.168.255.255"],
     ["benchmarking", "198.18.0.0", "198.19.255.255"],
     ["documentation 2", "198.51.100.0", "198.51.100.255"],
@@ -41,6 +42,8 @@ describe("isBlockedAddress (NFR-05)", () => {
     "172.32.0.0",
     "192.0.1.0",
     "192.0.3.0",
+    "192.88.98.255",
+    "192.88.100.0",
     "192.167.255.255",
     "192.169.0.0",
     "198.17.255.255",
@@ -67,11 +70,18 @@ describe("isBlockedAddress (NFR-05)", () => {
     ["site-local", "fec0::1"],
     ["multicast", "ff02::1"],
     ["documentation", "2001:db8::1"],
+    ["documentation 2, first", "3fff::"],
+    ["documentation 2, last", "3fff:fff:ffff:ffff:ffff:ffff:ffff:ffff"],
+    ["segment routing, first", "5f00::"],
+    ["segment routing, last", "5f00:ffff:ffff:ffff:ffff:ffff:ffff:ffff"],
     ["discard", "100::1"],
+    ["dummy prefix", "100:0:0:1::1"],
     ["NAT64", "64:ff9b::7f00:1"],
     ["NAT64 local use", "64:ff9b:1::7f00:1"],
     ["6to4", "2002:7f00:1::"],
     ["Teredo", "2001::1"],
+    ["benchmarking", "2001:2::1"],
+    ["protocol assignments, last", "2001:1ff:ffff:ffff:ffff:ffff:ffff:ffff"],
   ])("blocks IPv6 %s (%s)", (_range, address) => {
     expect(isBlockedAddress(address)).toBe(true);
   });
@@ -79,9 +89,14 @@ describe("isBlockedAddress (NFR-05)", () => {
   test.each([
     "2001:4860:4860::8888",
     "2606:4700:4700::1111",
+    "2001:200::1",
     "2001:db7::1",
     "2001:db9::1",
     "2003::1",
+    "3ffe:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    "3fff:1000::",
+    "5eff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    "5f01::",
   ])("allows public IPv6 %s", (address) => {
     expect(isBlockedAddress(address)).toBe(false);
   });

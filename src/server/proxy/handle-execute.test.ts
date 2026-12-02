@@ -6,10 +6,15 @@ import {
 import type { RequestConfig } from "@/domain/request/schema";
 import { proxyEnvelopeSchema } from "@/execution/contract/envelope";
 import { makeRequest, row } from "@/test/fixtures/requests";
+import { startUpstream } from "@/test/upstream-server";
 import { ProxyFailureError } from "./failure";
 import { handleExecute } from "./handle-execute";
 import type { LogProxyCall } from "./log";
-import type { SendHop, UpstreamResponse } from "./transport";
+import {
+  createTransport,
+  type SendHop,
+  type UpstreamResponse,
+} from "./transport";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -144,6 +149,62 @@ describe("handleExecute (FR-04, FR-06, NFR-05)", () => {
       expect(deps.log).toHaveBeenCalledExactlyOnceWith({ outcome: code });
     },
   );
+
+  test("refuses a call that the proxy makes to itself", async () => {
+    const inner = setUp();
+    const upstream = await startUpstream(async (request, response) => {
+      const headers = new Headers();
+      for (let i = 0; i + 1 < request.rawHeaders.length; i += 2) {
+        headers.append(request.rawHeaders[i], request.rawHeaders[i + 1]);
+      }
+      const reply = await handleExecute(
+        new Request("http://restlab.example/api/execute", {
+          method: "POST",
+          headers,
+          body: JSON.stringify(makeRequest()),
+        }),
+        inner,
+      );
+      response.statusCode = reply.status;
+      response.end(await reply.text());
+    });
+    const transport = createTransport({
+      resolve: async () => [{ address: "127.0.0.1", family: 4 }],
+      isBlocked: () => false,
+    });
+
+    try {
+      const reply = await handleExecute(
+        call(
+          makeRequest({
+            method: "POST",
+            url: "http://restlab.example/api/execute",
+            headers: [row("Content-Type", "application/json")],
+          }),
+        ),
+        {
+          ...setUp(),
+          // The policy allows only ports 80 and 443, so the port changes after it ran.
+          send: (hop, signal) => {
+            const url = new URL(hop.url);
+            url.port = String(upstream.port);
+            return transport({ ...hop, url }, signal);
+          },
+        },
+      );
+
+      await expect(reply.json()).resolves.toMatchObject({
+        ok: true,
+        response: {
+          status: 403,
+          rawBody: JSON.stringify(failureEnvelope("FORBIDDEN_ORIGIN")),
+        },
+      });
+      expect(inner.send).not.toHaveBeenCalled();
+    } finally {
+      await upstream.close();
+    }
+  });
 
   test("refuses a blocked destination", async () => {
     const deps = setUp();

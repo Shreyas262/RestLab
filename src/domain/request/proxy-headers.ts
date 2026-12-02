@@ -1,5 +1,8 @@
 import type { KeyValueRow } from "./schema";
 
+/** The proxy puts this on every upstream request and refuses calls that have it, so it cannot call itself (ADR-036). */
+export const PROXY_MARKER_HEADER = "RestLab-Proxy";
+
 const STRIPPED_HEADERS: ReadonlySet<string> = new Set([
   // Hop-by-hop
   "connection",
@@ -15,6 +18,7 @@ const STRIPPED_HEADERS: ReadonlySet<string> = new Set([
   "content-length",
   "expect",
   "host",
+  PROXY_MARKER_HEADER.toLowerCase(),
 ]);
 
 /**

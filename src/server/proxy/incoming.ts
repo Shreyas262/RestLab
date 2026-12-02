@@ -4,6 +4,7 @@ import {
   type Failure,
   type FailureCode,
 } from "@/domain/errors/failure-codes";
+import { PROXY_MARKER_HEADER } from "@/domain/request/proxy-headers";
 import type { RequestConfig } from "@/domain/request/schema";
 import { validateRequest } from "@/domain/request/validate";
 import { parseContentType } from "@/domain/response/content-type";
@@ -26,7 +27,12 @@ export async function readIncomingRequest(
     return reject("INVALID_REQUEST", PROXY_UNSUPPORTED_MEDIA_TYPE_STATUS);
   }
 
-  if (!isSameOrigin(incoming.headers)) return reject("FORBIDDEN_ORIGIN");
+  if (
+    incoming.headers.has(PROXY_MARKER_HEADER) ||
+    !isSameOrigin(incoming.headers)
+  ) {
+    return reject("FORBIDDEN_ORIGIN");
+  }
 
   const text = await readLimitedText(incoming);
   if (text === null) return reject("INVALID_REQUEST");

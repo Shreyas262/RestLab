@@ -107,6 +107,8 @@ describe("readIncomingRequest (NFR-05)", () => {
     ["another port", { Origin: "http://restlab.example:8080" }],
     ["a longer host", { Origin: "https://restlab.example.evil.example" }],
     ["an opaque origin", { Origin: "null" }],
+    ["a call from the proxy itself", { "RestLab-Proxy": "1" }],
+    ["a call with an empty proxy marker", { "RestLab-Proxy": "" }],
     [
       "another origin that claims same-origin",
       { "Sec-Fetch-Site": "same-origin", Origin: "https://evil.example" },
