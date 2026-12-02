@@ -108,6 +108,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - `ARCHITECTURE.md` §2, §5, and §6.8, `UI_UX_GUIDELINES.md` §11, and `TESTING_STRATEGY.md` §6 describe the directory, the header, the sample loader, and the router mock.
 - The `next/navigation` mock also provides `notFound`, which throws like the real one. `ARCHITECTURE.md` §2, §5, and §6.8, `UI_UX_GUIDELINES.md` §11, and `TESTING_STRATEGY.md` §6 describe the guide pages.
 - The directory entry list moved into the `PublicApiSearch` Client Component, and the entry markup into `public-api-entry.tsx` unchanged; the page is still fully prerendered. `ARCHITECTURE.md` §2, §6.8, and §7, an ADR-028 note, `UI_UX_GUIDELINES.md` §11, and `TESTING_STRATEGY.md` §4.1 and §4.4 describe the search.
+- ADR-030; OD-2 resolved: the proxy's upstream requests use `node:http`/`node:https` with a validating `lookup` instead of Fetch, confirmed by a spike. ADR-011 has a dated note. `API_INTEGRATION.md` §6.4 item 7 and §4.2 (server header list), `ARCHITECTURE.md` §6.5, `TECH_STACK.md` §4, and the `PROJECT_PLAN.md` risk table describe the transport.
 
 ### Removed
 

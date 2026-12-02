@@ -1,6 +1,6 @@
 # API Integration
 
-**Status:** Accepted, with values marked Proposed still to confirm · **Last reviewed:** 2026-11-27
+**Status:** Accepted, with values marked Proposed still to confirm · **Last reviewed:** 2026-11-28
 **Depends on:** `SYSTEM_DESIGN.md`, `ARCHITECTURE.md`, `DECISIONS.md`
 
 ## 1. Purpose
@@ -68,18 +68,18 @@ The body is read once, as bytes, counting bytes as they arrive so the size limit
 
 ### 4.2 Normalized response fields
 
-| Field            | Source               | Notes                                                                                                                                                                                                                                                                                                                                   |
-| ---------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status           | Response status      | Always present when a response exists                                                                                                                                                                                                                                                                                                   |
-| Status text      | Response status text | May be empty. HTTP/2 and HTTP/3 have no reason phrase, so display "not provided", not a blank                                                                                                                                                                                                                                           |
-| Headers          | Response headers     | List of name/value pairs as Fetch exposes them: names lowercased and sorted, repeated headers combined with `, `. On the server, `Set-Cookie` values are read with `getSetCookie()` and listed one per entry. Browser-direct exposes only CORS-safelisted headers plus those in `Access-Control-Expose-Headers`, and never `Set-Cookie` |
-| Duration         | §3                   | Milliseconds                                                                                                                                                                                                                                                                                                                            |
-| Size             | Bytes read           | Decoded body bytes actually received (ADR-014). `Content-Length` is not used, since it can describe compressed bytes or be missing. Zero only for a genuinely empty body                                                                                                                                                                |
-| Content type     | `Content-Type`       | Stored as received, plus a derived classification                                                                                                                                                                                                                                                                                       |
-| Raw body         | §4.1                 | Text, or absent for image, binary, or empty bodies                                                                                                                                                                                                                                                                                      |
-| Parsed body      | Parsing step         | Present only when parsing succeeds                                                                                                                                                                                                                                                                                                      |
-| Processing error | Parsing step         | Present only when parsing or decoding fails                                                                                                                                                                                                                                                                                             |
-| Strategy         | Executor             | `browser` or `proxy`, for display only                                                                                                                                                                                                                                                                                                  |
+| Field            | Source               | Notes                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status           | Response status      | Always present when a response exists                                                                                                                                                                                                                                                                                                                                     |
+| Status text      | Response status text | May be empty. HTTP/2 and HTTP/3 have no reason phrase, so display "not provided", not a blank                                                                                                                                                                                                                                                                             |
+| Headers          | Response headers     | List of name/value pairs as Fetch exposes them: names lowercased and sorted, repeated headers combined with `, `. On the server, the same list is built from the raw response headers (ADR-030), with `Set-Cookie` values listed one per entry. Browser-direct exposes only CORS-safelisted headers plus those in `Access-Control-Expose-Headers`, and never `Set-Cookie` |
+| Duration         | §3                   | Milliseconds                                                                                                                                                                                                                                                                                                                                                              |
+| Size             | Bytes read           | Decoded body bytes actually received (ADR-014). `Content-Length` is not used, since it can describe compressed bytes or be missing. Zero only for a genuinely empty body                                                                                                                                                                                                  |
+| Content type     | `Content-Type`       | Stored as received, plus a derived classification                                                                                                                                                                                                                                                                                                                         |
+| Raw body         | §4.1                 | Text, or absent for image, binary, or empty bodies                                                                                                                                                                                                                                                                                                                        |
+| Parsed body      | Parsing step         | Present only when parsing succeeds                                                                                                                                                                                                                                                                                                                                        |
+| Processing error | Parsing step         | Present only when parsing or decoding fails                                                                                                                                                                                                                                                                                                                               |
+| Strategy         | Executor             | `browser` or `proxy`, for display only                                                                                                                                                                                                                                                                                                                                    |
 
 ### 4.3 Content-type classification
 
@@ -187,9 +187,10 @@ Goal: the proxy must not be an unrestricted network relay (`SYSTEM_DESIGN.md` §
    - IPv4-mapped IPv6 forms, which must be checked as their IPv4 equivalents
    - Known metadata hostnames
 6. **Bypass forms.** Normalize hosts before checking so decimal, octal, hex, and shortened IPv4 notations cannot evade the rules. Prefer parsing to an address and checking the address over matching strings.
-7. **DNS rebinding.** Validating a name and then letting the HTTP client resolve it again leaves a gap. The connection must be made to the validated address. Candidate approaches (decided in the M6 spike, open item OD-2):
-   - `node:https` / `node:http` `request` with a custom `lookup` function that validates each resolved address at connection time. No new dependency, but the upstream call is not Fetch, which amends ADR-011.
-   - An `undici` `Agent` with a custom `connect.lookup`, passed to `fetch` as the dispatcher. Keeps Fetch, but adds a dependency.
+7. **DNS rebinding.** Validating a name and then letting the HTTP client resolve it again leaves a gap. The connection must be made to the validated address (ADR-030):
+   - Upstream requests use `request` from `node:http` / `node:https` with a custom `lookup`. It resolves every address, refuses the request if any is blocked, and passes only validated addresses to the connection, so nothing resolves the name a second time.
+   - IP literals never reach `lookup`, so a literal host is validated before the request is made. IPv4-mapped IPv6 literals are checked as their IPv4 equivalent.
+   - Over HTTPS, the server name and certificate check use the URL's hostname.
 8. **Redirects.** Manual redirect handling. Run the full validation again on every `Location` target. Limit hops (Proposed: 3).
 9. **Limits.** Enforce the timeout (§3) and response-size limit (§4.4) in the proxy regardless of what the client sends.
 10. **Logging.** Log destination host and failure codes only. Never log header values or bodies.
@@ -221,7 +222,7 @@ Rate limiting, per-client quotas, and hosting-specific protections depend on whe
 
 ## 8. Open Decisions
 
-Tracked in one place: `DECISIONS.md` §5 (OD-2 to OD-5 and OD-9 concern this document; OD-1 is resolved).
+Tracked in one place: `DECISIONS.md` §5 (OD-3 to OD-5 and OD-9 concern this document; OD-1 and OD-2 are resolved).
 
 ## 9. References
 

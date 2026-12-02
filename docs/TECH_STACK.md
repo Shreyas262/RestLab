@@ -1,6 +1,6 @@
 # Tech Stack
 
-**Status:** Accepted · **Last reviewed:** 2026-11-27
+**Status:** Accepted · **Last reviewed:** 2026-11-28
 
 ## 1. Core Technologies
 
@@ -40,7 +40,7 @@ Use shared validation schemas where appropriate to maintain consistent request v
 ## 4. HTTP and API Integration
 
 - Use the native Fetch API for browser-direct execution.
-- Use Fetch within Next.js Route Handlers for backend proxy execution, on the Node.js runtime. The upstream transport may change to `node:https` if needed to close DNS rebinding (`DECISIONS.md` OD-2).
+- Backend proxy execution runs in a Next.js Route Handler on the Node.js runtime. Its upstream requests use `node:http`/`node:https` with a validating `lookup` instead of Fetch, to close DNS rebinding without a dependency (ADR-030).
 - Avoid additional HTTP client dependencies unless a demonstrated requirement justifies them.
 - Normalize responses into the application's response model.
 - Handle network errors, HTTP error responses, and response-processing errors separately.

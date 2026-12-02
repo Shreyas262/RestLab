@@ -154,7 +154,7 @@ The proxy envelope types live in `execution/contract`, because both `server/` (p
 
 ### 6.5 `server/proxy`
 
-Contains all SSRF and resource controls from `API_INTEGRATION.md` §6. Isolated so it can be reviewed and tested on its own, and so it cannot be imported by client code. The upstream transport (the code that opens the connection) is passed in as a dependency so tests can replace it and DNS (`TESTING_STRATEGY.md` §4.3).
+Contains all SSRF and resource controls from `API_INTEGRATION.md` §6. Isolated so it can be reviewed and tested on its own, and so it cannot be imported by client code. The upstream transport (the code that opens the connection) is passed in as a dependency so tests can replace it and DNS (`TESTING_STRATEGY.md` §4.3). The real transport uses `node:http`/`node:https` with a validating `lookup`, and decodes `gzip`, `deflate`, and `br` with `node:zlib` (ADR-030).
 
 ### 6.6 `features/playground`
 

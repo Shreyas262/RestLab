@@ -162,6 +162,7 @@ Template:
 - Decision: Use native Fetch in both the browser and the Route Handler. Use React state and Hook Form for state, with Context only if props cannot reasonably carry shared state. Do not use Redux or an HTTP client library for the MVP.
 - Consequences: Timeouts, aborts, and body handling are written against Fetch directly. The DNS rebinding decision (OD-2) may require a non-Fetch upstream transport in the proxy; if so, it gets its own ADR that amends this one.
 - Alternatives considered: Redux Toolkit; Axios or similar HTTP client.
+- Note (2026-11-28): Amended by ADR-030. The proxy sends upstream requests with `node:http`/`node:https`; browser-direct execution keeps Fetch.
 
 ## ADR-012: Layered structure with enforced dependency direction
 
@@ -337,18 +338,34 @@ Template:
 - Consequences: The playground, header, and directory remain fully prerendered; only the empty loader waits for the URL. A reload after "Try it" keeps the user's edits instead of loading the sample again. Back from the playground returns to the directory. Shared links with a sample id work as long as the entry exists. Tests mock `next/navigation` in `src/test/setup.ts`, with the state in `src/test/next-navigation.ts`.
 - Alternatives considered: A separate route such as `/try/[id]` with `generateStaticParams` (no Suspense, but a second playground page whose address stays on the sample after editing); encoding the whole request in the URL (long URLs, and the playground would load arbitrary requests from links); `sessionStorage` (conflicts with the storage rule in `AGENTS.md`).
 
+## ADR-030: Proxy upstream transport is `node:http`/`node:https` with a validating `lookup`
+
+- Status: Accepted
+- Date: 2026-11-28
+- Context: The proxy must connect to the address it validated (`API_INTEGRATION.md` §6.4). If the HTTP client resolves the hostname again, a DNS server can answer with an allowed address for the check and a blocked one for the connection (DNS rebinding). Native `fetch` in Node offers no way to supply the address or a lookup function without the `undici` package (OD-2).
+- Decision: The proxy sends upstream requests with `request` from `node:http` and `node:https`, on a dedicated agent (or `agent: false`) so pooled sockets are not shared with other code. A custom `lookup` resolves the hostname with `node:dns` (all addresses), refuses the request with `DESTINATION_BLOCKED` if any address is blocked, and otherwise hands only the validated addresses to the connection. Blocked ranges are expressed with `net.BlockList`. The transport is injected into `server/proxy`, so tests replace it and DNS (ARCHITECTURE §6.5). No dependency is added. This amends ADR-011 for the proxy's upstream call only; browser-direct execution keeps Fetch.
+- Spike (2026-11-28, Node 24.22, throwaway script, local servers plus one request to `example.com`). All checks passed:
+  1. A blocked address is refused inside `lookup`, before any connection opens.
+  2. The connection goes to the address `lookup` returned, and the `Host` header keeps the hostname.
+  3. With the default `autoSelectFamily`, Node calls `lookup` once with `{ all: true }`. A name resolving to both allowed and blocked addresses is refused as a whole.
+  4. A URL whose host is an IP literal never calls `lookup`, so literals must be validated before the request. The WHATWG `URL` parser already normalizes decimal, octal, hex, and shortened IPv4 forms to dotted quads (`http://0x7f.1/` → `127.0.0.1`) and IPv4-mapped IPv6 to `[::ffff:7f00:1]`, which the policy must check as its IPv4 equivalent.
+  5. Redirects are not followed (a 302 comes back as a response). `AbortSignal.timeout` stops a hanging request, and a byte count on the stream stops an oversized one.
+  6. `gzip`, `deflate`, and `br` decode with `node:zlib`; the size limit counts decoded bytes (ADR-014) and stops a 50 MB decompression bomb at 5 MB.
+  7. Over HTTPS, the server name (SNI) and the certificate check use the URL's hostname, not the connected IP: `checkServerIdentity` was called with `example.com`, and the same certificate checked against the IP fails with `ERR_TLS_CERT_ALTNAME_INVALID`.
+- Consequences: The proxy writes what Fetch would otherwise do: decompression (it sends its own `Accept-Encoding: gzip, deflate, br` instead of the user's, so only decodable encodings arrive), building the header list from the raw response headers in the same shape the browser executor produces, and turning the response stream into bytes under the size limit. Redirects, timeout, and size limits are written by RestLab in either design. The proxy does not use Next.js's patched `fetch`, so no framework caching applies to the upstream call.
+- Alternatives considered: An `undici` `Agent` with `connect.lookup` and undici's own `fetch` (keeps Fetch semantics but adds a dependency); resolving once and requesting the IP literal with a `Host` header (breaks TLS server names and certificate checks).
+
 ## 5. Open Decisions Register
 
 This is the only list of open decisions. Other documents link here.
 
-| ID    | Decision                                              | Notes                                                                               | Decide in |
-| ----- | ----------------------------------------------------- | ----------------------------------------------------------------------------------- | --------- |
-| OD-2  | Pinning the validated address (DNS rebinding)         | `node:https` with custom `lookup` (no dependency, amends ADR-011) or `undici` Agent | M6 spike  |
-| OD-3  | Limit values                                          | 15 s timeout and 5 MB size decided 2026-11-26; proposed: 3 redirects, ports 80/443  | M6        |
-| OD-4  | Proxy request body and header limits                  | Values to set                                                                       | M6        |
-| OD-5  | Proxy content-type and origin checks                  | Proposed in `API_INTEGRATION.md` §6.3                                               | M6        |
-| OD-8  | Theme implementation                                  | Cookie read on server vs pre-paint script; Cache Components impact; library or not  | M7        |
-| OD-9  | Deployment target and rate limiting                   | Must be in place before the proxy is public                                         | M8        |
-| OD-11 | Coverage reporting and automated accessibility checks | No numeric coverage target for the MVP                                              | M8        |
+| ID    | Decision                                              | Notes                                                                              | Decide in |
+| ----- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- | --------- |
+| OD-3  | Limit values                                          | 15 s timeout and 5 MB size decided 2026-11-26; proposed: 3 redirects, ports 80/443 | M6        |
+| OD-4  | Proxy request body and header limits                  | Values to set                                                                      | M6        |
+| OD-5  | Proxy content-type and origin checks                  | Proposed in `API_INTEGRATION.md` §6.3                                              | M6        |
+| OD-8  | Theme implementation                                  | Cookie read on server vs pre-paint script; Cache Components impact; library or not | M7        |
+| OD-9  | Deployment target and rate limiting                   | Must be in place before the proxy is public                                        | M8        |
+| OD-11 | Coverage reporting and automated accessibility checks | No numeric coverage target for the MVP                                             | M8        |
 
-Resolved: OD-12 ("Try it" hand-off) by ADR-029 on 2026-11-28; OD-1 (envelope and result field names) by the ADR-009 note on 2026-11-26; OD-10 (continuous integration) by ADR-022 on 2026-11-25; OD-6 (display threshold) by ADR-023 and OD-7 (binary display) by ADR-024 on 2026-11-27.
+Resolved: OD-2 (DNS rebinding transport) by ADR-030 on 2026-11-28; OD-12 ("Try it" hand-off) by ADR-029 on 2026-11-28; OD-1 (envelope and result field names) by the ADR-009 note on 2026-11-26; OD-10 (continuous integration) by ADR-022 on 2026-11-25; OD-6 (display threshold) by ADR-023 and OD-7 (binary display) by ADR-024 on 2026-11-27.

@@ -1,6 +1,6 @@
 # Project Plan
 
-**Status:** Accepted · **Last reviewed:** 2026-11-27
+**Status:** Accepted · **Last reviewed:** 2026-11-28
 **Depends on:** `ROADMAP.md`, `ARCHITECTURE.md`, `TESTING_STRATEGY.md`, `DECISIONS.md`
 
 ## 1. Purpose
@@ -158,7 +158,7 @@ M0 comes before everything. M5 and M6 can run in either order. M6 needs M3; M5 a
 | Risk                                             | Mitigation                                                                                                |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | SSRF protection incomplete or bypassable         | Test matrix first, proxy kept private until M6 acceptance, security review in M8 before public exposure   |
-| DNS rebinding cannot be closed with native Fetch | Spike at the start of M6; `node:https` with a custom `lookup` is a no-dependency fallback                 |
+| DNS rebinding cannot be closed with native Fetch | Closed by ADR-030: `node:https` with a validating `lookup`, confirmed by the M6 spike                     |
 | CORS limits browser-direct usefulness            | Clear UI hints; user-chosen proxy strategy; documented limits                                             |
 | Public example APIs change or go down            | Directory samples are starting points with a "last checked" date; manual check; no live APIs in tests     |
 | Secrets saved in browser storage                 | Per-template passphrase encryption (ADR-027), a plain-text warning, never sent to the server, M8 review   |
