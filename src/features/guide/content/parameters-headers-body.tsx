@@ -36,7 +36,9 @@ export function ParametersHeadersBody() {
         <Code>Cookie</Code>, <Code>Host</Code>, <Code>Origin</Code>,{" "}
         <Code>Referer</Code>, and any name that starts with <Code>Sec-</Code> or{" "}
         <Code>Proxy-</Code>. RestLab warns you next to such a row, because the
-        browser drops it without telling anyone.{" "}
+        browser drops it without telling anyone. Backend proxy can send some of
+        them, such as <Code>Cookie</Code>, but not all, and the warnings change
+        with the strategy you choose.{" "}
         <TopicLink slug="strategies-and-cors">
           Execution strategies and CORS
         </TopicLink>{" "}

@@ -1,5 +1,6 @@
 import { useWatch, type Control, type UseFormRegister } from "react-hook-form";
 import { findForbiddenHeaders } from "@/domain/request/forbidden-headers";
+import { findStrippedHeaders } from "@/domain/request/proxy-headers";
 import type { RequestConfig } from "@/domain/request/schema";
 import { KeyValueRows } from "./key-value-rows";
 
@@ -19,7 +20,10 @@ export function HeadersTab({ control, register }: HeadersTabProps) {
           index,
           `Browsers don't let web pages set "${name}". It won't be sent in browser-direct mode.`,
         ])
-      : [],
+      : findStrippedHeaders(headers).map(({ index, name }) => [
+          index,
+          `The proxy doesn't forward "${name}". It won't be sent in backend proxy mode.`,
+        ]),
   );
 
   return (

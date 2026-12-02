@@ -102,6 +102,33 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
     expect(screen.queryByRole("tablist")).toBeNull();
   });
 
+  test("announces a hint with the failure and links to the guide outside the live region", () => {
+    render(
+      <ResponseInspector
+        state={completed(failureResult("DESTINATION_BLOCKED", "proxy"))}
+      />,
+    );
+
+    const status = screen.getByRole("status");
+    expect(status.textContent).toContain("(DESTINATION_BLOCKED)");
+    expect(status.textContent).toContain("ports 80 and 443");
+    const link = screen.getByRole("link", {
+      name: "Read about execution strategies and CORS",
+    });
+    expect(link.getAttribute("href")).toBe("/guide/strategies-and-cors");
+    expect(status.contains(link)).toBe(false);
+  });
+
+  test("shows no hint or guide link for a failure that has none", () => {
+    render(
+      <ResponseInspector
+        state={completed(failureResult("TIMEOUT", "proxy"))}
+      />,
+    );
+
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
   test("shows cancellation neutrally, not as a failure", () => {
     render(
       <ResponseInspector

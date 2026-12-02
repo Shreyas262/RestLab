@@ -10,6 +10,7 @@ import {
   type JsonToken,
 } from "@/domain/response/json-tokens";
 import type { NormalizedResponse } from "@/domain/response/model";
+import type { FailureResult } from "@/execution/contract/result";
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} ${bytes === 1 ? "byte" : "bytes"}`;
@@ -43,6 +44,25 @@ export const STRATEGY_LABELS: Readonly<Record<ExecutionStrategy, string>> = {
   browser: "Browser-direct",
   proxy: "Backend proxy",
 };
+
+/**
+ * What the user can try after a failure that depends on the strategy. It reads
+ * the strategy that ran, not the one selected now, and only ever suggests (ADR-005).
+ */
+export function failureHint({
+  failure,
+  strategy,
+}: FailureResult): string | null {
+  if (failure.code === "NETWORK_ERROR") {
+    return strategy === "browser"
+      ? "The server may be unreachable, or the API may not allow requests from web pages (CORS). The browser doesn't say which. If the API is public, sending from Backend proxy might help."
+      : "The RestLab server didn't answer. Check your connection and try again.";
+  }
+  if (failure.code === "DESTINATION_BLOCKED" && strategy === "proxy") {
+    return "The proxy only reaches public addresses on ports 80 and 443. To call an API on localhost, a private network, or another port, send from Browser-direct.";
+  }
+  return null;
+}
 
 export type BodyView =
   | { kind: "json"; tokens: JsonToken[]; text: string }

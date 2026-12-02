@@ -60,6 +60,33 @@ describe("Headers tab (FR-01)", () => {
     expect(executor).toHaveBeenCalledTimes(1);
   });
 
+  test("the warnings follow the selected strategy", async () => {
+    const { user, tab, strategy, executor, sendTo } = renderPlayground();
+    await user.click(tab("Headers"));
+    await user.click(screen.getByRole("button", { name: "Add header" }));
+    await user.keyboard("Cookie");
+    await user.click(screen.getByRole("button", { name: "Add header" }));
+    await user.keyboard("Host");
+    expect(
+      screen.getAllByText(/Browsers don't let web pages set/),
+    ).toHaveLength(2);
+
+    await user.selectOptions(strategy(), "proxy");
+
+    expect(screen.queryByText(/Browsers don't let web pages set/)).toBeNull();
+    const warning = screen.getByText(/The proxy doesn't forward "Host"/);
+    expect(
+      screen
+        .getByRole("textbox", { name: "Header 2 name" })
+        .getAttribute("aria-describedby"),
+    ).toBe(warning.id);
+    expect(screen.queryByText(/doesn't forward "Cookie"/)).toBeNull();
+
+    await sendTo();
+
+    expect(executor).toHaveBeenCalledTimes(1);
+  });
+
   test("a disabled forbidden header shows no warning", async () => {
     const { user, tab } = renderPlayground();
     await user.click(tab("Headers"));

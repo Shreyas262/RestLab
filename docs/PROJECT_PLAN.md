@@ -130,7 +130,7 @@ Optional: decide OD-10 and add a CI workflow that runs lint, typecheck, format c
 
 **Deliverables**
 
-- Walkthrough of every acceptance criterion and manual check, including the browser checks of M3 to M5 that were deferred to this milestone (`PROGRESS.md` §7).
+- Walkthrough of every acceptance criterion and manual check, including the browser checks of M3 to M6 that were deferred to this milestone (`PROGRESS.md` §7).
 - Review of error messages for leaked detail, and a security review of the proxy and of template storage and encryption.
 - Decide the deployment target and rate limiting (OD-9) before any public deployment. Decide OD-11.
 - Documentation brought in line with the implementation.

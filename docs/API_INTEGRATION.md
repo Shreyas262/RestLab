@@ -35,7 +35,7 @@ The body has a type: `none`, `json`, or `text`.
 
 - Users add, edit, remove, enable, and disable headers as rows. Names are trimmed and validated as HTTP header tokens (RFC 9110 §5.6.2). Values must not contain CR, LF, or NUL, which Fetch rejects. Disabled rows and rows with an empty name are skipped.
 - When a body is sent, `Content-Type` is derived from the body type (`json`: `application/json`, `text`: `text/plain`) unless the user sets one explicitly. A user-set value always wins.
-- **Browser-direct:** browsers refuse to set certain "forbidden" request headers (for example `Host`, `Cookie`, `Origin`). Validation warns when a configured header cannot be sent in this strategy rather than letting it fail silently. See MDN's "forbidden request header" list.
+- **Browser-direct:** browsers refuse to set certain "forbidden" request headers (for example `Host`, `Cookie`, `Origin`). Validation warns when a configured header cannot be sent in this strategy rather than letting it fail silently. See MDN's "forbidden request header" list. In proxy mode the same kind of warning covers the headers the proxy drops (§6.5).
 - **Proxy:** only headers the user configured are forwarded. Nothing is copied from the incoming request to RestLab itself (§6.5).
 
 ### 2.4 JSON bodies
@@ -123,7 +123,7 @@ Every Failure result carries one code from this shared set. Both executors use t
 | Upstream 4xx / 5xx                                | HTTP error          | Response (status, headers, and body kept) |
 | JSON parse failure, undecodable body              | Response-processing | Response with a processing error          |
 
-**Browser CORS caveat.** When a browser blocks a response for CORS reasons, `fetch` rejects with a generic network error that does not say why. RestLab cannot distinguish a CORS block from an unreachable server in browser-direct mode, so both become `NETWORK_ERROR`. The UI shows a hint that CORS is a possible cause and that the proxy strategy might help. It must not switch strategies automatically (ADR-005).
+**Browser CORS caveat.** When a browser blocks a response for CORS reasons, `fetch` rejects with a generic network error that does not say why. RestLab cannot distinguish a CORS block from an unreachable server in browser-direct mode, so both become `NETWORK_ERROR`. The message for `NETWORK_ERROR` is neutral, because the proxy executor uses the code too. After a browser-direct failure the UI adds a hint that CORS is a possible cause and that the proxy strategy might help. It must not switch strategies automatically (ADR-005).
 
 ## 6. Backend Proxy
 
@@ -209,6 +209,7 @@ Goal: the proxy must not be an unrestricted network relay (`SYSTEM_DESIGN.md` §
 
 - Forward only user-configured headers. Never forward headers from the incoming request to RestLab (cookies, `Authorization`, `Host`, forwarding headers).
 - Strip hop-by-hop headers (`Connection` and every header it names, `Keep-Alive`, `Proxy-Authorization`, `Proxy-Connection`, `TE`, `Trailer`, `Transfer-Encoding`, `Upgrade`) and headers the transport controls (`Accept-Encoding`, `Content-Length`, `Expect`, `Host`).
+- The editor warns about stripped headers when the proxy strategy is selected. Both use the list in `src/domain/request/proxy-headers.ts`.
 - Repeated headers are combined into one, as Fetch does. A value that HTTP cannot carry, such as one with characters outside Latin-1, gives `INVALID_REQUEST`.
 - The transport adds only `Host`, `Connection`, `Accept-Encoding`, `Content-Length`, and `User-Agent: RestLab`. The user's own `User-Agent` replaces the default, and the visitor's is never forwarded. It sends no default `Accept`.
 - Upstream `Set-Cookie` is returned only as data inside the envelope, so it has no effect on the RestLab origin.

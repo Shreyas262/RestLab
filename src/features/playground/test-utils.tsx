@@ -22,6 +22,8 @@ export function renderPlayground(
     method: () =>
       screen.getByRole<HTMLSelectElement>("combobox", { name: "Method" }),
     url: () => screen.getByRole<HTMLInputElement>("textbox", { name: "URL" }),
+    strategy: () =>
+      screen.getByRole<HTMLSelectElement>("combobox", { name: "Send from" }),
     send: () => screen.getByRole("button", { name: "Send" }),
     tab: (name: "Params" | "Headers" | "Body") =>
       screen.getByRole("tab", { name: new RegExp(`^${name}`) }),

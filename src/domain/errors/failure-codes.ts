@@ -20,8 +20,7 @@ export interface Failure {
 
 // User-facing text. Must never include addresses, hostnames, or stack traces (API_INTEGRATION.md §6.2).
 export const FAILURE_MESSAGES: Readonly<Record<FailureCode, string>> = {
-  NETWORK_ERROR:
-    "The request could not reach the server. It may be offline, unreachable, or blocked by CORS.",
+  NETWORK_ERROR: "No response could be read from the server.",
   TIMEOUT: "The request timed out before a response arrived.",
   CANCELLED: "Request cancelled.",
   RESPONSE_TOO_LARGE: "The response is larger than the size limit.",

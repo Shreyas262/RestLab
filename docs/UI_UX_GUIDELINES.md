@@ -47,7 +47,7 @@ The request editor should contain:
 - HTTP method selector.
 - Send button, which becomes Cancel while a request is executing.
 - Save button next to Send (§3, Saved templates).
-- Execution strategy selector (browser-direct or proxy; browser-direct by default). Added in M6 with the proxy (ADR-020).
+- Execution strategy selector, labelled "Send from", on its own line below the request bar: Browser-direct (default, ADR-020) or Backend proxy. A short description next to it says what the selected strategy means.
 - A read-only preview of the final URL, including enabled query parameters.
 - Tabs for Params, Headers, and Body.
 
@@ -57,13 +57,15 @@ Support:
 - Adding, editing, removing, enabling, and disabling header rows.
 - Choosing a body type (none, JSON, text) and editing body content. For GET the body editor is disabled and its content is kept but not sent (ADR-017).
 - Clear validation feedback, shown next to the field it concerns.
-- A warning on headers the browser will not send in browser-direct mode.
+- A warning on headers that will not be sent: those the browser refuses in browser-direct mode, or those the proxy drops in proxy mode.
 - Visible execution state.
 
 ### Strategy guidance
 
 - After a browser-direct `NETWORK_ERROR`, show a hint that CORS may be the cause and that the proxy strategy might help. Never switch strategy automatically.
-- After a proxy `DESTINATION_BLOCKED`, explain that private and local addresses can only be reached with browser-direct execution.
+- After a proxy `DESTINATION_BLOCKED`, explain that the proxy only reaches public addresses on ports 80 and 443, and that other destinations need browser-direct execution.
+- After a proxy `NETWORK_ERROR`, say that the RestLab server did not answer. CORS is not a possible cause there.
+- A hint follows the strategy that ran, not the one selected since. It is part of the status live region; a link to the strategies and CORS guide page follows outside it. Hints are text only: they never change the strategy or send anything.
 
 ### Saved templates
 
@@ -84,7 +86,7 @@ Templates are the user's own saved requests (ADR-026). Behavior:
 
 ## 4. Response Inspector
 
-Above the tabs, a short status line states the outcome in words (for example "Success: 200 OK · 12 ms · 1.2 KB", "HTTP error: 404 Not Found · …", "Request failed: … (TIMEOUT)", "Request cancelled."). Only this line is a live region, so a large body is never read aloud.
+Above the tabs, a short status line states the outcome in words (for example "Success: 200 OK · 12 ms · 1.2 KB", "HTTP error: 404 Not Found · …", "Request failed: … (TIMEOUT)", "Request cancelled."). Only this line, with a processing error or a strategy hint (§3) when there is one, is a live region, so a large body is never read aloud.
 
 Provide three tabs. Body is selected first, and the selected tab is kept when a new response arrives:
 

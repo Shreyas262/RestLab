@@ -1,5 +1,6 @@
 import "server-only";
 import { validateHeaderValue } from "node:http";
+import { proxyHeaderFilter } from "@/domain/request/proxy-headers";
 import { ProxyFailureError } from "./failure";
 import {
   MAX_FORWARDED_HEADERS,
@@ -9,40 +10,14 @@ import {
 
 export type HeaderList = readonly (readonly [name: string, value: string])[];
 
-const STRIPPED_HEADERS: ReadonlySet<string> = new Set([
-  // Hop-by-hop
-  "connection",
-  "keep-alive",
-  "proxy-authorization",
-  "proxy-connection",
-  "te",
-  "trailer",
-  "transfer-encoding",
-  "upgrade",
-  // Set by the transport, or changes how the connection behaves
-  "accept-encoding",
-  "content-length",
-  "expect",
-  "host",
-]);
-
 /**
  * The headers to send upstream, built only from the user's configuration
  * (API_INTEGRATION.md §6.5). Throws `INVALID_REQUEST` when they break a limit
  * or cannot be sent.
  */
 export function buildForwardHeaders(headers: HeaderList): HeaderList {
-  const namedInConnection = new Set(
-    headers
-      .filter(([name]) => name.toLowerCase() === "connection")
-      .flatMap(([, value]) => value.split(","))
-      .map((name) => name.trim().toLowerCase()),
-  );
-
-  const kept = headers.filter(([name]) => {
-    const key = name.toLowerCase();
-    return !STRIPPED_HEADERS.has(key) && !namedInConnection.has(key);
-  });
+  const isStripped = proxyHeaderFilter(headers);
+  const kept = headers.filter(([name]) => !isStripped(name));
 
   checkLimits(kept);
   return combineRepeated(kept);

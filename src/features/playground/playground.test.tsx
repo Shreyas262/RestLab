@@ -143,7 +143,7 @@ describe("Playground execution (FR-04, FR-07)", () => {
 });
 
 describe("Playground keyboard use (NFR-06)", () => {
-  test("moves through the templates panel, method, URL, Send, and Save in order", async () => {
+  test("moves through the templates panel, method, URL, Send, Save, and strategy in order", async () => {
     const { user, method, url, button } = renderPlayground();
     await screen.findByText("No saved templates yet. Use Save next to Send.");
 
@@ -160,6 +160,10 @@ describe("Playground keyboard use (NFR-06)", () => {
     await user.tab();
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Save" }),
+    );
+    await user.tab();
+    expect(document.activeElement).toBe(
+      screen.getByRole("combobox", { name: "Send from" }),
     );
   });
 

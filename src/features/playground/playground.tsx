@@ -16,13 +16,14 @@ import { FinalUrlPreview } from "./components/final-url-preview";
 import { RequestBar } from "./components/request-bar";
 import { RequestTabs } from "./components/request-tabs";
 import { ResponseInspector } from "./components/response/response-inspector";
+import { StrategySelect } from "./components/strategy-select";
 import { DEFAULT_REQUEST } from "./default-request";
 import { tabToShowForErrors, type RequestTab } from "./first-error-tab";
 import { useExecution } from "./hooks/use-execution";
 import { SampleLoader } from "./sample-loader";
 
 interface PlaygroundProps {
-  /** Injected by tests; the page uses the default browser executor. */
+  /** Injected by tests; the page uses the executor of the chosen strategy. */
   executor?: Executor;
   /** Injected by tests; the page uses IndexedDB. Must keep the same identity between renders. */
   templateServices?: TemplateServices;
@@ -96,6 +97,7 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
               />
             }
           />
+          <StrategySelect control={form.control} register={form.register} />
           <LoadedTemplate
             name={loaded?.name ?? null}
             modified={isDirty}

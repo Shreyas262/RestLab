@@ -57,6 +57,7 @@ Unit tests with a fake `fetch`.
 - Size equals decoded bytes read.
 - Proxy executor: maps the success envelope (including upstream 404) to a response and derives the parsed body; maps each failure code and uses the client's own message; maps a non-JSON or malformed reply from the endpoint to `INTERNAL_ERROR`; its own timeout, cancellation, and an unreachable proxy.
 - Both executors return the same result shape for equivalent inputs.
+- `executeRequest`: each strategy calls only its own executor, and a failure never tries the other one.
 
 ### 4.3 Server and proxy (`src/server`, Route Handler)
 
@@ -86,7 +87,7 @@ React Testing Library. Query by role and label, as users do, which doubles as an
 - No permanent loading state after failure, timeout, or cancel.
 - A result from an aborted request does not overwrite newer state.
 - Response inspector: three tabs, keyboard operable; Body tab for JSON, JSON above the display limit, text, image, invalid image data, empty, binary, and unparseable; copy action gives feedback.
-- Strategy selector (M6): default is browser-direct; CORS hint after `NETWORK_ERROR`; strategy never changes on its own.
+- Strategy selector: default is browser-direct; the chosen strategy is sent; it never changes on its own after any failure or Cancel; it is saved with a template. Hints after a browser-direct or proxy `NETWORK_ERROR` and a proxy `DESTINATION_BLOCKED`, and none after other failures. Header warnings follow the selected strategy.
 - Template storage (Node, `fake-indexeddb`): create, read, update, delete; records survive reopening; name collisions, the 50-template limit, and missing records are refused; damaged records are skipped and counted; no IndexedDB reports unavailable storage.
 - Template encryption (Node Web Crypto): round trip; the URL, headers, and body are absent from the stored record; a new salt per key and IV per encryption; wrong passphrase, altered ciphertext, and a ciphertext moved to another id are refused.
 - Templates UI: save with and without encryption, the plain-text warning, load fills the editor and every field stays editable, unlock and wrong passphrase, lock, Modified marker, rename, delete with confirmation, storage errors shown.

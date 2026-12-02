@@ -4,9 +4,10 @@ export function StrategiesAndCors() {
   return (
     <>
       <p>
-        An execution strategy is the route a request takes to the API. RestLab
-        currently sends every request straight from your browser. This is called
-        browser-direct.
+        An execution strategy is the route a request takes to the API. You
+        choose it with Send from, below the URL: Browser-direct, which is the
+        default, or Backend proxy. RestLab never switches strategy on its own,
+        not even after a failure.
       </p>
 
       <h2>Browser-direct</h2>
@@ -52,11 +53,43 @@ export function StrategiesAndCors() {
         That&apos;s why Metadata may show fewer headers than the API sent.
       </p>
 
+      <h2>Backend proxy</h2>
+      <p>
+        Your browser hands the request to the RestLab server, which calls the
+        API and passes the response back. CORS doesn&apos;t apply, so this works
+        with public APIs that don&apos;t allow browser requests, and Metadata
+        shows every response header, including <Code>Set-Cookie</Code>.
+      </p>
+      <p>It has limits of its own:</p>
+      <ul>
+        <li>
+          It only reaches public addresses on ports 80 and 443. A request to{" "}
+          <Code>localhost</Code>, a private network, or another port fails with{" "}
+          <Code>DESTINATION_BLOCKED</Code>. Use Browser-direct for those.
+        </li>
+        <li>
+          A few headers that belong to the connection, such as <Code>Host</Code>{" "}
+          and <Code>Accept-Encoding</Code>, aren&apos;t forwarded. RestLab warns
+          you about them on the Headers tab.
+        </li>
+        <li>
+          The whole request passes through the RestLab server, including any
+          token in its headers. The server doesn&apos;t store requests, and its
+          log records only the API&apos;s host name and the outcome. Use
+          Browser-direct if you don&apos;t want a token to pass through it.
+        </li>
+      </ul>
+
       <h2>When a request fails with NETWORK_ERROR</h2>
       <p>
-        The browser reports a CORS block in the same way as a server that
-        can&apos;t be reached, on purpose, so RestLab can&apos;t tell them
-        apart. When you see this failure, check in this order:
+        With Backend proxy, it means the RestLab server didn&apos;t answer.
+        Check your connection and try again.
+      </p>
+      <p>
+        With Browser-direct, there are more possible causes. The browser reports
+        a CORS block in the same way as a server that can&apos;t be reached, on
+        purpose, so RestLab can&apos;t tell them apart. When you see this
+        failure, check in this order:
       </p>
       <ol>
         <li>
@@ -73,19 +106,11 @@ export function StrategiesAndCors() {
         </li>
       </ol>
       <p>
-        If you control the API, allow RestLab&apos;s address in its CORS
-        settings. Every entry in the{" "}
+        If CORS is the cause and the API is public, send the request from
+        Backend proxy. If you control the API, you can allow RestLab&apos;s
+        address in its CORS settings instead. Every entry in the{" "}
         <PageLink href="/apis">Public APIs</PageLink> directory allowed browser
         requests when it was last checked.
-      </p>
-
-      <h2>Through the RestLab server</h2>
-      <p>
-        A second strategy is planned but not available yet: sending the request
-        from the RestLab server instead of your browser. CORS won&apos;t apply
-        there, but the server can&apos;t reach <Code>localhost</Code> or private
-        networks. RestLab will never switch strategy on its own after a failure;
-        you&apos;ll always choose.
       </p>
 
       <h2>Related</h2>

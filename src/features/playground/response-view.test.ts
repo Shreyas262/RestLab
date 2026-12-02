@@ -1,16 +1,52 @@
 import { describe, expect, test } from "vitest";
+import { FAILURE_CODES } from "@/domain/errors/failure-codes";
 import { createProcessingError } from "@/domain/errors/processing-errors";
 import { FORMAT_LIMIT_BYTES } from "@/domain/response/display";
+import { failureResult } from "@/execution/contract/result";
 import { makeResponse } from "@/test/fixtures/responses";
 import {
   bodyView,
   describeOutcome,
+  failureHint,
   formatBytes,
   formatDuration,
   OVER_LIMIT_NOTE,
   overviewValue,
   statusLabel,
 } from "./response-view";
+
+describe("failureHint (FR-04, FR-06)", () => {
+  test("names CORS and the proxy after a browser-direct NETWORK_ERROR", () => {
+    const hint = failureHint(failureResult("NETWORK_ERROR", "browser"));
+
+    expect(hint).toContain("CORS");
+    expect(hint).toContain("Backend proxy might help");
+  });
+
+  test("names the RestLab server, not CORS, after a proxy NETWORK_ERROR", () => {
+    const result = failureResult("NETWORK_ERROR", "proxy");
+
+    expect(failureHint(result)).toContain("The RestLab server didn't answer.");
+    expect(failureHint(result)).not.toContain("CORS");
+    expect(result.failure.message).not.toContain("CORS");
+  });
+
+  test("explains what the proxy can reach after DESTINATION_BLOCKED", () => {
+    const hint = failureHint(failureResult("DESTINATION_BLOCKED", "proxy"));
+
+    expect(hint).toContain("ports 80 and 443");
+    expect(hint).toContain("send from Browser-direct");
+  });
+
+  test.each(
+    FAILURE_CODES.filter(
+      (code) => code !== "NETWORK_ERROR" && code !== "DESTINATION_BLOCKED",
+    ),
+  )("has no hint for %s", (code) => {
+    expect(failureHint(failureResult(code, "browser"))).toBeNull();
+    expect(failureHint(failureResult(code, "proxy"))).toBeNull();
+  });
+});
 
 describe("response formatting helpers (FR-05)", () => {
   test.each([

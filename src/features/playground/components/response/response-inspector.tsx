@@ -2,8 +2,9 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { FailureResult } from "@/execution/contract/result";
-import { GUIDE_PATH } from "@/features/guide/guide-topics";
+import { GUIDE_PATH, guideHref } from "@/features/guide/guide-topics";
 import type { ExecutionState } from "../../hooks/use-execution";
+import { failureHint } from "../../response-view";
 import { BodyTab } from "./body-tab";
 import { MetadataTab } from "./metadata-tab";
 import { OverviewTab } from "./overview-tab";
@@ -30,13 +31,14 @@ interface ResponseInspectorProps {
 }
 
 /**
- * Only the short status line is a live region, so a large body is never read out.
+ * Only the short status text is a live region, so a large body is never read out.
  * The selected tab survives new responses.
  */
 export function ResponseInspector({ state }: ResponseInspectorProps) {
   const headingId = useId();
   const [tab, setTab] = useState<ResponseTab>("body");
   const result = state.status === "completed" ? state.result : null;
+  const hint = result?.kind === "failure" ? failureHint(result) : null;
 
   return (
     <section
@@ -65,7 +67,16 @@ export function ResponseInspector({ state }: ResponseInspectorProps) {
           </>
         )}
         {result?.kind === "failure" && <FailureSummary result={result} />}
+        {hint !== null && <p>{hint}</p>}
       </div>
+
+      {hint !== null && (
+        <p className="text-muted-foreground">
+          <Link href={guideHref("strategies-and-cors")} className={linkClass}>
+            Read about execution strategies and CORS
+          </Link>
+        </p>
+      )}
 
       {state.status === "idle" && (
         <p className="text-muted-foreground">

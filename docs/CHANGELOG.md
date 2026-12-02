@@ -76,12 +76,15 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - A Guide link in the site header, and "New here? Read the guide or try a public API." in the empty response area, outside the status live region.
 - Tests for the guide topics, the guide pages (every link in a topic points to an existing page or directory sample), the Guide header link, and the empty response area links.
 - Search on the public API directory: a "Search APIs" field that filters entries as you type by name, description, category, and base URL, ignoring case and accents and requiring every word. Categories without matches and their links are hidden, and a status line announces the count or that nothing matches. `searchPublicApis` in `src/features/guide/search-public-apis.ts` and the `PublicApiSearch` Client Component, with unit and component tests.
-- `src/server/proxy/`: the server side of proxy execution, not yet reachable through a route. It has the destination and address policy, a validating DNS lookup, the `node:http`/`node:https` transport with decompression and a decoded size limit, redirect handling, the header policy, checks on incoming calls, and `executeProxy`, which returns the proxy envelope.
+- `src/server/proxy/`: the server side of proxy execution. It has the destination and address policy, a validating DNS lookup, the `node:http`/`node:https` transport with decompression and a decoded size limit, redirect handling, the header policy, checks on incoming calls, and `executeProxy`, which returns the proxy envelope.
 - ADR-031; OD-3, OD-4, and OD-5 resolved: proxy limits, redirect handling, and incoming checks.
 - Tests for every `server/proxy` module, a local HTTP server for the transport tests (`src/test/upstream-server.ts`), and an empty `server-only` stand-in for Vitest (`src/test/server-only.ts`, mapped in `vitest.config.mts`).
 - Root layout with `<html lang="en">`, `<body>`, global CSS import, and page metadata; placeholder home page.
 - `POST /api/execute` (`src/app/api/execute/route.ts`) with `handleExecute` in `src/server/proxy`: runs the incoming checks and the proxy, and answers with the envelope, its HTTP status, and `Cache-Control: no-store`. `log.ts` writes one line per call with the outcome and the requested host only. Tests cover the handler contract, what is forwarded, and what is logged.
-- `src/execution/proxy-executor.ts`: posts the request to the proxy, checks the reply against `proxyEnvelopeSchema`, and returns the same `ExecutionResult` as the browser executor. It waits 30 s (`PROXY_CALL_TIMEOUT_MS`). The UI does not use it yet.
+- `src/execution/proxy-executor.ts`: posts the request to the proxy, checks the reply against `proxyEnvelopeSchema`, and returns the same `ExecutionResult` as the browser executor. It waits 30 s (`PROXY_CALL_TIMEOUT_MS`).
+- Strategy selector "Send from" in the request editor (`strategy-select.tsx`): Browser-direct by default, or Backend proxy. `src/execution/execute-request.ts` runs the executor of the chosen strategy and never falls back to the other.
+- Hints after a browser-direct `NETWORK_ERROR` (CORS), a proxy `NETWORK_ERROR` (the RestLab server did not answer), and a proxy `DESTINATION_BLOCKED` (public addresses on ports 80 and 443 only), with a link to the guide.
+- Warnings on the Headers tab for headers the proxy drops, when Backend proxy is selected (`src/domain/request/proxy-headers.ts`).
 
 ### Changed
 
@@ -117,6 +120,8 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - `API_INTEGRATION.md` §6.2 to §6.5 state the final proxy values and rules, with nothing left marked Proposed. `ARCHITECTURE.md` §2 and §6.5 and `TESTING_STRATEGY.md` §4.3 and §6 describe the proxy modules and their tests.
 - The proxy sends `User-Agent: RestLab` unless the user sets one (ADR-031 note), and the success envelope leaves out `parsedBody` (ADR-009 note). `API_INTEGRATION.md` §3 and §6, `ARCHITECTURE.md` §2, §6.4, §6.5, and §7, and `TESTING_STRATEGY.md` §4 and §7 describe the endpoint, and correct how `OPTIONS` is answered.
 - The manual browser checks of M3 to M5 are deferred to M8 (`PROJECT_PLAN.md`, `PROGRESS.md` §7).
+- The `NETWORK_ERROR` message no longer mentions CORS, which cannot be the cause when the proxy ran. The list of headers the proxy drops moved from `server/proxy/header-policy.ts` to `domain/request`, with the same behavior.
+- The guide pages on strategies and on headers describe the backend proxy. `UI_UX_GUIDELINES.md` §3 and §4, `ARCHITECTURE.md` §2, §5, §6.4, and §6.5, `API_INTEGRATION.md` §2, §5, and §6.5, and `TESTING_STRATEGY.md` §4 describe the selector, the hints, and the warnings.
 
 ### Removed
 

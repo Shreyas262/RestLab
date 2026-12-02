@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { ExecutionStrategy, RequestConfig } from "@/domain/request/schema";
-import { executeInBrowser } from "@/execution/browser-executor";
 import type { Executor } from "@/execution/contract/executor";
 import type { ExecutionResult } from "@/execution/contract/result";
 import { failureResult } from "@/execution/contract/result";
+import { executeRequest } from "@/execution/execute-request";
 
 export type ExecutionState =
   | { status: "idle" }
@@ -20,7 +20,7 @@ interface CurrentExecution {
  * `current` may write state, so a cancelled, superseded, or unmounted
  * execution can never overwrite newer state.
  */
-export function useExecution(executor: Executor = executeInBrowser) {
+export function useExecution(executor: Executor = executeRequest) {
   const [state, setState] = useState<ExecutionState>({ status: "idle" });
   const current = useRef<CurrentExecution | null>(null);
 
