@@ -100,7 +100,13 @@ export function RequestBar({
               Cancel
             </Button>
           ) : (
-            <Button key="action" type="submit" className="group">
+            <Button
+              key="action"
+              type="submit"
+              className="group"
+              aria-keyshortcuts="Control+Enter Meta+Enter"
+              title="Send (Ctrl+Enter, or ⌘+Enter on a Mac)"
+            >
               <SendIcon
                 aria-hidden="true"
                 className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

@@ -35,14 +35,17 @@ import { UnlockTemplateDialog } from "./unlock-template-dialog";
 interface TemplatesPanelProps {
   templates: Templates;
   loadedId: string | null;
-  onLoad: (id: string, request: RequestConfig) => void;
+  /** Asked before anything else happens, because loading replaces what is in the editor. */
+  confirmLoad: (templateName: string) => Promise<boolean>;
+  onLoad: (template: StoredTemplate, request: RequestConfig) => void;
   /** Called after a template is locked or deleted, so the editor stops treating it as loaded. */
-  onDetach: (id: string) => void;
+  onDetach: (id: string, reason: "locked" | "deleted") => void;
 }
 
 export function TemplatesPanel({
   templates,
   loadedId,
+  confirmLoad,
   onLoad,
   onDetach,
 }: TemplatesPanelProps) {
@@ -61,19 +64,20 @@ export function TemplatesPanel({
 
   async function load(template: StoredTemplate) {
     setActionError(null);
+    if (!(await confirmLoad(template.name))) return;
     if (template.encrypted && !templates.isUnlocked(template.id)) {
       setUnlocking(template);
       return;
     }
     const result = await templates.load(template.id);
-    if (result.ok) onLoad(template.id, result.value);
+    if (result.ok) onLoad(template, result.value);
     else setActionError(result.error.message);
   }
 
   async function confirmDelete(template: StoredTemplate) {
     const result = await templates.remove(template.id);
     if (result.ok) {
-      onDetach(template.id);
+      onDetach(template.id, "deleted");
       // The item and its Delete button are gone, so focus moves to the panel heading.
       headingRef.current?.focus();
     } else {
@@ -165,7 +169,7 @@ export function TemplatesPanel({
                   }}
                   onLock={() => {
                     templates.lock(template.id);
-                    onDetach(template.id);
+                    onDetach(template.id, "locked");
                   }}
                   onDelete={() => {
                     setActionError(null);
@@ -208,7 +212,7 @@ export function TemplatesPanel({
         onUnlock={async (passphrase) => {
           if (!unlocking) return templateOk(undefined);
           const result = await templates.unlock(unlocking.id, passphrase);
-          if (result.ok) onLoad(unlocking.id, result.value);
+          if (result.ok) onLoad(unlocking, result.value);
           return result;
         }}
       />

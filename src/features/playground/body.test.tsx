@@ -104,3 +104,60 @@ describe("Body tab (FR-01)", () => {
     });
   });
 });
+
+describe("Format JSON (FR-01, NFR-06)", () => {
+  const format = () => screen.queryByRole("button", { name: "Format JSON" });
+
+  async function withJson(content: string) {
+    const playground = renderPlayground();
+    const { user, tab, method } = playground;
+    await user.selectOptions(method(), "POST");
+    await user.click(tab("Body"));
+    await user.selectOptions(bodyType(), "json");
+    await user.click(bodyContent());
+    await user.paste(content);
+    return playground;
+  }
+
+  test("indents the body without changing a value, and that is what is sent", async () => {
+    const { user, calls, sendTo } = await withJson(
+      '{"id":12345678901234567890,"tags":["a"]}',
+    );
+    const formatted =
+      '{\n  "id": 12345678901234567890,\n  "tags": [\n    "a"\n  ]\n}';
+
+    await user.click(screen.getByRole("button", { name: "Format JSON" }));
+    expect(bodyContent().value).toBe(formatted);
+    await sendTo();
+
+    expect(calls[0].request.body.content).toBe(formatted);
+  });
+
+  test("explains invalid JSON, focuses the editor, and forgets it on the next edit", async () => {
+    const { user } = await withJson('{"a":');
+
+    await user.click(screen.getByRole("button", { name: "Format JSON" }));
+
+    const error = screen.getByText(/^The body is not valid JSON\./);
+    expect(bodyContent().value).toBe('{"a":');
+    expect(bodyContent().getAttribute("aria-describedby")).toBe(error.id);
+    expect(document.activeElement).toBe(bodyContent());
+
+    await user.keyboard("1}");
+
+    expect(screen.queryByText(/^The body is not valid JSON\./)).toBeNull();
+    expect(bodyContent().hasAttribute("aria-invalid")).toBe(false);
+  });
+
+  test("is only offered for a JSON body that can be sent", async () => {
+    const { user, method } = await withJson("{}");
+    expect(format()).not.toBeNull();
+
+    await user.selectOptions(bodyType(), "text");
+    expect(format()).toBeNull();
+
+    await user.selectOptions(bodyType(), "json");
+    await user.selectOptions(method(), "GET");
+    expect(format()).toBeNull();
+  });
+});

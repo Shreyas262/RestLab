@@ -10,9 +10,12 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { Panel } from "@/components/panel";
+import { Badge } from "@/components/ui/badge";
+import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { FailureResult } from "@/execution/contract/result";
 import { GUIDE_PATH, guideHref } from "@/features/guide/guide-topics";
+import { cn } from "@/lib/utils";
 import type { ExecutionState } from "../../hooks/use-execution";
 import { failureHint } from "../../response-view";
 import { BodyTab } from "./body-tab";
@@ -44,30 +47,57 @@ interface ResponseInspectorProps {
 
 /**
  * Only the short status text is a live region, so a large body is never read out.
- * The selected tab survives new responses.
+ * The last response stays in place while the next request runs, so the page does not
+ * jump and the selected tab and scroll position survive (ADR-041).
  */
 export function ResponseInspector({ state }: ResponseInspectorProps) {
   const [tab, setTab] = useState<ResponseTab>("body");
+  const executing = state.status === "executing";
   const result = state.status === "completed" ? state.result : null;
+  const current = result?.kind === "response" ? result : undefined;
+  const previous = state.status === "idle" ? undefined : state.previous;
+  const shown = current ?? previous;
   const hint = result?.kind === "failure" ? failureHint(result) : null;
 
   return (
-    <Panel title="Response" icon={ArrowDownToLineIcon}>
+    <Panel
+      title="Response"
+      icon={ArrowDownToLineIcon}
+      titleNote={
+        executing && (
+          // The live region below says the same to assistive technology.
+          <span
+            aria-hidden="true"
+            className="flex animate-in items-center gap-1.5 text-muted-foreground fade-in-0"
+          >
+            <Spinner />
+            Sending request…
+          </span>
+        )
+      }
+      actions={
+        !current &&
+        previous && <Badge variant="outline">Previous response</Badge>
+      }
+    >
       <div className="@container flex min-w-0 flex-col gap-4">
-        <div role="status" className="flex flex-col gap-2">
+        <div
+          role="status"
+          className={cn("flex flex-col gap-2", executing && "sr-only")}
+        >
           {state.status === "idle" && (
             <p className="text-muted-foreground">
               Send a request to see the response.
             </p>
           )}
-          {state.status === "executing" && <p>Sending request…</p>}
-          {result?.kind === "response" && (
+          {executing && <p>Sending request…</p>}
+          {current && (
             <>
-              <ResponseSummary response={result.response} />
-              {result.response.processingError && (
+              <ResponseSummary response={current.response} />
+              {current.response.processingError && (
                 <p>
                   <span className="font-medium">Processing error:</span>{" "}
-                  {result.response.processingError.message}
+                  {current.response.processingError.message}
                 </p>
               )}
             </>
@@ -101,35 +131,52 @@ export function ResponseInspector({ state }: ResponseInspectorProps) {
           </>
         )}
 
-        {result?.kind === "response" && (
-          <Tabs
-            className="animate-in gap-3 duration-300 fade-in-0 slide-in-from-bottom-1"
-            value={tab}
-            onValueChange={(value) => {
-              if (isResponseTab(value)) setTab(value);
-            }}
+        {executing && !shown && (
+          <div aria-hidden="true" className="flex animate-pulse flex-col gap-3">
+            <div className="h-6 w-2/5 rounded-md bg-muted" />
+            <div className="h-8 w-3/5 rounded-lg bg-muted" />
+            <div className="h-40 rounded-md bg-muted" />
+          </div>
+        )}
+
+        {shown && (
+          <div
+            className={cn(
+              "flex min-w-0 flex-col gap-4 transition-opacity",
+              // The delay keeps a fast request from flickering.
+              executing && "opacity-60 delay-150",
+            )}
           >
-            <TabsList aria-label="Response details">
-              {RESPONSE_TABS.map((value) => {
-                const { label, icon: Icon } = TABS[value];
-                return (
-                  <TabsTrigger key={value} value={value} className="px-2.5">
-                    <Icon aria-hidden="true" className="hidden @sm:block" />
-                    {label}
-                  </TabsTrigger>
-                );
-              })}
-            </TabsList>
-            <TabsContent value="overview">
-              <OverviewTab response={result.response} />
-            </TabsContent>
-            <TabsContent value="body">
-              <BodyTab response={result.response} />
-            </TabsContent>
-            <TabsContent value="metadata">
-              <MetadataTab response={result.response} />
-            </TabsContent>
-          </Tabs>
+            {!current && <ResponseSummary response={shown.response} />}
+            <Tabs
+              className="animate-in gap-3 duration-300 fade-in-0 slide-in-from-bottom-1"
+              value={tab}
+              onValueChange={(value) => {
+                if (isResponseTab(value)) setTab(value);
+              }}
+            >
+              <TabsList aria-label="Response details">
+                {RESPONSE_TABS.map((value) => {
+                  const { label, icon: Icon } = TABS[value];
+                  return (
+                    <TabsTrigger key={value} value={value} className="px-2.5">
+                      <Icon aria-hidden="true" className="hidden @sm:block" />
+                      {label}
+                    </TabsTrigger>
+                  );
+                })}
+              </TabsList>
+              <TabsContent value="overview">
+                <OverviewTab response={shown.response} />
+              </TabsContent>
+              <TabsContent value="body">
+                <BodyTab response={shown.response} />
+              </TabsContent>
+              <TabsContent value="metadata">
+                <MetadataTab response={shown.response} />
+              </TabsContent>
+            </Tabs>
+          </div>
         )}
       </div>
     </Panel>

@@ -174,7 +174,7 @@ Contains all SSRF and resource controls from `API_INTEGRATION.md` §6. Isolated 
 
 ### 6.6 `features/playground`
 
-UI only. Consumes domain types and the executor contract. Owns the execution state machine (`hooks/use-execution.ts`) and layout. `response-view.ts` holds the pure helpers that decide how a response is shown, so the inspector in `components/response/` only renders. `first-error-tab.ts` finds the tab to open after a refused Send. `components/split-pane.tsx` puts the editor and the response side by side with a draggable divider from 1280 px and stacks them below that, with CSS only, so neither loses state when the window changes (ADR-034).
+UI only. Consumes domain types and the executor contract. Owns the execution state machine (`hooks/use-execution.ts`) and layout. `response-view.ts` holds the pure helpers that decide how a response is shown, so the inspector in `components/response/` only renders. `playground.tsx` knows where the editor's content came from (a new request, a template, or a sample), and every replacement goes through its `confirmReplace`. `hooks/use-replace-confirmation.ts` answers only when the dialog is gone and has returned focus, so the unlock dialog can follow it. `first-error-tab.ts` finds the tab to open after a refused Send. `components/split-pane.tsx` puts the editor and the response side by side with a draggable divider from 1280 px and stacks them below that, with CSS only, so neither loses state when the window changes (ADR-034).
 
 ### 6.7 `domain/templates` and `features/templates`
 
@@ -242,7 +242,7 @@ The theme and its preference cookie (ADR-018, ADR-033). It stores nothing else.
 ## 9. State Management
 
 - **Request configuration:** React Hook Form, validated by Zod. Parameter and header rows use field arrays.
-- **Execution state:** a small state machine owned by one hook: idle, executing, completed (holding an `ExecutionResult`) (ADR-010).
+- **Execution state:** a small state machine owned by one hook: idle, executing, completed (holding an `ExecutionResult`) (ADR-010). While executing and after Cancel it also holds the last response as `previous` (ADR-041).
 - **Duplicate-submission control:** while executing, the Send button becomes Cancel, and the hook ignores any further Send until the current execution settles. Each execution holds its own `AbortController`; Cancel aborts it, and unmounting aborts it. A result from an aborted execution never updates state.
 - **Theme:** the `dark` class on `<html>`, set before the first paint by a script in `<head>` and later by the theme menu, which also writes the preference cookie (ADR-033).
 - **Context:** only if the request editor and response inspector genuinely need shared state that props cannot reasonably carry. Do not introduce it up front.

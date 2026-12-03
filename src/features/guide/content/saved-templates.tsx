@@ -35,11 +35,12 @@ export function SavedTemplates() {
       <h2>Load, change, and save again</h2>
       <p>
         Select a template to load it into the editor. Loading doesn&apos;t send
-        the request and doesn&apos;t clear the current response. The line under
-        the request bar names the loaded template and adds “Modified” once you
-        change something.
+        the request and doesn&apos;t clear the current response. If the editor
+        has changes you haven&apos;t saved, RestLab asks before replacing them.
+        The line above the URL names the loaded template and adds “Modified”
+        once you change something.
       </p>
-      <Example label="The loaded template line after an edit">
+      <Example label="The line above the URL after an edit">
         Template: Users list · Modified
       </Example>
       <p>

@@ -47,7 +47,9 @@ Users must be able to save their own requests as templates and send them again l
 - Save the current request (URL, method, parameters, headers, body, strategy) as a named template. Names are unique, ignoring case.
 - List saved templates and load one into the editor. Everything stays editable after loading.
 - Update a loaded template, save it as a new template, rename it, and delete it after a confirmation.
-- Show when the editor differs from the loaded template.
+- Show what the editor holds (a new request, a template, or a sample), and whether it has unsaved changes.
+- Ask before a template, a sample, or a new request replaces unsaved changes (ADR-041).
+- Let the user clear the editor and start a new request.
 - When saving, let the user choose between encrypting the template with a passphrase and saving it without encryption. Saving without encryption shows a warning that the data is stored as plain text (ADR-027).
 - An encrypted template asks for its passphrase before it loads. It stays unlocked until the page reloads or the user locks it. A forgotten passphrase cannot be recovered.
 - Templates are stored only in the user's browser. They are never sent to the server, and there is no account or sync.
@@ -69,7 +71,7 @@ The application must:
 - Let the user cancel a request that is executing.
 - Stop waiting after a timeout and report it as an execution failure.
 - Handle unsuccessful requests and network failures.
-- Display the resulting response.
+- Display the resulting response. Keep the last one visible, marked as previous, while the next request runs and after it is cancelled (ADR-041).
 
 ### FR-05: Response Inspection
 

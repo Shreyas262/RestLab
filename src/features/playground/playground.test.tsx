@@ -142,14 +142,140 @@ describe("Playground execution (FR-04, FR-07)", () => {
   });
 });
 
+describe("The last response while the next request runs (FR-04, FR-07, ADR-041)", () => {
+  const textResponse = (rawBody: string) =>
+    makeResponse({ bodyClass: "text", contentType: "text/plain", rawBody });
+
+  async function withResponse() {
+    const playground = renderPlayground();
+    const { user, url, button, calls } = playground;
+    await user.type(url(), "https://api.example.com");
+    await user.click(button("Send"));
+    await act(async () =>
+      calls[0].settle(responseResult(textResponse("first"))),
+    );
+    return playground;
+  }
+  const marker = () => screen.queryByText("Previous response");
+
+  test("keeps it, marked as previous, until the new one arrives", async () => {
+    const { user, button, status, calls } = await withResponse();
+    expect(marker()).toBeNull();
+
+    await user.click(button("Send"));
+
+    expect(status().textContent).toBe("Sending request…");
+    expect(marker()).not.toBeNull();
+    const body = screen.getByText("first");
+
+    await act(async () =>
+      calls[1].settle(responseResult(textResponse("second"))),
+    );
+
+    expect(marker()).toBeNull();
+    expect(screen.queryByText("first")).toBeNull();
+    // The same element, so its scroll position survives too.
+    expect(screen.getByText("second")).toBe(body);
+  });
+
+  test("a failure replaces it", async () => {
+    const { user, button, status, calls } = await withResponse();
+    await user.click(button("Send"));
+    expect(screen.getByText("first")).toBeDefined();
+    await act(async () => calls[1].settle(failureResult("TIMEOUT", "browser")));
+
+    expect(status().textContent).toContain("(TIMEOUT)");
+    expect(screen.queryByText("first")).toBeNull();
+
+    await user.click(button("Send"));
+    expect(screen.queryByText("first")).toBeNull();
+  });
+
+  test("Cancel keeps it and says that the request was cancelled", async () => {
+    const { user, button, status } = await withResponse();
+    await user.click(button("Send"));
+    await user.click(button("Cancel"));
+
+    expect(status().textContent).toBe("Request cancelled.");
+    expect(marker()).not.toBeNull();
+    expect(screen.getByText("first")).toBeDefined();
+
+    await user.click(button("Send"));
+    expect(screen.getByText("first")).toBeDefined();
+  });
+});
+
+describe("Sending with the keyboard shortcut (FR-04, NFR-06)", () => {
+  test.each(["Control", "Meta"])(
+    "%s+Enter sends from the body",
+    async (key) => {
+      const { user, method, url, calls } = renderPlayground();
+      await user.selectOptions(method(), "POST");
+      await user.type(url(), "https://api.example.com");
+      await user.click(screen.getByRole("tab", { name: /^Body/ }));
+      await user.selectOptions(
+        screen.getByRole("combobox", { name: "Body type" }),
+        "text",
+      );
+      await user.type(screen.getByRole("textbox", { name: "Body" }), "hello");
+
+      await user.keyboard(`{${key}>}{Enter}{/${key}}`);
+
+      expect(calls).toHaveLength(1);
+      expect(calls[0].request.body.content).toBe("hello");
+    },
+  );
+
+  test("sends once from the URL field, and does not press a focused button", async () => {
+    const { user, url, calls } = renderPlayground();
+    await user.type(url(), "https://api.example.com");
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    expect(calls).toHaveLength(1);
+    await act(async () => calls[0].settle(responseResult(makeResponse())));
+
+    screen.getByRole("button", { name: "Add parameter" }).focus();
+    await user.keyboard("{Control>}{Enter}{/Control}");
+
+    expect(calls).toHaveLength(2);
+    expect(screen.getByText("No parameters added.")).toBeDefined();
+  });
+
+  test("does not cancel a running request", async () => {
+    const { user, url, button, calls } = renderPlayground();
+    await user.type(url(), "https://api.example.com");
+    await user.click(button("Send"));
+
+    await user.keyboard("{Control>}{Enter}{/Control}");
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0].signal.aborted).toBe(false);
+  });
+
+  test("does nothing in the save dialog", async () => {
+    const { user, url, executor } = renderPlayground();
+    await screen.findByText(/^No saved templates yet/);
+    await user.type(url(), "https://api.example.com");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(await screen.findByRole("textbox", { name: "Name" }));
+
+    await user.keyboard("{Control>}{Enter}{/Control}");
+
+    expect(executor).not.toHaveBeenCalled();
+  });
+});
+
 describe("Playground keyboard use (NFR-06)", () => {
-  test("moves through the templates panel, method, URL, Send, Save, and strategy in order", async () => {
+  test("moves through the templates panel, New request, method, URL, Send, Save, and strategy in order", async () => {
     const { user, method, url, button } = renderPlayground();
     await screen.findByText("No saved templates yet. Use Save next to Send.");
 
     await user.tab();
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: /^Show/ }),
+    );
+    await user.tab();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "New request" }),
     );
     await user.tab();
     expect(document.activeElement).toBe(method());

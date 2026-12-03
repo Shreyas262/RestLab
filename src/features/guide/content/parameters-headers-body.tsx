@@ -14,7 +14,7 @@ export function ParametersHeadersBody() {
         Each row on the Params tab is one parameter, with a name and a value.
         Use Add parameter for a new row and the checkbox to switch a row off
         without deleting it. Switched-off rows and rows without a name are
-        skipped.
+        skipped. The number on the tab counts the rows that will be sent.
       </p>
       <p>
         You don&apos;t need to encode anything. Values are encoded for you, and
@@ -57,6 +57,10 @@ export function ParametersHeadersBody() {
   "done": false
 }`}
       </Example>
+      <p>
+        Format JSON indents the body and changes nothing else, so large numbers
+        keep all their digits.
+      </p>
       <p>
         RestLab adds a <Code>Content-Type</Code> header for you:{" "}
         <Code>application/json</Code> for JSON and <Code>text/plain</Code> for

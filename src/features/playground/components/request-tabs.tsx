@@ -7,11 +7,14 @@ import {
 } from "lucide-react";
 import {
   useFormState,
+  useWatch,
   type Control,
   type UseFormRegister,
+  type UseFormSetValue,
 } from "react-hook-form";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { RequestConfig } from "@/domain/request/schema";
+import type { KeyValueRow, RequestConfig } from "@/domain/request/schema";
 import {
   isRequestTab,
   REQUEST_TABS,
@@ -29,9 +32,18 @@ const TABS: Readonly<Record<RequestTab, { label: string; icon: LucideIcon }>> =
     body: { label: "Body", icon: BracesIcon },
   };
 
+/** Rows that will be sent. A header name is trimmed first, but a parameter can be a space. */
+function countInUse(
+  rows: readonly KeyValueRow[],
+  nameOf: (key: string) => string = (key) => key,
+): number {
+  return rows.filter((row) => row.enabled && nameOf(row.key) !== "").length;
+}
+
 interface RequestTabsProps {
   control: Control<RequestConfig>;
   register: UseFormRegister<RequestConfig>;
+  setValue: UseFormSetValue<RequestConfig>;
   activeTab: RequestTab;
   onTabChange: (tab: RequestTab) => void;
 }
@@ -39,10 +51,17 @@ interface RequestTabsProps {
 export function RequestTabs({
   control,
   register,
+  setValue,
   activeTab,
   onTabChange,
 }: RequestTabsProps) {
   const { errors } = useFormState({ control });
+  const [params, headers] = useWatch({ control, name: ["params", "headers"] });
+  const counts: Readonly<Record<RequestTab, number>> = {
+    params: countInUse(params),
+    headers: countInUse(headers, (key) => key.trim()),
+    body: 0,
+  };
 
   return (
     <Tabs
@@ -59,6 +78,18 @@ export function RequestTabs({
             <TabsTrigger key={tab} value={tab} className="px-2.5">
               <Icon aria-hidden="true" className="hidden @sm:block" />
               {label}
+              {counts[tab] > 0 && (
+                <>
+                  <Badge
+                    variant="secondary"
+                    aria-hidden="true"
+                    className="h-4.5 min-w-4.5 bg-foreground/10 px-1 font-mono text-foreground"
+                  >
+                    {counts[tab]}
+                  </Badge>
+                  <span className="sr-only"> ({counts[tab]} in use)</span>
+                </>
+              )}
               {tabHasErrors(errors, tab) && (
                 <>
                   <CircleAlertIcon
@@ -84,7 +115,7 @@ export function RequestTabs({
         <HeadersTab control={control} register={register} />
       </TabsContent>
       <TabsContent value="body">
-        <BodyEditor control={control} register={register} />
+        <BodyEditor control={control} register={register} setValue={setValue} />
       </TabsContent>
     </Tabs>
   );

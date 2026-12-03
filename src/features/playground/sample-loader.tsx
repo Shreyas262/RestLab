@@ -2,11 +2,14 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent } from "react";
-import type { RequestConfig } from "@/domain/request/schema";
-import { SAMPLE_PARAM, findPublicApi } from "@/features/guide/public-apis";
+import {
+  SAMPLE_PARAM,
+  findPublicApi,
+  type PublicApi,
+} from "@/features/guide/public-apis";
 
 interface SampleLoaderProps {
-  onLoad: (request: RequestConfig) => void;
+  onLoad: (api: PublicApi) => void;
 }
 
 /**
@@ -20,7 +23,7 @@ export function SampleLoader({ onLoad }: SampleLoaderProps) {
 
   const loadSample = useEffectEvent((id: string) => {
     const api = findPublicApi(id);
-    if (api) onLoad(api.sample);
+    if (api) onLoad(api);
     // Without the parameter, a reload keeps the user's edits instead of loading the sample again.
     router.replace(pathname, { scroll: false });
   });

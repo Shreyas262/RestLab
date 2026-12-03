@@ -152,3 +152,27 @@ describe("Request tabs keyboard use (NFR-06)", () => {
     );
   });
 });
+
+describe("Counts on the Params and Headers tabs (FR-01, NFR-06)", () => {
+  test.each([
+    ["Params", "parameter"],
+    ["Headers", "header"],
+  ] as const)("%s counts the rows that will be sent", async (name, noun) => {
+    const { user, tab } = renderPlayground();
+    await user.click(tab(name));
+    expect(tab(name).textContent).toBe(name);
+
+    await user.click(screen.getByRole("button", { name: `Add ${noun}` }));
+    expect(tab(name).textContent).toBe(name);
+
+    await user.keyboard("a");
+    await user.click(screen.getByRole("button", { name: `Add ${noun}` }));
+    await user.keyboard("b");
+    expect(tab(name).textContent).toBe(`${name}2 (2 in use)`);
+
+    await user.click(
+      screen.getByRole("checkbox", { name: `Enable ${noun} 1` }),
+    );
+    expect(tab(name).textContent).toBe(`${name}1 (1 in use)`);
+  });
+});

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isValidHeaderName, isValidHeaderValue } from "./header-rules";
 import { sendsBody } from "./body-rules";
+import { checkJsonBody } from "./json-body";
 import { checkUrl } from "./url-rules";
 
 export const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
@@ -55,14 +56,12 @@ export const requestSchema = requestShape.superRefine((request, ctx) => {
   });
 
   if (sendsBody(request.method, request.body) && request.body.type === "json") {
-    try {
-      JSON.parse(request.body.content);
-    } catch (error) {
-      const detail = error instanceof SyntaxError ? ` ${error.message}` : "";
+    const problem = checkJsonBody(request.body.content);
+    if (problem !== null) {
       ctx.addIssue({
         code: "custom",
         path: ["body", "content"],
-        message: `The body is not valid JSON.${detail}`,
+        message: problem,
       });
     }
   }

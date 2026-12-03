@@ -16,9 +16,18 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - A link to the GitHub repository in the header.
 - shadcn/ui components `badge`, `card`, and `dropdown-menu`, and the Geist Mono font. No new package.
 - ADR-040: black and white look with panels, and a theme menu.
+- New request button that clears the editor.
+- A question before a template, a sample, or a new request replaces unsaved changes.
+- A line above the URL that says what the editor holds and whether it is saved, with a short notice after each load.
+- Ctrl+Enter (or ⌘+Enter) sends from anywhere in the editor.
+- The Params and Headers tabs show how many rows will be sent.
+- Format JSON for a JSON body. It keeps every value as typed.
+- shadcn/ui component `spinner`.
+- ADR-041: ask before replacing edits, and keep the last response.
 
 ### Changed
 
+- The last response stays in place, marked "Previous response", while the next request runs and after it is cancelled. A spinner next to the panel title shows that a request is running.
 - New black and white look on every page, with a header that stays in view on wider screens and marks the current page.
 - The response status is a badge with an icon and a color for success, redirects, 4xx, and 5xx.
 - The theme select is now a button with a menu. The choices and the cookie are the same.

@@ -106,13 +106,17 @@ describe("useExecution (FR-04, FR-07, NFR-04)", () => {
     act(() => {
       void result.current.send(makeRequest());
     });
-    await act(async () => calls[0].settle(responseResult(makeResponse(200))));
+    const first = responseResult(makeResponse(200));
+    await act(async () => calls[0].settle(first));
     act(() => {
       void result.current.send(makeRequest());
     });
 
     expect(executor).toHaveBeenCalledTimes(2);
-    expect(result.current.state).toEqual({ status: "executing" });
+    expect(result.current.state).toEqual({
+      status: "executing",
+      previous: first,
+    });
   });
 
   test("cancel aborts the signal and completes with CANCELLED for the request's strategy", () => {
@@ -168,6 +172,38 @@ describe("useExecution (FR-04, FR-07, NFR-04)", () => {
     expect(result.current.state).toEqual({
       status: "completed",
       result: second,
+    });
+  });
+
+  test("the last response survives a cancelled request, but not a failed one", async () => {
+    const { executor, calls } = controllableExecutor();
+    const { result } = renderHook(() => useExecution(executor));
+    const send = () =>
+      act(() => {
+        void result.current.send(makeRequest());
+      });
+    const first = responseResult(makeResponse(200));
+    send();
+    await act(async () => calls[0].settle(first));
+
+    send();
+    act(() => result.current.cancel());
+    expect(result.current.state).toEqual({
+      status: "completed",
+      result: failureResult("CANCELLED", "browser"),
+      previous: first,
+    });
+
+    send();
+    expect(result.current.state).toEqual({
+      status: "executing",
+      previous: first,
+    });
+    const failure = failureResult("TIMEOUT", "browser");
+    await act(async () => calls[2].settle(failure));
+    expect(result.current.state).toEqual({
+      status: "completed",
+      result: failure,
     });
   });
 

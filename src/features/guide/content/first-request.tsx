@@ -36,8 +36,10 @@ export function FirstRequest() {
 
       <h2>2. Press Send</h2>
       <p>
-        While the request is running, Send turns into Cancel. A request that
-        takes longer than 15 seconds is stopped and reported as a timeout.
+        You can also press <Code>Ctrl</Code>+<Code>Enter</Code> anywhere in the
+        editor, or <Code>⌘</Code>+<Code>Enter</Code> on a Mac. While the request
+        is running, Send turns into Cancel. A request that takes longer than 15
+        seconds is stopped and reported as a timeout.
       </p>
       <p>
         If something in the request is wrong, such as a missing URL or invalid
@@ -61,6 +63,14 @@ export function FirstRequest() {
         can&apos;t be reached, does RestLab report the request as failed.{" "}
         <TopicLink slug="reading-responses">Read the response</TopicLink>{" "}
         explains each tab.
+      </p>
+
+      <h2>4. Start over</h2>
+      <p>
+        New request, at the top of the request panel, clears the editor. The
+        line above the URL always says what you&apos;re working on. If it has
+        changes you haven&apos;t saved, RestLab asks before anything replaces
+        them. A reload clears the editor without asking.
       </p>
 
       <h2>Next steps</h2>

@@ -25,6 +25,11 @@ Request cancelled.`}
         arrived: the server couldn&apos;t be reached, the browser blocked the
         response, it took longer than 15 seconds, or it was larger than 5 MB.
       </p>
+      <p>
+        While the next request is running, the last response stays in place,
+        marked “Previous response”. The new outcome replaces it, also when the
+        request fails. If you cancel, the previous response stays.
+      </p>
 
       <h2>Body</h2>
       <p>

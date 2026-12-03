@@ -58,6 +58,14 @@ async function saveAs(
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 }
 
+/** Answers the question that comes before unsaved edits are replaced. */
+async function replaceEdits(user: UserEvent) {
+  const dialog = await screen.findByRole("alertdialog", {
+    name: "Replace your unsaved edits?",
+  });
+  await user.click(within(dialog).getByRole("button", { name: "Replace" }));
+}
+
 function templateButton(name: string) {
   return screen.getByRole("button", { name: new RegExp(`^${name}`) });
 }
@@ -333,6 +341,7 @@ describe("Working on while a save is still running (FR-03)", () => {
     expect(url().value).toBe("https://api.example.com/second/saved/later");
     expect(screen.getByText("· Modified")).toBeDefined();
     await user.click(templateButton("Second"));
+    await replaceEdits(user);
     await waitFor(() =>
       expect(url().value).toBe("https://api.example.com/second/saved"),
     );
@@ -344,6 +353,7 @@ describe("Working on while a save is still running (FR-03)", () => {
     hold();
     await user.click(screen.getByRole("button", { name: "Save" }));
     await user.click(templateButton("First"));
+    await replaceEdits(user);
     await waitFor(() =>
       expect(url().value).toBe("https://api.example.com/first"),
     );

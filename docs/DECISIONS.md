@@ -72,6 +72,7 @@ Template:
 | 038 | axe checks in component tests, no coverage target            | Accepted |
 | 039 | No proxy on Vercel; users run RestLab themselves             | Accepted |
 | 040 | Black and white look with panels, and a theme menu           | Accepted |
+| 041 | Ask before replacing edits, and keep the last response       | Accepted |
 
 ## 4. Records
 
@@ -168,6 +169,7 @@ Template:
 - Decision: Model execution as a small state machine (idle, executing, completed with a result) owned by one hook. Create an `AbortController` per execution. Disable Send while executing. Cancel and unmount abort the current execution.
 - Consequences: A cancelled or superseded request cannot update state. Timeouts and aborts map to the `TIMEOUT` and `CANCELLED` failure codes. The state shape is easy to test without rendering components.
 - Alternatives considered: Independent boolean flags for loading and error; disabling the button only.
+- Note (2026-12-03): Extended by ADR-041. While executing and after Cancel, the state also holds the last response.
 - Note (2026-11-27): "Disable Send while executing" is implemented as one button that reads Cancel while executing (`UI_UX_GUIDELINES.md` §3), and the hook ignores any Send that arrives before the current execution settles. Cancel settles the state to `CANCELLED` at once, without waiting for the executor.
 
 ## ADR-011: Minimal dependencies: native Fetch, no Redux
@@ -469,6 +471,15 @@ Template:
 - Decision: The interface uses black, white, and grey only. Color is left to what it explains: the response status, errors, and JSON. `--canvas` is the page behind white (or dark grey) panels, each with a title strip (`components/panel.tsx`, on shadcn's `card`). `--background` stays as it was, because shadcn components use it for buttons and tabs inside panels. Code is set in Geist Mono. The theme select becomes an icon button that opens a menu with the same three choices; CSS picks its icon, because the prerendered page does not know the theme. Motion is short and switched off by one rule for `prefers-reduced-motion`.
 - Consequences: No new package. Status is told by words, icon, and color together. The build downloads a second font from Google Fonts (ADR-022 note on outages). The choice of theme is one click further away than in a select. The menu is not modal, so the page behind it stays available.
 - Alternatives considered: One accent color, such as indigo (the owner preferred black and white); grey panels on a white page (white fields inside grey panels look disabled); a two-way theme toggle (no way back to the system setting, as in ADR-033); shadcn's `tooltip` for icon buttons (it opens whenever focus returns to a button, and `title` is enough).
+
+## ADR-041: Ask before replacing edits, and keep the last response
+
+- Status: Accepted
+- Date: 2026-12-03
+- Context: Loading a template or a sample replaced the editor's content without a word, and only a reload could clear it. Each Send removed the last response, so the page jumped and the place in it was lost.
+- Decision: The playground asks before a template, a sample, or a new request replaces unsaved changes. Unsaved means that the form differs from what was last loaded or saved, or that its template was deleted. A line above the URL always says what the editor holds, and a short inline notice confirms each replacement. The execution state keeps the last response while the next request runs and after it is cancelled, marked as previous. Any other outcome replaces it, so a failure is never shown next to an older success.
+- Consequences: One more step when switching with unsaved changes. Locking a template does not count as losing it, because it is still stored. The question arrives before the passphrase of a locked template, and the second dialog waits until the first has returned focus. The last response stays mounted, which keeps the scroll position but shows the fade-in only once. A reload still discards the editor without asking.
+- Alternatives considered: Saving a draft automatically (request data may be stored only when the user saves a template, ADR-026); an undo action instead of a question (easy to miss, and gone after the next change); a toast library (inline feedback is enough, `UI_UX_GUIDELINES.md` §6); the browser's own warning on reload (its text cannot be changed, and it would also appear for trivial edits).
 
 ## 5. Open Decisions Register
 

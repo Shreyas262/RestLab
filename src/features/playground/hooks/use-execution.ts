@@ -1,14 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import type { ExecutionStrategy, RequestConfig } from "@/domain/request/schema";
 import type { Executor } from "@/execution/contract/executor";
-import type { ExecutionResult } from "@/execution/contract/result";
-import { failureResult } from "@/execution/contract/result";
+import {
+  failureResult,
+  type ExecutionResult,
+  type ResponseResult,
+} from "@/execution/contract/result";
 import { executeRequest } from "@/execution/execute-request";
 
+/**
+ * `previous` is the last response, which stays on the page while the next request
+ * runs and after it is cancelled. Any other outcome replaces it (ADR-041).
+ */
 export type ExecutionState =
   | { status: "idle" }
-  | { status: "executing" }
-  | { status: "completed"; result: ExecutionResult };
+  | { status: "executing"; previous?: ResponseResult }
+  | { status: "completed"; result: ExecutionResult; previous?: ResponseResult };
+
+function shownResponse(state: ExecutionState): ResponseResult | undefined {
+  if (state.status === "idle") return undefined;
+  if (state.status === "completed" && state.result.kind === "response") {
+    return state.result;
+  }
+  return state.previous;
+}
 
 interface CurrentExecution {
   controller: AbortController;
@@ -39,7 +54,10 @@ export function useExecution(executor: Executor = executeRequest) {
       strategy: request.strategy,
     };
     current.current = execution;
-    setState({ status: "executing" });
+    setState((before) => ({
+      status: "executing",
+      previous: shownResponse(before),
+    }));
 
     const result = await executor(request, execution.controller.signal);
     if (current.current !== execution) return;
@@ -55,10 +73,11 @@ export function useExecution(executor: Executor = executeRequest) {
 
     current.current = null;
     execution.controller.abort();
-    setState({
+    setState((before) => ({
       status: "completed",
       result: failureResult("CANCELLED", execution.strategy),
-    });
+      previous: shownResponse(before),
+    }));
   }
 
   return { state, send, cancel };

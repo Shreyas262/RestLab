@@ -8,6 +8,8 @@ interface PanelProps {
   icon: LucideIcon;
   /** Lets the owner move focus to the heading. */
   titleRef?: Ref<HTMLHeadingElement>;
+  /** Shown right after the title. */
+  titleNote?: ReactNode;
   /** Shown at the end of the title strip. */
   actions?: ReactNode;
   /** Hides the content below `lg`, where the panel is stacked above the others. */
@@ -20,6 +22,7 @@ export function Panel({
   title,
   icon: Icon,
   titleRef,
+  titleNote,
   actions,
   collapsed = false,
   children,
@@ -44,6 +47,7 @@ export function Panel({
           >
             {title}
           </h2>
+          {titleNote}
           {actions && (
             <div className="ml-auto flex items-center gap-2">{actions}</div>
           )}

@@ -1,10 +1,14 @@
-import { useId } from "react";
+import { WandSparklesIcon } from "lucide-react";
+import { useId, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   useFormState,
   useWatch,
   type Control,
   type UseFormRegister,
+  type UseFormSetValue,
 } from "react-hook-form";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
   NativeSelect,
@@ -12,6 +16,7 @@ import {
 } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { CONTENT_TYPE_FOR_BODY } from "@/domain/request/body-rules";
+import { formatJsonBody } from "@/domain/request/json-body";
 import type { BodyType, RequestConfig } from "@/domain/request/schema";
 
 const BODY_TYPE_LABELS: Readonly<Record<BodyType, string>> = {
@@ -23,18 +28,45 @@ const BODY_TYPE_LABELS: Readonly<Record<BodyType, string>> = {
 interface BodyEditorProps {
   control: Control<RequestConfig>;
   register: UseFormRegister<RequestConfig>;
+  setValue: UseFormSetValue<RequestConfig>;
 }
 
-export function BodyEditor({ control, register }: BodyEditorProps) {
+export function BodyEditor({ control, register, setValue }: BodyEditorProps) {
   const id = useId();
   const typeId = `${id}-type`;
   const contentId = `${id}-content`;
   const errorId = `${id}-error`;
-  const [method, type] = useWatch({ control, name: ["method", "body.type"] });
+  const [method, type, content] = useWatch({
+    control,
+    name: ["method", "body.type", "body.content"],
+  });
   const { errors } = useFormState({ control, name: "body" });
-  const contentError = errors.body?.content?.message;
+  // Not a form error: those only go away on the next Send, and this one must go with the next edit.
+  const [formatProblem, setFormatProblem] = useState({
+    content: "",
+    message: "",
+  });
+  const formatError =
+    type === "json" && formatProblem.content === content
+      ? formatProblem.message
+      : "";
+  const contentError = errors.body?.content?.message ?? formatError;
   // ADR-017: GET keeps the body in the editor but never sends it.
   const isGet = method === "GET";
+
+  function format() {
+    const result = formatJsonBody(content);
+    if (result.ok) {
+      setValue("body.content", result.content, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      return;
+    }
+    // The message must be on the page before the field it describes gets focus.
+    flushSync(() => setFormatProblem({ content, message: result.message }));
+    document.getElementById(contentId)?.focus();
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -59,7 +91,20 @@ export function BodyEditor({ control, register }: BodyEditorProps) {
 
       {type !== "none" && (
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={contentId}>Body</Label>
+          <div className="flex min-h-7 items-center justify-between gap-2">
+            <Label htmlFor={contentId}>Body</Label>
+            {type === "json" && !isGet && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={format}
+              >
+                <WandSparklesIcon aria-hidden="true" />
+                Format JSON
+              </Button>
+            )}
+          </div>
           <Textarea
             id={contentId}
             spellCheck={false}

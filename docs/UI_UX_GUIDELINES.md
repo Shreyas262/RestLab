@@ -51,11 +51,14 @@ The request editor should contain:
 
 - URL input.
 - HTTP method selector.
-- Send button, which becomes Cancel while a request is executing.
+- A line above the URL that says what the editor holds (below, Unsaved edits).
+- New request button in the panel's title strip.
+- Send button, which becomes Cancel while a request is executing. Ctrl+Enter (or ⌘+Enter) sends from anywhere in the editor, but not from a dialog.
 - Save button next to Send (§3, Saved templates).
 - Execution strategy selector, labelled "Send from", on its own line below the request bar: Browser-direct (default, ADR-020) or Backend proxy. A short description next to it says what the selected strategy means. Where the proxy is off (ADR-039), Backend proxy is a disabled option, and the description says that it only works when you run RestLab yourself.
 - A read-only preview of the final URL, including enabled query parameters.
-- Tabs for Params, Headers, and Body.
+- Tabs for Params, Headers, and Body. Params and Headers show how many rows will be sent.
+- Format JSON button for a JSON body. It changes only white space. Invalid JSON shows its error under the field, which gets focus, until the next edit.
 
 Support:
 
@@ -75,6 +78,14 @@ Support:
 - Where the proxy is off, the `NETWORK_ERROR` hint says that the proxy only works when you run RestLab yourself. After `PROXY_UNAVAILABLE`, suggest browser-direct execution or running RestLab yourself (ADR-039).
 - A hint follows the strategy that ran, not the one selected since. It is part of the status live region; a link to the strategies and CORS guide page follows outside it. Hints are text only: they never change the strategy or send anything.
 
+### Unsaved edits
+
+- **Line above the URL.** "New request", "Template: Users list", or "Sample: httpbin". Changes add "· Not saved" to a new request and "· Modified" to the others. Template save errors appear on this line.
+- **Confirmation.** Loading a template or sample, or starting a new request, shows a short notice beside the line, such as "Template loaded into the editor", also when the editor was empty. It is announced politely and goes away after 4 seconds.
+- **Question.** If there are unsaved changes, "Replace your unsaved edits?" comes first, with "Keep my edits" and "Replace". Escape keeps them. For a locked template it comes before the passphrase. Content whose template was deleted counts as unsaved.
+- **Focus.** After Replace for a new request, focus moves to the URL. Otherwise it returns to where it was.
+- A reload does not ask.
+
 ### Saved templates
 
 Templates are the user's own saved requests (ADR-026). Behavior:
@@ -84,17 +95,18 @@ Templates are the user's own saved requests (ADR-026). Behavior:
   - "Encrypt with a passphrase": passphrase and confirmation fields, at least 8 characters, and the note that a forgotten passphrase cannot be recovered and that the name stays readable.
   - "Save without encryption": the warning "Saved in this browser as plain text. Anyone or anything with access to this browser profile can read it, including tokens in headers."
 - **List.** Most recently updated first. Each entry shows the name, then the method for plain templates or a lock icon with "Locked" or "Unlocked" for encrypted ones (their method is part of the ciphertext). The loaded template is marked with `aria-current` and "Loaded". Each entry has Lock (unlocked encrypted templates only), Rename, and Delete icon buttons with text labels for assistive technology.
-- **Load.** Selecting a plain or unlocked template fills the editor at once and opens the Body tab if the request has a body, otherwise Params. A locked template asks for its passphrase first. A wrong passphrase shows "The passphrase is wrong, or the template data is damaged." next to the field. Loading never sends the request and does not clear the current response.
-- **Loaded template line.** Below the request bar: "Template: Users list", followed by "· Modified" in text when the editor differs from the saved version. Save errors appear on this line.
+- **Load.** Selecting a plain or unlocked template fills the editor, after the question above if there are unsaved changes, and opens the Body tab if the request has a body, otherwise Params. A locked template asks for its passphrase first. A wrong passphrase shows "The passphrase is wrong, or the template data is damaged." next to the field. Loading never sends the request and does not clear the current response.
 - **Lock.** Lock forgets the key. A reload locks every template. Locking the loaded template detaches the editor from it: the editor keeps its content, and Save then creates a new template.
 - **Rename and delete.** Rename edits the name in place. Delete asks for confirmation and names the template.
-- **Errors.** A taken name appears under the name field in the save dialog. Other storage messages (unavailable, page not on HTTPS, full, limit of 50, not found) appear in the panel or on the loaded template line, near the action that caused them. Damaged records are counted, with a "Delete damaged records" action.
+- **Errors.** A taken name appears under the name field in the save dialog. Other storage messages (unavailable, page not on HTTPS, full, limit of 50, not found) appear in the panel or on the line above the URL, near the action that caused them. Damaged records are counted, with a "Delete damaged records" action.
 - **Focus.** After a rename, focus returns to that entry's Rename button. After a delete, also of damaged records, it moves to the panel heading. After Lock, it moves to that template.
 - Dialogs trap focus, close on Escape, and return focus to the control that opened them.
 
 ## 4. Response Inspector
 
 Above the tabs, a short status line states the outcome in words (for example "Success: 200 OK · 12 ms · 1.2 KB", "HTTP error: 404 Not Found · …", "Request failed: … (TIMEOUT)", "Request cancelled."). Only this line, with a processing error or a strategy hint (§3) when there is one, is a live region, so a large body is never read aloud.
+
+While a request runs, a spinner and "Sending request…" stand next to the panel title. The last response stays in place, dimmed, with a "Previous response" badge in the title strip, so the page does not jump and the scroll position is kept. The new outcome replaces it, also when it is a failure. After Cancel it stays, no longer dimmed, below "Request cancelled." Without an earlier response a placeholder is shown (ADR-041).
 
 Provide three tabs. Body is selected first, and the selected tab is kept when a new response arrives:
 
