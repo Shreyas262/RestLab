@@ -1,10 +1,16 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { FAILURE_CODES } from "@/domain/errors/failure-codes";
 import { EXECUTION_STRATEGIES } from "@/domain/request/schema";
 import { failureResult } from "@/execution/contract/result";
+import { makeRequest } from "@/test/fixtures/requests";
+import { makePlainTemplate } from "@/test/fixtures/templates";
 import { fakeTemplateServices } from "@/test/template-services";
 import { renderPlayground } from "./test-utils";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe("Strategy selector (FR-04)", () => {
   test("offers both strategies, with browser-direct selected", () => {
@@ -81,6 +87,57 @@ describe("Strategy selector (FR-04)", () => {
     await user.selectOptions(strategy(), "proxy");
 
     expect(screen.getByRole("status").textContent).toBe(before);
+  });
+});
+
+describe("Strategy selector where the proxy is off (FR-04, ADR-039)", () => {
+  const description = (strategy: HTMLSelectElement) =>
+    document.getElementById(strategy.getAttribute("aria-describedby") ?? "")
+      ?.textContent;
+
+  test("offers only browser-direct and says where the proxy works", async () => {
+    vi.stubEnv("RESTLAB_PROXY", "off");
+    const { strategy, sendTo, calls } = renderPlayground();
+
+    expect(
+      Array.from(strategy().options, ({ value, disabled }) => [
+        value,
+        disabled,
+      ]),
+    ).toEqual([
+      ["browser", false],
+      ["proxy", true],
+    ]);
+    expect(description(strategy())).toContain(
+      "Backend proxy only works when you run RestLab yourself.",
+    );
+
+    await sendTo();
+
+    expect(calls[0].request.strategy).toBe("browser");
+  });
+
+  test("a template saved with the proxy keeps it until the user changes it", async () => {
+    vi.stubEnv("RESTLAB_PROXY", "off");
+    const services = fakeTemplateServices();
+    const store = await services.openStore();
+    if (!store.ok) throw new Error("The store did not open.");
+    await store.value.create(
+      makePlainTemplate({
+        name: "Users",
+        request: makeRequest({ strategy: "proxy" }),
+      }),
+    );
+    const { user, strategy, send, calls } = renderPlayground(services);
+
+    await user.click(await screen.findByRole("button", { name: /^Users/ }));
+
+    await waitFor(() => expect(strategy().value).toBe("proxy"));
+    expect(description(strategy())).toContain("Choose Browser-direct");
+
+    await user.click(send());
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0].request.strategy).toBe("proxy");
   });
 });
 

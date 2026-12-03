@@ -12,6 +12,7 @@ import {
   PROXY_FAILURE_STATUS,
   PROXY_UNSUPPORTED_MEDIA_TYPE_STATUS,
 } from "@/execution/contract/envelope";
+import { isProxyAvailable } from "@/execution/proxy-availability";
 import { MAX_INCOMING_BODY_BYTES } from "./limits";
 
 export type IncomingResult =
@@ -22,6 +23,8 @@ export type IncomingResult =
 export async function readIncomingRequest(
   incoming: Request,
 ): Promise<IncomingResult> {
+  if (!isProxyAvailable()) return reject("PROXY_UNAVAILABLE");
+
   const contentType = parseContentType(incoming.headers.get("content-type"));
   if (contentType?.essence !== "application/json") {
     return reject("INVALID_REQUEST", PROXY_UNSUPPORTED_MEDIA_TYPE_STATUS);

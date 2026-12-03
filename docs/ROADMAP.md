@@ -43,19 +43,19 @@ Everything listed under "MVP Scope" in `REQUIREMENTS.md`:
 
 ## 5. Phase 3: Hardening and Quality
 
-Next.
+After the next features and UI improvements, which come first (§6).
 
 Raise confidence before sharing the tool more widely.
 
 - End-to-end tests with Playwright.
 - Accessibility review beyond the baseline. Automated checks already run in the component tests (ADR-038).
 - Performance work on large responses.
-- Proxy abuse protections for the deployment on Vercel (`API_INTEGRATION.md` §6.7).
-- Public deployment and a polished README.
+- Public deployment on Vercel, browser-direct only (ADR-039). The README already has an install guide for people who need the proxy.
+- A polished README.
 
 ## 6. Phase 4: Candidate Enhancements
 
-Listed in `PROJECT_OVERVIEW.md` §8 and not yet scheduled. Order depends on actual need.
+Next, before phase 3, together with UI improvements. Which ones come first is not decided yet. The candidates are listed in `PROJECT_OVERVIEW.md` §8, and their order depends on actual need.
 
 | Enhancement                   | Notes                                                                                   |
 | ----------------------------- | --------------------------------------------------------------------------------------- |

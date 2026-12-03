@@ -60,7 +60,7 @@ Predefined generic presets are not provided (ADR-026). Ready-made examples are p
 The application must:
 
 - Execute configured HTTP requests.
-- Let the user choose the execution strategy: browser-direct or backend proxy. Browser-direct is the default.
+- Let the user choose the execution strategy: browser-direct or backend proxy. Browser-direct is the default. A build made on Vercel has no proxy, and says so (ADR-039).
 - Never switch execution strategy automatically after a failure.
 - Send configured query parameters and headers.
 - Send request bodies where applicable.

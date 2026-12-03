@@ -19,6 +19,7 @@ import {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 function call(
@@ -154,6 +155,24 @@ describe("handleExecute (FR-04, FR-06, NFR-05)", () => {
       expect(deps.log).toHaveBeenCalledExactlyOnceWith({ outcome: code });
     },
   );
+
+  test("refuses every call unread where the proxy is off (ADR-039)", async () => {
+    vi.stubEnv("RESTLAB_PROXY", "off");
+    const deps = setUp();
+    const incoming = call();
+
+    const reply = await handleExecute(incoming, deps);
+
+    expect(reply.status).toBe(403);
+    await expect(reply.json()).resolves.toEqual(
+      failureEnvelope("PROXY_UNAVAILABLE"),
+    );
+    expect(incoming.bodyUsed).toBe(false);
+    expect(deps.send).not.toHaveBeenCalled();
+    expect(deps.log).toHaveBeenCalledExactlyOnceWith({
+      outcome: "PROXY_UNAVAILABLE",
+    });
+  });
 
   test("refuses calls over the limit without sending anything", async () => {
     const deps = {

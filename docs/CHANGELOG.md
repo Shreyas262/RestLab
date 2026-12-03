@@ -6,6 +6,17 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 
 ## [Unreleased]
 
+### Added
+
+- Install guide in `README.md` for running RestLab, with the proxy, on your own computer.
+- Failure code `PROXY_UNAVAILABLE` (403), for builds without the proxy.
+- ADR-039: no proxy on Vercel.
+
+### Changed
+
+- Builds made on Vercel have no proxy, and no setting turns it on. `/api/execute` refuses every call, Backend proxy is a disabled option, and the description, failure hints, and guide say that it only works when you run RestLab yourself. Other builds are unchanged.
+- `API_INTEGRATION.md` §6.7 covers hosts other than Vercel, and the roadmap puts features and UI improvements before the public deployment.
+
 ## [0.1.0] - 2026-12-03
 
 The MVP. Not deployed.

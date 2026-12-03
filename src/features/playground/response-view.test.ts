@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { FAILURE_CODES } from "@/domain/errors/failure-codes";
 import { createProcessingError } from "@/domain/errors/processing-errors";
 import { FORMAT_LIMIT_BYTES } from "@/domain/response/display";
@@ -15,6 +15,10 @@ import {
   overviewValue,
   statusLabel,
 } from "./response-view";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe("failureHint (FR-04, FR-06)", () => {
   test("names CORS and the proxy after a browser-direct NETWORK_ERROR", () => {
@@ -46,12 +50,30 @@ describe("failureHint (FR-04, FR-06)", () => {
     expect(hint).toContain("send from Browser-direct");
   });
 
+  test("does not send the user to a proxy that is off (ADR-039)", () => {
+    vi.stubEnv("RESTLAB_PROXY", "off");
+
+    const hint = failureHint(failureResult("NETWORK_ERROR", "browser"));
+
+    expect(hint).toContain("CORS");
+    expect(hint).toContain("only works when you run RestLab yourself");
+  });
+
+  test("says what to do after PROXY_UNAVAILABLE", () => {
+    const hint = failureHint(failureResult("PROXY_UNAVAILABLE", "proxy"));
+
+    expect(hint).toContain("Send from Browser-direct");
+  });
+
   test.each(
     FAILURE_CODES.filter(
       (code) =>
-        !["NETWORK_ERROR", "DESTINATION_BLOCKED", "RATE_LIMITED"].includes(
-          code,
-        ),
+        ![
+          "NETWORK_ERROR",
+          "DESTINATION_BLOCKED",
+          "RATE_LIMITED",
+          "PROXY_UNAVAILABLE",
+        ].includes(code),
     ),
   )("has no hint for %s", (code) => {
     expect(failureHint(failureResult(code, "browser"))).toBeNull();

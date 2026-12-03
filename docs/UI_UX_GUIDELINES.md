@@ -53,7 +53,7 @@ The request editor should contain:
 - HTTP method selector.
 - Send button, which becomes Cancel while a request is executing.
 - Save button next to Send (§3, Saved templates).
-- Execution strategy selector, labelled "Send from", on its own line below the request bar: Browser-direct (default, ADR-020) or Backend proxy. A short description next to it says what the selected strategy means.
+- Execution strategy selector, labelled "Send from", on its own line below the request bar: Browser-direct (default, ADR-020) or Backend proxy. A short description next to it says what the selected strategy means. Where the proxy is off (ADR-039), Backend proxy is a disabled option, and the description says that it only works when you run RestLab yourself.
 - A read-only preview of the final URL, including enabled query parameters.
 - Tabs for Params, Headers, and Body.
 
@@ -72,6 +72,7 @@ Support:
 - After a proxy `DESTINATION_BLOCKED`, explain that the proxy only reaches public addresses on ports 80 and 443, and that other destinations need browser-direct execution.
 - After a proxy `NETWORK_ERROR`, say that the RestLab server did not answer. CORS is not a possible cause there.
 - After `RATE_LIMITED`, say that all visitors share the proxy's limit, and to wait a minute or use browser-direct execution (ADR-037).
+- Where the proxy is off, the `NETWORK_ERROR` hint says that the proxy only works when you run RestLab yourself. After `PROXY_UNAVAILABLE`, suggest browser-direct execution or running RestLab yourself (ADR-039).
 - A hint follows the strategy that ran, not the one selected since. It is part of the status live region; a link to the strategies and CORS guide page follows outside it. Hints are text only: they never change the strategy or send anything.
 
 ### Saved templates

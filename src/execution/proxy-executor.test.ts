@@ -18,6 +18,7 @@ beforeEach(() => {
 afterEach(() => {
   fetchMock.mockReset();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.useRealTimers();
 });
 
@@ -154,6 +155,15 @@ describe("executeThroughProxy (FR-04, FR-06, NFR-04)", () => {
     await expect(executeThroughProxy(makeRequest(), never)).resolves.toEqual(
       failure("INTERNAL_ERROR"),
     );
+  });
+
+  test("sends nothing where the proxy is off (ADR-039)", async () => {
+    vi.stubEnv("RESTLAB_PROXY", "off");
+
+    await expect(executeThroughProxy(makeRequest(), never)).resolves.toEqual(
+      failure("PROXY_UNAVAILABLE"),
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   test("maps a 429 that did not come from the proxy to RATE_LIMITED", async () => {

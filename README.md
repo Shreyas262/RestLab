@@ -2,7 +2,7 @@
 
 A browser-based REST API playground. Configure an HTTP request, send it from the browser or through a Next.js backend proxy, and inspect the response.
 
-Status: MVP complete, not deployed yet. See [`docs/PROGRESS.md`](docs/PROGRESS.md).
+Status: MVP complete, not deployed. [Install it](#install) to run it on your own computer. See [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Features
 
@@ -19,29 +19,63 @@ Status: MVP complete, not deployed yet. See [`docs/PROGRESS.md`](docs/PROGRESS.m
 | Browser-direct | The API allows requests from web pages (CORS), including one on `localhost` | CORS blocks many APIs, and browsers hide some headers         |
 | Backend proxy  | The API does not allow requests from web pages                              | Public addresses only, on ports 80 and 443, with a rate limit |
 
+The backend proxy works only when you run RestLab yourself. A copy deployed on Vercel is always browser-direct only, because Vercel's acceptable use policy prohibits proxies.
+
 You choose; RestLab never switches on its own. The proxy accepts URLs from users, so it checks every address it connects to, including after redirects. The rules are in [`docs/API_INTEGRATION.md`](docs/API_INTEGRATION.md).
 
 ## Limits
 
 - A request stops after 15 seconds, and a response after 5 MB.
 - There is no request history, sign-in, or sync between browsers. Clearing the browser's site data deletes saved templates.
-- Do not put the proxy on a public server before the steps in `docs/API_INTEGRATION.md` §6.7 are done.
+- The proxy is meant for your own computer. Read [`docs/API_INTEGRATION.md`](docs/API_INTEGRATION.md) §6.7 before you put it on a server that others can reach.
 
-## Requirements
+## Install
 
-- Node.js 22.22.2 or later, or 24.15 or later (developed on Node 24). The app itself runs on 20.9, but the tests do not
-- npm
+You need [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org/) 20.9 or later, which includes npm. The commands are the same on Windows, macOS, and Linux.
 
-## Setup
+1. Download RestLab and install its packages:
+
+   ```sh
+   git clone https://github.com/Shreyas262/RestLab.git
+   cd RestLab
+   npm install
+   ```
+
+2. Build it. This is needed once, and again after an update:
+
+   ```sh
+   npm run build
+   ```
+
+3. Start it:
+
+   ```sh
+   npx next start -H 127.0.0.1
+   ```
+
+4. Open http://localhost:3000. To use the proxy, set **Send from** to **Backend proxy**.
+
+Press Ctrl+C in the terminal to stop RestLab. Run step 3 again to start it next time.
+
+- **Keep `-H 127.0.0.1`.** It makes RestLab reachable only from your computer. Without it, other devices on your network may be able to open RestLab and use your proxy.
+- **Port 3000 is taken?** Add another port, such as `-p 3001`, and open that address instead.
+- **Use the same address every time.** The browser keeps saved templates separately for each address and port.
+
+To update, stop RestLab, then run these and start it again:
 
 ```sh
-git clone https://github.com/Shreyas262/RestLab.git
-cd RestLab
+git pull
 npm install
-npm run dev
+npm run build
 ```
 
-Then open http://localhost:3000.
+## Development
+
+The tests need Node.js 22.22.2 or later, or 24.15 or later (developed on Node 24). After cloning and `npm install`, start the development server and open http://localhost:3000:
+
+```sh
+npm run dev
+```
 
 ## Scripts
 

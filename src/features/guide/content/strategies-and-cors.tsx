@@ -1,6 +1,11 @@
-import { Code, Example, PageLink, TopicLink } from "./prose";
+import { isProxyAvailable } from "@/execution/proxy-availability";
+import { Code, Example, linkClass, PageLink, TopicLink } from "./prose";
+
+const INSTALL_GUIDE_URL = "https://github.com/Shreyas262/RestLab#install";
 
 export function StrategiesAndCors() {
+  const proxyAvailable = isProxyAvailable();
+
   return (
     <>
       <p>
@@ -60,6 +65,21 @@ export function StrategiesAndCors() {
         with public APIs that don&apos;t allow browser requests, and Metadata
         shows every response header, including <Code>Set-Cookie</Code>.
       </p>
+      {!proxyAvailable && (
+        <p>
+          This site runs without the proxy, so the option is switched off here.
+          To use it, run RestLab on your own computer. The{" "}
+          <a
+            href={INSTALL_GUIDE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClass}
+          >
+            install guide (opens in a new tab)
+          </a>{" "}
+          shows how.
+        </p>
+      )}
       <p>It has limits of its own:</p>
       <ul>
         <li>
@@ -112,8 +132,10 @@ export function StrategiesAndCors() {
       </ol>
       <p>
         If CORS is the cause and the API is public, send the request from
-        Backend proxy. If you control the API, you can allow RestLab&apos;s
-        address in its CORS settings instead. Every entry in the{" "}
+        Backend proxy
+        {!proxyAvailable && " in a RestLab you run yourself"}. If you control
+        the API, you can allow RestLab&apos;s address in its CORS settings
+        instead. Every entry in the{" "}
         <PageLink href="/apis">Public APIs</PageLink> directory allowed browser
         requests when it was last checked.
       </p>

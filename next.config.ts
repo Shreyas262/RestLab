@@ -10,6 +10,8 @@ const CONTENT_SECURITY_POLICY = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Vercel sets VERCEL in its builds. There is no override on purpose (ADR-039).
+  env: { RESTLAB_PROXY: process.env.VERCEL ? "off" : "on" },
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

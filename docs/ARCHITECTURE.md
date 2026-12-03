@@ -109,6 +109,7 @@ execution/
   proxy-executor            # calls the Route Handler, maps the envelope
   execute-request           # picks the executor of the chosen strategy
   limits                    # timeout and response size limit (OD-3)
+  proxy-availability        # whether this build has the proxy (ADR-039)
 
 server/
   proxy/                    # SSRF guard, upstream transport, timeout, size limit, header policy

@@ -56,7 +56,7 @@ Unit tests with a fake `fetch`.
 - Browser executor: a 200 response, 404 and 500 returned as responses (not failures), network rejection as `NETWORK_ERROR`, `TIMEOUT`, `CANCELLED`, `RESPONSE_TOO_LARGE`, `cache: "no-store"` set.
 - Body is read exactly once.
 - Size equals decoded bytes read.
-- Proxy executor: maps the success envelope (including upstream 404) to a response and derives the parsed body; maps each failure code and uses the client's own message; maps a non-JSON or malformed reply from the endpoint to `INTERNAL_ERROR`, or to `RATE_LIMITED` when its status is 429; its own timeout, cancellation, and an unreachable proxy.
+- Proxy executor: maps the success envelope (including upstream 404) to a response and derives the parsed body; maps each failure code and uses the client's own message; maps a non-JSON or malformed reply from the endpoint to `INTERNAL_ERROR`, or to `RATE_LIMITED` when its status is 429; its own timeout, cancellation, and an unreachable proxy; sends nothing where the proxy is off.
 - Both executors return the same result shape for equivalent inputs.
 - `executeRequest`: each strategy calls only its own executor, and a failure never tries the other one.
 
@@ -75,6 +75,7 @@ The highest-priority tests in the project. Written before the endpoint is reacha
 - Incoming checks: wrong content type, cross-site `Sec-Fetch-Site` or `Origin`, a call the proxy made itself, oversized request.
 - Header policy: nothing forwarded from the incoming request; hop-by-hop headers stripped; no header values in logs.
 - Handler contract: invalid body returns `INVALID_REQUEST`; upstream errors return success envelopes; each failure code has its HTTP status; deeply nested JSON keeps its raw body; only `POST` exported.
+- Proxy switch (ADR-039): a build on Vercel has it off whatever else is set, and any other build on; where it is off, every call is refused unread.
 - Rate limit: calls in a minute and calls at once, a new minute, places freed after success and failure, and refused calls not counted.
 - Error messages leak no internal details.
 - Security headers: `src/app/security-headers.test.ts` checks the rule in `next.config.ts` (ADR-035).
@@ -94,7 +95,7 @@ React Testing Library. Query by role and label, as users do, which doubles as an
 - No permanent loading state after failure, timeout, or cancel.
 - A result from an aborted request does not overwrite newer state.
 - Response inspector: three tabs, keyboard operable; Body tab for JSON, JSON above the display limit, text, image, invalid image data, empty, binary, and unparseable; copy action gives feedback.
-- Strategy selector: default is browser-direct; the chosen strategy is sent; it never changes on its own after any failure or Cancel; it is saved with a template. Hints after a browser-direct or proxy `NETWORK_ERROR` and a proxy `DESTINATION_BLOCKED`, and none after other failures. Header warnings follow the selected strategy.
+- Strategy selector: default is browser-direct; the chosen strategy is sent; it never changes on its own after any failure or Cancel; it is saved with a template. Hints after a browser-direct or proxy `NETWORK_ERROR` and a proxy `DESTINATION_BLOCKED`, and none after other failures. Header warnings follow the selected strategy. Where the proxy is off, it cannot be chosen, and a template saved with it keeps it.
 - Template storage (Node, `fake-indexeddb`): create, read, update, delete; records survive reopening; name collisions, the 50-template limit, and missing records are refused; damaged records are skipped and counted; no IndexedDB reports unavailable storage.
 - Template encryption (Node Web Crypto): round trip; the URL, headers, and body are absent from the stored record; a new salt per key and IV per encryption; wrong passphrase, altered ciphertext, and a ciphertext moved to another id are refused.
 - Templates UI: save with and without encryption, the plain-text warning, load fills the editor and every field stays editable, unlock and wrong passphrase, lock, Modified marker, rename, delete with confirmation, storage errors shown.

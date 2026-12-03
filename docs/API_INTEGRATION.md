@@ -113,6 +113,7 @@ Every Failure result carries one code from this shared set. Both executors use t
 | `UPSTREAM_UNREACHABLE` | DNS, connection, or TLS failure upstream                           | Proxy                                           |
 | `TOO_MANY_REDIRECTS`   | Redirect limit exceeded                                            | Proxy                                           |
 | `RATE_LIMITED`         | Too many proxy calls, or a 429 from the hosting platform           | Proxy, proxy executor                           |
+| `PROXY_UNAVAILABLE`    | This build has no proxy (§6.7)                                     | Proxy, proxy executor                           |
 | `INTERNAL_ERROR`       | Unexpected proxy failure, or a malformed reply from `/api/execute` | Proxy, proxy executor                           |
 
 `CANCELLED` is shown as a neutral "Request cancelled" state, not as an error.
@@ -156,6 +157,7 @@ The types are `ProxyEnvelope` and `PROXY_FAILURE_STATUS` in `src/execution/contr
 | `RESPONSE_TOO_LARGE`   | 502                                  |
 | `TOO_MANY_REDIRECTS`   | 502                                  |
 | `RATE_LIMITED`         | 429                                  |
+| `PROXY_UNAVAILABLE`    | 403                                  |
 | `INTERNAL_ERROR`       | 500                                  |
 
 Messages must not reveal resolved IP addresses, internal hostnames, or stack traces. A blocked destination returns the same user-facing message regardless of why it was blocked.
@@ -164,7 +166,7 @@ The proxy executor on the client maps both shapes into the same `ExecutionResult
 
 ### 6.3 Incoming request checks
 
-In order, before any upstream work:
+Where the proxy is off (§6.7), every call is refused with `PROXY_UNAVAILABLE` before anything is read. Otherwise, in order, before any upstream work:
 
 1. **Content type.** Require `Content-Type: application/json`, with optional parameters; otherwise `INVALID_REQUEST` (415). This forces a CORS preflight for cross-origin callers. The answer to it has no CORS headers, so the browser stops the call.
 2. **Origin.** Reject requests whose `Sec-Fetch-Site` header is present and not `same-origin`, or whose `Origin` header is present and does not match the request's `Host` (`FORBIDDEN_ORIGIN`). Host and port are compared, not the scheme, because TLS may end before the server. A deployment that rewrites `Host` needs this revisited. This stops other websites from driving the proxy through visitors' browsers. It is not a substitute for rate limiting. A call with the `RestLab-Proxy` header is also refused with `FORBIDDEN_ORIGIN`, because the proxy sent it (§6.5, ADR-036).
@@ -227,15 +229,17 @@ The proxy blocks private and loopback destinations by design. A user who wants t
 
 ### 6.7 Abuse and deployment considerations
 
-The deployment target is Vercel (ADR-037). The proxy's own rate limit counts in memory, so each server instance has its own, and Vercel can run several. It protects one instance's memory and bandwidth; it is not a limit for the whole site.
+The proxy is meant for people who run RestLab on their own computer (`README.md`, Install).
 
-Before the proxy is public:
+**On Vercel** the proxy is always off, because Vercel's acceptable use policy prohibits proxies (ADR-039). `next.config.ts` decides this at build time from the `VERCEL` variable, and `src/execution/proxy-availability.ts` reads the result. After a first deployment, check that `POST /api/execute` answers with `PROXY_UNAVAILABLE`.
 
-1. Add a rate-limit rule per IP address for `/api/execute` in the Vercel firewall. The client shows its 429 as `RATE_LIMITED`.
-2. Handle Vercel's limit of 4.5 MB for responses that are not streamed. The proxy accepts 5 MB, and image data grows by a third in the envelope.
-3. Turn on request cancellation for the function (`supportsCancellation`). Without it, Cancel may not end the upstream call.
-4. Check on a preview deployment that the function sees the visitor's `Host`, which the origin check needs (§6.3).
-5. Settle the point about Vercel's acceptable use policy in ADR-037.
+**On any other server that others can reach** the proxy is on. Before making it public:
+
+1. Check that the host's terms allow a proxy.
+2. Add a rate limit per IP address in front of `/api/execute`. The proxy's own limit counts in memory, so each server instance has its own, and all visitors share it. The client shows a 429 from the host as `RATE_LIMITED`.
+3. Check the host's response size limit. The proxy accepts 5 MB, and image data grows by a third in the envelope.
+4. Check that Cancel ends the upstream call, which needs the host to tell the server when a client disconnects.
+5. Check that the server sees the visitor's `Host`, which the origin check needs (§6.3).
 
 ## 7. Public API Directory and Samples
 

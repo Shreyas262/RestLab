@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import GuideTopicPage, {
   generateMetadata,
   generateStaticParams,
@@ -12,6 +12,10 @@ function props(topic: string) {
     params: Promise.resolve({ topic }),
   };
 }
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe("guide topic page (FR-09)", () => {
   test("prerenders every topic", () => {
@@ -29,6 +33,22 @@ describe("guide topic page (FR-09)", () => {
         name: "Execution strategies and CORS",
       }),
     ).toBeDefined();
+  });
+
+  test("links to the install guide only where the proxy is off (ADR-039)", async () => {
+    const link = () => screen.queryByRole("link", { name: /^install guide/ });
+    const { unmount } = render(
+      await GuideTopicPage(props("strategies-and-cors")),
+    );
+    expect(link()).toBeNull();
+    unmount();
+
+    vi.stubEnv("RESTLAB_PROXY", "off");
+    render(await GuideTopicPage(props("strategies-and-cors")));
+
+    expect(link()?.getAttribute("href")).toBe(
+      "https://github.com/Shreyas262/RestLab#install",
+    );
   });
 
   test("names the topic in the page title", async () => {

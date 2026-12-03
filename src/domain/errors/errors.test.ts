@@ -20,6 +20,7 @@ describe("failure codes (FR-06)", () => {
         "INTERNAL_ERROR",
         "INVALID_REQUEST",
         "NETWORK_ERROR",
+        "PROXY_UNAVAILABLE",
         "RATE_LIMITED",
         "RESPONSE_TOO_LARGE",
         "TIMEOUT",

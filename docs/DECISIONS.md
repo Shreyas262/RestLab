@@ -70,6 +70,7 @@ Template:
 | 036 | A marker header stops the proxy from calling itself          | Accepted |
 | 037 | Deploy to Vercel, with a shared rate limit in the proxy      | Accepted |
 | 038 | axe checks in component tests, no coverage target            | Accepted |
+| 039 | No proxy on Vercel; users run RestLab themselves             | Accepted |
 
 ## 4. Records
 
@@ -434,7 +435,7 @@ Template:
 
 ## ADR-037: Deploy to Vercel, with a shared rate limit in the proxy
 
-- Status: Accepted
+- Status: Accepted; making the proxy available on Vercel is superseded by ADR-039
 - Date: 2026-12-03
 - Context: OD-9. RestLab is a portfolio project, so hosting should be free or cheap. The proxy must not be public without a rate limit. Vercel, Render, Fly.io, Railway, Netlify, and Koyeb were compared.
 - Decision: The deployment target is Vercel, with the proxy available. The proxy allows 60 calls in a minute and 10 at once, for all visitors together, and refuses the rest with `RATE_LIMITED` (429). It counts only calls that passed the incoming checks. The counter is in memory in `src/server/proxy/rate-limit.ts`, with no dependency and no stored IP addresses. The client also shows a 429 without an envelope as `RATE_LIMITED`, because Vercel's firewall can answer before the proxy does.
@@ -449,6 +450,15 @@ Template:
 - Decision: Component tests run `axe-core` on the playground in its main states, the template dialogs, the guide, the directory, and the not-found page. `axe-core` 4.14.1 is now a direct dev dependency; ESLint already installed the same version. A small helper, `src/test/axe.ts`, lists the problems. There is no coverage report and no numeric target.
 - Consequences: Missing names, wrong roles, and broken references fail the tests. axe accepts a placeholder as a field's name, so a missing label on such a field is not caught. jsdom has no layout, so the rules about color are off, and contrast, focus visibility, and reflow stay manual checks (`TESTING_STRATEGY.md` §7).
 - Alternatives considered: `vitest-axe` or `jest-axe` (a package around a few lines of code); axe in Playwright (end-to-end tests are deferred); a coverage threshold (rewards lines run instead of behavior checked).
+
+## ADR-039: No proxy on Vercel; users run RestLab themselves
+
+- Status: Accepted
+- Date: 2026-12-03
+- Context: Vercel's acceptable use policy (updated 2026-04-21) prohibits "Scrape, proxy, act as a VPN" without defining "proxy" or exempting testing tools. A public request proxy could get the account suspended (ADR-037).
+- Decision: The proxy is never available on Vercel. `next.config.ts` sets `RESTLAB_PROXY` to `off` when `VERCEL` is set, which Vercel does in its builds, and to `on` otherwise. The build inlines the value in server and client code, and nothing overrides it. Where the proxy is off, `/api/execute` refuses every call unread with `PROXY_UNAVAILABLE` (403), the client sends nothing to it, and the selector shows Backend proxy as a disabled option and says where it works. Users who need the proxy run RestLab on their own computer, with the install guide in `README.md`. The public deployment itself is postponed until after more features and UI improvements.
+- Consequences: A forgotten setting cannot expose the proxy on Vercel. A public RestLab cannot call APIs that do not allow cross-origin requests. A template saved with the proxy strategy keeps it and fails with a clear message, because the strategy never changes on its own (ADR-005). Other hosts get the proxy by default, so the steps in `API_INTEGRATION.md` §6.7 apply to them.
+- Alternatives considered: Asking Vercel for permission and enabling the proxy later (depends on an answer that could change); a setting that turns the proxy on or off (one mistake exposes it); leaving the option out of the selector (a template saved with it would show no strategy, and users would not learn that the proxy exists); another host (ADR-037 compared them).
 
 ## 5. Open Decisions Register
 

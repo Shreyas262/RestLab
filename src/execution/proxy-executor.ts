@@ -9,6 +9,7 @@ import {
   type ExecutionResult,
 } from "./contract/result";
 import { PROXY_CALL_TIMEOUT_MS } from "./limits";
+import { isProxyAvailable } from "./proxy-availability";
 
 const ENDPOINT = "/api/execute";
 
@@ -19,6 +20,8 @@ const ENDPOINT = "/api/execute";
  */
 export const executeThroughProxy: Executor = async (request, signal) => {
   if (signal.aborted) return failureResult("CANCELLED", "proxy");
+  // The endpoint would refuse too, but the request may hold a token that has no reason to leave the browser.
+  if (!isProxyAvailable()) return failureResult("PROXY_UNAVAILABLE", "proxy");
 
   const controller = new AbortController();
   let timedOut = false;

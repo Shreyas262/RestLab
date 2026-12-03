@@ -11,6 +11,7 @@ import {
 } from "@/domain/response/json-tokens";
 import type { NormalizedResponse } from "@/domain/response/model";
 import type { FailureResult } from "@/execution/contract/result";
+import { isProxyAvailable } from "@/execution/proxy-availability";
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} ${bytes === 1 ? "byte" : "bytes"}`;
@@ -54,9 +55,16 @@ export function failureHint({
   strategy,
 }: FailureResult): string | null {
   if (failure.code === "NETWORK_ERROR") {
-    return strategy === "browser"
-      ? "The server may be unreachable, or the API may not allow requests from web pages (CORS). The browser doesn't say which. If the API is public, sending from Backend proxy might help."
-      : "The RestLab server didn't answer. Check your connection and try again.";
+    if (strategy === "proxy") {
+      return "The RestLab server didn't answer. Check your connection and try again.";
+    }
+    const suggestion = isProxyAvailable()
+      ? "If the API is public, sending from Backend proxy might help."
+      : "If CORS is the cause, Backend proxy might help, but it only works when you run RestLab yourself.";
+    return `The server may be unreachable, or the API may not allow requests from web pages (CORS). The browser doesn't say which. ${suggestion}`;
+  }
+  if (failure.code === "PROXY_UNAVAILABLE") {
+    return "Send from Browser-direct, or run RestLab yourself to use the proxy.";
   }
   if (failure.code === "DESTINATION_BLOCKED" && strategy === "proxy") {
     return "The proxy only reaches public addresses on ports 80 and 443. To call an API on localhost, a private network, or another port, send from Browser-direct.";

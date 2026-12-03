@@ -10,6 +10,7 @@ import {
   type ExecutionStrategy,
   type RequestConfig,
 } from "@/domain/request/schema";
+import { isProxyAvailable } from "@/execution/proxy-availability";
 import { STRATEGY_LABELS } from "../response-view";
 
 const DESCRIPTIONS: Readonly<Record<ExecutionStrategy, string>> = {
@@ -17,6 +18,12 @@ const DESCRIPTIONS: Readonly<Record<ExecutionStrategy, string>> = {
     "Sent from your browser. The API must allow cross-origin requests (CORS).",
   proxy:
     "Sent through the RestLab server. CORS doesn't apply, but localhost and private networks can't be reached.",
+};
+
+const DESCRIPTIONS_WITHOUT_PROXY: typeof DESCRIPTIONS = {
+  browser: `${DESCRIPTIONS.browser} Backend proxy only works when you run RestLab yourself.`,
+  proxy:
+    "This site can't send through the proxy. Choose Browser-direct, or run RestLab yourself.",
 };
 
 interface StrategySelectProps {
@@ -29,6 +36,10 @@ export function StrategySelect({ control, register }: StrategySelectProps) {
   const selectId = `${id}-strategy`;
   const descriptionId = `${id}-description`;
   const strategy = useWatch({ control, name: "strategy" });
+  const proxyAvailable = isProxyAvailable();
+  const descriptions = proxyAvailable
+    ? DESCRIPTIONS
+    : DESCRIPTIONS_WITHOUT_PROXY;
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -39,13 +50,18 @@ export function StrategySelect({ control, register }: StrategySelectProps) {
         {...register("strategy")}
       >
         {EXECUTION_STRATEGIES.map((value) => (
-          <NativeSelectOption key={value} value={value}>
+          // Disabled, not left out: a template saved with the proxy must keep showing its strategy.
+          <NativeSelectOption
+            key={value}
+            value={value}
+            disabled={value === "proxy" && !proxyAvailable}
+          >
             {STRATEGY_LABELS[value]}
           </NativeSelectOption>
         ))}
       </NativeSelect>
       <p id={descriptionId} className="text-muted-foreground">
-        {DESCRIPTIONS[strategy]}
+        {descriptions[strategy]}
       </p>
     </div>
   );
