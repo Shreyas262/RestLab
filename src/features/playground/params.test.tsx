@@ -108,19 +108,36 @@ describe("Params tab (FR-01)", () => {
 });
 
 describe("Request tabs keyboard use (NFR-06)", () => {
-  test("arrow keys move between tabs and show their panels", async () => {
-    const { user, tab } = renderPlayground();
+  // The list stands upright beside its content, and lies flat in a narrow pane.
+  test.each([
+    ["ArrowDown", "ArrowUp"],
+    ["ArrowRight", "ArrowLeft"],
+  ])(
+    "%s and %s move between tabs and show their panels",
+    async (next, previous) => {
+      const { user, tab } = renderPlayground();
+      expect(
+        screen
+          .getByRole("tablist", { name: "Request details" })
+          .getAttribute("aria-orientation"),
+      ).toBe("vertical");
 
-    tab("Params").focus();
-    await user.keyboard("{ArrowRight}");
-    expect(document.activeElement).toBe(tab("Headers"));
-    expect(tab("Headers").getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByText("No headers added.")).toBeDefined();
+      tab("Params").focus();
+      await user.keyboard(`{${next}}`);
+      expect(document.activeElement).toBe(tab("Headers"));
+      expect(tab("Headers").getAttribute("aria-selected")).toBe("true");
+      expect(screen.getByText("No headers added.")).toBeDefined();
 
-    await user.keyboard("{ArrowRight}");
-    expect(tab("Body").getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByRole("combobox", { name: "Body type" })).toBeDefined();
-  });
+      await user.keyboard(`{${next}}`);
+      expect(tab("Body").getAttribute("aria-selected")).toBe("true");
+      expect(screen.getByRole("combobox", { name: "Body type" })).toBeDefined();
+
+      await user.keyboard(`{${next}}`);
+      expect(document.activeElement).toBe(tab("Params"));
+      await user.keyboard(`{${previous}}`);
+      expect(document.activeElement).toBe(tab("Body"));
+    },
+  );
 
   test("Tab reaches every control in a row", async () => {
     const { user, tab } = renderPlayground();

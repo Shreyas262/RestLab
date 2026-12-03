@@ -24,9 +24,11 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - Format JSON for a JSON body. It keeps every value as typed.
 - shadcn/ui component `spinner`.
 - ADR-041: ask before replacing edits, and keep the last response.
+- The browser asks before a reload, a closed tab, or another site discards unsaved edits (ADR-042).
 
 ### Changed
 
+- The Params, Headers, and Body tabs stand on the left of their content. In narrow panes, as on phones, they stay on top.
 - The last response stays in place, marked "Previous response", while the next request runs and after it is cancelled. A spinner next to the panel title shows that a request is running.
 - New black and white look on every page, with a header that stays in view on wider screens and marks the current page.
 - The response status is a badge with an icon and a color for success, redirects, 4xx, and 5xx.

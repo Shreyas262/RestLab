@@ -70,7 +70,7 @@ export function FirstRequest() {
         New request, at the top of the request panel, clears the editor. The
         line above the URL always says what you&apos;re working on. If it has
         changes you haven&apos;t saved, RestLab asks before anything replaces
-        them. A reload clears the editor without asking.
+        them. If you reload or close the playground, the browser asks first too.
       </p>
 
       <h2>Next steps</h2>

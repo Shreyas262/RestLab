@@ -5,6 +5,7 @@ import {
   SlidersHorizontalIcon,
   type LucideIcon,
 } from "lucide-react";
+import type { KeyboardEvent } from "react";
 import {
   useFormState,
   useWatch,
@@ -40,6 +41,22 @@ function countInUse(
   return rows.filter((row) => row.enabled && nameOf(row.key) !== "").length;
 }
 
+/**
+ * Radix only listens to Up and Down on a vertical list. Left and Right are needed
+ * too, because the list lies flat in a narrow pane. Focusing a tab selects it.
+ */
+function moveSideways(event: KeyboardEvent<HTMLDivElement>) {
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (step === undefined) return;
+  const tabs = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]'),
+  );
+  const current = tabs.findIndex((tab) => tab === event.target);
+  if (current === -1) return;
+  event.preventDefault();
+  tabs[(current + step + tabs.length) % tabs.length].focus();
+}
+
 interface RequestTabsProps {
   control: Control<RequestConfig>;
   register: UseFormRegister<RequestConfig>;
@@ -64,59 +81,75 @@ export function RequestTabs({
   };
 
   return (
-    <Tabs
-      className="@container gap-3"
-      value={activeTab}
-      onValueChange={(value) => {
-        if (isRequestTab(value)) onTabChange(value);
-      }}
-    >
-      <TabsList aria-label="Request details">
-        {REQUEST_TABS.map((tab) => {
-          const { label, icon: Icon } = TABS[tab];
-          return (
-            <TabsTrigger key={tab} value={tab} className="px-2.5">
-              <Icon aria-hidden="true" className="hidden @sm:block" />
-              {label}
-              {counts[tab] > 0 && (
-                <>
-                  <Badge
-                    variant="secondary"
-                    aria-hidden="true"
-                    className="h-4.5 min-w-4.5 bg-foreground/10 px-1 font-mono text-foreground"
-                  >
-                    {counts[tab]}
-                  </Badge>
-                  <span className="sr-only"> ({counts[tab]} in use)</span>
-                </>
-              )}
-              {tabHasErrors(errors, tab) && (
-                <>
-                  <CircleAlertIcon
-                    aria-hidden="true"
-                    className="text-destructive"
-                  />
-                  <span className="sr-only"> (has errors)</span>
-                </>
-              )}
-            </TabsTrigger>
-          );
-        })}
-      </TabsList>
-      <TabsContent value="params">
-        <KeyValueRows
-          name="params"
-          noun="parameter"
-          control={control}
-          register={register}
-        />
-      </TabsContent>
-      <TabsContent value="headers">
-        <HeadersTab control={control} register={register} />
-      </TabsContent>
-      <TabsContent value="body">
-        <BodyEditor control={control} register={register} setValue={setValue} />
-      </TabsContent>
-    </Tabs>
+    // Beside the list, the fields of a narrow pane would be too small to use, so there it stays on top.
+    <div className="@container">
+      <Tabs
+        orientation="vertical"
+        className="flex-col gap-3 @sm:flex-row @sm:gap-4"
+        value={activeTab}
+        onValueChange={(value) => {
+          if (isRequestTab(value)) onTabChange(value);
+        }}
+      >
+        <TabsList
+          aria-label="Request details"
+          onKeyDown={moveSideways}
+          className="shrink-0 self-start group-data-vertical/tabs:h-8 group-data-vertical/tabs:flex-row @sm:min-w-32 @sm:group-data-vertical/tabs:h-fit @sm:group-data-vertical/tabs:flex-col"
+        >
+          {REQUEST_TABS.map((tab) => {
+            const { label, icon: Icon } = TABS[tab];
+            return (
+              <TabsTrigger
+                key={tab}
+                value={tab}
+                className="px-2.5 group-data-vertical/tabs:w-auto @sm:h-8 @sm:flex-none @sm:group-data-vertical/tabs:w-full"
+              >
+                <Icon aria-hidden="true" className="hidden @sm:block" />
+                {label}
+                {counts[tab] > 0 && (
+                  <>
+                    <Badge
+                      variant="secondary"
+                      aria-hidden="true"
+                      className="h-4.5 min-w-4.5 @sm:ml-auto bg-foreground/10 px-1 font-mono text-foreground"
+                    >
+                      {counts[tab]}
+                    </Badge>
+                    <span className="sr-only"> ({counts[tab]} in use)</span>
+                  </>
+                )}
+                {tabHasErrors(errors, tab) && (
+                  <>
+                    <CircleAlertIcon
+                      aria-hidden="true"
+                      className="text-destructive"
+                    />
+                    <span className="sr-only"> (has errors)</span>
+                  </>
+                )}
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
+        <TabsContent value="params" className="min-w-0">
+          <KeyValueRows
+            name="params"
+            noun="parameter"
+            control={control}
+            register={register}
+          />
+        </TabsContent>
+        <TabsContent value="headers" className="min-w-0">
+          <HeadersTab control={control} register={register} />
+        </TabsContent>
+        <TabsContent value="body" className="min-w-0">
+          <BodyEditor
+            control={control}
+            register={register}
+            setValue={setValue}
+          />
+        </TabsContent>
+      </Tabs>
+    </div>
   );
 }

@@ -37,6 +37,7 @@ import {
   type RequestTab,
 } from "./first-error-tab";
 import { useExecution } from "./hooks/use-execution";
+import { useLeaveWarning } from "./hooks/use-leave-warning";
 import { useReplaceConfirmation } from "./hooks/use-replace-confirmation";
 import { SampleLoader } from "./sample-loader";
 
@@ -85,6 +86,7 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
   // Changes whenever the editor gets other content, so a save that finishes later can tell.
   const editorContent = useRef(0);
   const unsaved = isDirty || onlyCopy;
+  useLeaveWarning(unsaved);
   const loadedId = origin.kind === "template" ? origin.id : null;
   const loaded =
     templates.templates.find((template) => template.id === loadedId) ?? null;

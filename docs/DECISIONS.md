@@ -73,6 +73,7 @@ Template:
 | 039 | No proxy on Vercel; users run RestLab themselves             | Accepted |
 | 040 | Black and white look with panels, and a theme menu           | Accepted |
 | 041 | Ask before replacing edits, and keep the last response       | Accepted |
+| 042 | The browser asks before unsaved edits are left behind        | Accepted |
 
 ## 4. Records
 
@@ -474,12 +475,21 @@ Template:
 
 ## ADR-041: Ask before replacing edits, and keep the last response
 
-- Status: Accepted
+- Status: Accepted; the statement that a reload does not ask is superseded by ADR-042
 - Date: 2026-12-03
 - Context: Loading a template or a sample replaced the editor's content without a word, and only a reload could clear it. Each Send removed the last response, so the page jumped and the place in it was lost.
 - Decision: The playground asks before a template, a sample, or a new request replaces unsaved changes. Unsaved means that the form differs from what was last loaded or saved, or that its template was deleted. A line above the URL always says what the editor holds, and a short inline notice confirms each replacement. The execution state keeps the last response while the next request runs and after it is cancelled, marked as previous. Any other outcome replaces it, so a failure is never shown next to an older success.
 - Consequences: One more step when switching with unsaved changes. Locking a template does not count as losing it, because it is still stored. The question arrives before the passphrase of a locked template, and the second dialog waits until the first has returned focus. The last response stays mounted, which keeps the scroll position but shows the fade-in only once. A reload still discards the editor without asking.
 - Alternatives considered: Saving a draft automatically (request data may be stored only when the user saves a template, ADR-026); an undo action instead of a question (easy to miss, and gone after the next change); a toast library (inline feedback is enough, `UI_UX_GUIDELINES.md` §6); the browser's own warning on reload (its text cannot be changed, and it would also appear for trivial edits).
+
+## ADR-042: The browser asks before unsaved edits are left behind
+
+- Status: Accepted
+- Date: 2026-12-03
+- Context: ADR-041 left out the browser's own warning, so a reload or a closed tab still discarded unsaved edits. The project owner asked for it.
+- Decision: While the editor has unsaved changes, as defined in ADR-041, the playground cancels the `beforeunload` event (`hooks/use-leave-warning.ts`). The listener exists only then.
+- Consequences: The browser decides on the wording, and may skip the question when the user has not touched the page. Moving between RestLab's pages keeps the editor and does not ask. React removes the listener while another RestLab page is shown, so a reload or a closed tab there still discards the edits.
+- Alternatives considered: A listener in the root layout, which would cover the other pages too (it needs shared state outside the playground for a rare case); no warning, as before.
 
 ## 5. Open Decisions Register
 

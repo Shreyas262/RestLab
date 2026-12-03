@@ -57,7 +57,7 @@ The request editor should contain:
 - Save button next to Send (§3, Saved templates).
 - Execution strategy selector, labelled "Send from", on its own line below the request bar: Browser-direct (default, ADR-020) or Backend proxy. A short description next to it says what the selected strategy means. Where the proxy is off (ADR-039), Backend proxy is a disabled option, and the description says that it only works when you run RestLab yourself.
 - A read-only preview of the final URL, including enabled query parameters.
-- Tabs for Params, Headers, and Body. Params and Headers show how many rows will be sent.
+- Tabs for Params, Headers, and Body, in a list on the left with the content beside it. In a pane whose content is narrower than 24rem, as on phones, the tabs stay on top, because the fields beside them would be too small. All four arrow keys move between them in both layouts. Params and Headers show how many rows will be sent.
 - Format JSON button for a JSON body. It changes only white space. Invalid JSON shows its error under the field, which gets focus, until the next edit.
 
 Support:
@@ -84,7 +84,7 @@ Support:
 - **Confirmation.** Loading a template or sample, or starting a new request, shows a short notice beside the line, such as "Template loaded into the editor", also when the editor was empty. It is announced politely and goes away after 4 seconds.
 - **Question.** If there are unsaved changes, "Replace your unsaved edits?" comes first, with "Keep my edits" and "Replace". Escape keeps them. For a locked template it comes before the passphrase. Content whose template was deleted counts as unsaved.
 - **Focus.** After Replace for a new request, focus moves to the URL. Otherwise it returns to where it was.
-- A reload does not ask.
+- **Leaving.** While the playground is open with unsaved changes, the browser asks before a reload, a closed tab, or another site. Moving between RestLab's pages keeps the editor and does not ask (ADR-042).
 
 ### Saved templates
 

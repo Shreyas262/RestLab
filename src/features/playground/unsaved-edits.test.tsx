@@ -96,6 +96,41 @@ describe("What the editor holds (FR-03)", () => {
   });
 });
 
+describe("Leaving the page with unsaved edits (FR-03)", () => {
+  /** True when the page asks the browser to warn. */
+  const warns = () => {
+    const event = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+
+  test("warns only while there are unsaved edits", async () => {
+    const { user, url } = await renderWithTemplate();
+    expect(warns()).toBe(false);
+
+    await user.click(await usersTemplate());
+    await waitFor(() => expect(url().value).toBe(USERS_URL));
+    expect(warns()).toBe(false);
+
+    await user.type(url(), "/1");
+    expect(warns()).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(source()).toBe("Template: Users"));
+    expect(warns()).toBe(false);
+  });
+
+  test("stops when the playground is gone", async () => {
+    const { user, url, unmount } = renderPlayground();
+    await user.type(url(), "h");
+    expect(warns()).toBe(true);
+
+    unmount();
+
+    expect(warns()).toBe(false);
+  });
+});
+
 describe("Replacing unsaved edits (FR-03, FR-09)", () => {
   test("New request asks, and Keep my edits changes nothing", async () => {
     const { user, url } = renderPlayground();
