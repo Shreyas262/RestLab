@@ -43,7 +43,7 @@ Everything listed under "MVP Scope" in `REQUIREMENTS.md`:
 
 ## 5. Phase 3: Hardening and Quality
 
-After the next features and UI improvements, which come first (§6).
+After the next features, which come first (§6).
 
 Raise confidence before sharing the tool more widely.
 
@@ -55,18 +55,18 @@ Raise confidence before sharing the tool more widely.
 
 ## 6. Phase 4: Candidate Enhancements
 
-Next, before phase 3, together with UI improvements. The order is in `PROGRESS.md` §7. The other candidates stay unscheduled.
+Next, before phase 3. The UI improvements that came first are done (ADR-040 to ADR-043). The order of the features is in `PROGRESS.md` §7; those marked "Not scheduled" wait for an actual need.
 
-| Enhancement                   | Notes                                                                                   |
-| ----------------------------- | --------------------------------------------------------------------------------------- |
-| Request history               | Can reuse the template storage (ADR-026)                                                |
-| Template import and export    | A file format for moving templates between browsers; encrypted templates stay encrypted |
-| Collections and folders       | Builds on saved templates                                                               |
-| Authentication support        | Requires care with credential handling in the browser and proxy                         |
-| Environment variables         | Substitution in URLs, headers, and bodies                                               |
-| cURL import and export        | Depends on the request model staying stable                                             |
-| Response search and filtering | Particularly useful for large JSON                                                      |
-| OpenAPI integration           | Largest of the group                                                                    |
+| Enhancement                  | Notes                                                                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Request history              | Scheduled. Where it is kept is not decided; it can reuse the template storage (ADR-026)                                |
+| Template import and export   | Not scheduled. A file format for moving templates between browsers; encrypted templates stay encrypted                 |
+| Collections and folders      | Not scheduled. Builds on saved templates                                                                               |
+| Authentication support       | Scheduled, as a helper for bearer, basic, and API key. Requires care with credential handling in the browser and proxy |
+| Environment variables        | Scheduled. Substitution in URLs, headers, and bodies                                                                   |
+| cURL import and export       | Scheduled first. Depends on the request model staying stable                                                           |
+| Response search and download | Scheduled. Particularly useful for large JSON                                                                          |
+| OpenAPI integration          | Not scheduled. Largest of the group                                                                                    |
 
 ## 7. Explicitly Out of Scope for Now
 

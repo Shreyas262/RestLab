@@ -14,17 +14,18 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - Panels for templates, request, and response, with icons on actions, tabs, and empty states.
 - Four sample requests in the empty response panel. They fill the editor and send nothing.
 - A link to the GitHub repository in the header.
-- shadcn/ui components `badge`, `card`, and `dropdown-menu`, and the Geist Mono font. No new package.
+- shadcn/ui components `badge`, `card`, `dropdown-menu`, and `spinner`, and the Geist Mono font. No new package.
 - ADR-040: black and white look with panels, and a theme menu.
 - New request button that clears the editor.
 - A question before a template, a sample, or a new request replaces unsaved changes.
-- A line above the URL that says what the editor holds and whether it is saved, with a short notice after each load.
+- The title strip of the request panel says what the editor holds and whether it is saved, with a short notice after each load.
 - Ctrl+Enter (or ⌘+Enter) sends from anywhere in the editor.
 - The Params and Headers tabs show how many rows will be sent.
 - Format JSON for a JSON body. It keeps every value as typed.
-- shadcn/ui component `spinner`.
 - ADR-041: ask before replacing edits, and keep the last response.
-- The browser asks before a reload, a closed tab, or another site discards unsaved edits (ADR-042).
+- The browser asks before a reload, a closed tab, or another site discards unsaved edits.
+- ADR-042: the browser asks before unsaved edits are left behind.
+- ADR-043: panels fill the window, with a compact request panel.
 
 ### Changed
 

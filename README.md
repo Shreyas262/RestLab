@@ -8,9 +8,9 @@ Status: MVP complete, not deployed. [Install it](#install) to run it on your own
 
 - **Requests.** GET, POST, PUT, PATCH, and DELETE, with query parameters, headers, and JSON or text bodies. Rows can be switched off without deleting them, and the final URL is shown whenever it differs from what you typed.
 - **Responses.** Status, timing, size, and headers, with formatted and highlighted JSON, plain text, and image previews. HTTP errors such as 404 are shown as responses, separate from network failures.
-- **Saved templates.** Requests are saved only in your browser, as plain text or encrypted with a passphrase.
+- **Saved templates.** Requests are saved only in your browser, as plain text or encrypted with a passphrase. RestLab asks before unsaved edits are replaced.
 - **Guide and public API directory.** Short help pages, and 81 free APIs with a "Try it" link that fills in a sample request.
-- **Interface.** Light and dark themes, full keyboard use, and a layout that works from phones to wide screens.
+- **Interface.** Light and dark themes, full keyboard use with Ctrl+Enter to send, and a layout that works from phones to wide screens.
 
 ## Two ways to send
 

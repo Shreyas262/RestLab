@@ -86,7 +86,7 @@ DNS resolution and the upstream transport are injected, and replaced by controll
 
 React Testing Library. Query by role and label, as users do, which doubles as an accessibility check.
 
-- Request editor: add, edit, remove, enable, and disable parameter and header rows; final URL preview; body disabled for GET with content kept; validation messages appear; Send becomes Cancel while executing.
+- Request editor: add, edit, remove, enable, and disable parameter and header rows; final URL shown only when it differs from the typed one; body disabled for GET with content kept; validation messages appear; Send becomes Cancel while executing.
 - Execution states: initial, executing, success, HTTP error, execution failure, cancelled, processing error each render distinctly and not by color alone.
 - Editing after a template or sample is loaded, or after Save: the edited request is sent. Edits, loads, and locks while a save is still running are kept.
 - Refused actions: focus goes to the field, its message is tied to it, and it is announced, for Send, the save and unlock dialogs, and renaming.

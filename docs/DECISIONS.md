@@ -1,6 +1,6 @@
 # Decisions
 
-**Status:** Living document · **Last reviewed:** 2026-12-02
+**Status:** Living document · **Last reviewed:** 2026-12-03
 
 ## 1. Purpose
 

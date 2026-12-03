@@ -19,7 +19,7 @@ Both executors build the call from the same validated request model. Differences
 - Keys and values are percent-encoded with `encodeURIComponent` when the final URL is built, so a space becomes `%20`, not `+`. Half of a surrogate pair, which has no encoding, becomes U+FFFD. New parameters are appended after any existing query string, which is kept as written.
 - Only `http` and `https` are accepted. Any other scheme fails validation.
 - URLs containing credentials (`user:password@host`) fail validation in both strategies. Browser `fetch` rejects them, and the proxy must not forward them.
-- The editor shows the final URL, read-only, so the user can see exactly what will be called.
+- The editor shows the final URL, read-only, whenever it differs from the typed one, so the user can see exactly what will be called.
 
 ### 2.2 Methods and bodies
 
