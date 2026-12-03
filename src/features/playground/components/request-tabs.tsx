@@ -1,4 +1,10 @@
-import { CircleAlertIcon } from "lucide-react";
+import {
+  BracesIcon,
+  CircleAlertIcon,
+  ListIcon,
+  SlidersHorizontalIcon,
+  type LucideIcon,
+} from "lucide-react";
 import {
   useFormState,
   type Control,
@@ -16,11 +22,12 @@ import { BodyEditor } from "./body-editor";
 import { HeadersTab } from "./headers-tab";
 import { KeyValueRows } from "./key-value-rows";
 
-const TAB_LABELS: Readonly<Record<RequestTab, string>> = {
-  params: "Params",
-  headers: "Headers",
-  body: "Body",
-};
+const TABS: Readonly<Record<RequestTab, { label: string; icon: LucideIcon }>> =
+  {
+    params: { label: "Params", icon: SlidersHorizontalIcon },
+    headers: { label: "Headers", icon: ListIcon },
+    body: { label: "Body", icon: BracesIcon },
+  };
 
 interface RequestTabsProps {
   control: Control<RequestConfig>;
@@ -39,26 +46,31 @@ export function RequestTabs({
 
   return (
     <Tabs
+      className="@container gap-3"
       value={activeTab}
       onValueChange={(value) => {
         if (isRequestTab(value)) onTabChange(value);
       }}
     >
       <TabsList aria-label="Request details">
-        {REQUEST_TABS.map((tab) => (
-          <TabsTrigger key={tab} value={tab}>
-            {TAB_LABELS[tab]}
-            {tabHasErrors(errors, tab) && (
-              <>
-                <CircleAlertIcon
-                  aria-hidden="true"
-                  className="text-destructive"
-                />
-                <span className="sr-only"> (has errors)</span>
-              </>
-            )}
-          </TabsTrigger>
-        ))}
+        {REQUEST_TABS.map((tab) => {
+          const { label, icon: Icon } = TABS[tab];
+          return (
+            <TabsTrigger key={tab} value={tab} className="px-2.5">
+              <Icon aria-hidden="true" className="hidden @sm:block" />
+              {label}
+              {tabHasErrors(errors, tab) && (
+                <>
+                  <CircleAlertIcon
+                    aria-hidden="true"
+                    className="text-destructive"
+                  />
+                  <span className="sr-only"> (has errors)</span>
+                </>
+              )}
+            </TabsTrigger>
+          );
+        })}
       </TabsList>
       <TabsContent value="params">
         <KeyValueRows

@@ -4,7 +4,7 @@ export function PublicApiDirectory() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex max-w-3xl flex-col gap-3">
-        <h1 className="text-2xl font-semibold">Public APIs</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Public APIs</h1>
         <p className="text-muted-foreground">
           Free APIs that answer requests sent straight from the browser. Try it
           opens the playground with a sample request in the editor. Nothing is

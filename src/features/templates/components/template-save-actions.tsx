@@ -1,3 +1,4 @@
+import { CopyPlusIcon, SaveIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { RequestConfig } from "@/domain/request/schema";
@@ -55,6 +56,7 @@ export function TemplateSaveActions({
         disabled={disabled}
         onClick={() => void save()}
       >
+        <SaveIcon aria-hidden="true" />
         {saving ? "Saving…" : "Save"}
       </Button>
       {loaded && (
@@ -67,6 +69,7 @@ export function TemplateSaveActions({
             setDialogOpen(true);
           }}
         >
+          <CopyPlusIcon aria-hidden="true" />
           Save as new
         </Button>
       )}

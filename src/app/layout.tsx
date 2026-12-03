@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Geist } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/features/guide/components/site-header";
 import { THEME_SCRIPT } from "@/features/theme/theme";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
   title: "RestLab",
@@ -21,7 +22,7 @@ export default function RootLayout({
     // suppressHydrationWarning: the script changes the class before React hydrates.
     <html
       lang="en"
-      className={cn("font-sans", geist.variable)}
+      className={cn("font-sans", geist.variable, geistMono.variable)}
       suppressHydrationWarning
     >
       <head>

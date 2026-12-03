@@ -1,4 +1,6 @@
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { GUIDE_CONTENT } from "../content";
 import { linkClass } from "../content/prose";
 import {
@@ -19,14 +21,14 @@ export function GuideArticle({ topic }: { topic: GuideTopic }) {
   const next = GUIDE_TOPICS[index + 1];
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[14rem_minmax(0,48rem)]">
-      <nav aria-label="Guide topics" className="text-sm">
-        <p className="mb-2 font-medium">
+    <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,52rem)]">
+      <nav aria-label="Guide topics" className="text-sm lg:sticky lg:top-20">
+        <p className="mb-2 px-2.5 font-medium">
           <Link href={GUIDE_PATH} className={linkClass}>
             Guide
           </Link>
         </p>
-        <ol className="flex flex-col gap-2">
+        <ol className="flex flex-col gap-0.5">
           {GUIDE_TOPICS.map((item) => {
             const current = item.slug === topic.slug;
             return (
@@ -34,11 +36,12 @@ export function GuideArticle({ topic }: { topic: GuideTopic }) {
                 <Link
                   href={guideHref(item.slug)}
                   aria-current={current ? "page" : undefined}
-                  className={
+                  className={cn(
+                    "block rounded-lg px-2.5 py-1.5 transition-colors",
                     current
-                      ? `${linkClass} font-medium no-underline`
-                      : `${linkClass} text-muted-foreground no-underline hover:underline`
-                  }
+                      ? "bg-primary font-medium text-primary-foreground"
+                      : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
+                  )}
                 >
                   {item.title}
                 </Link>
@@ -48,8 +51,14 @@ export function GuideArticle({ topic }: { topic: GuideTopic }) {
         </ol>
       </nav>
 
-      <article aria-labelledby="guide-topic-title" className="min-w-0">
-        <h1 id="guide-topic-title" className="mb-4 text-2xl font-semibold">
+      <article
+        aria-labelledby="guide-topic-title"
+        className="min-w-0 rounded-xl bg-card p-5 shadow-xs ring-1 ring-foreground/10 sm:p-8"
+      >
+        <h1
+          id="guide-topic-title"
+          className="mb-4 text-3xl font-semibold tracking-tight"
+        >
           {topic.title}
         </h1>
         <div className={proseClass}>
@@ -62,15 +71,26 @@ export function GuideArticle({ topic }: { topic: GuideTopic }) {
             className="mt-10 flex flex-wrap justify-between gap-4 border-t pt-4 text-sm"
           >
             {previous ? (
-              <Link href={guideHref(previous.slug)} className={linkClass}>
+              <Link
+                href={guideHref(previous.slug)}
+                className={`${linkClass} inline-flex items-center gap-1.5`}
+              >
+                <ArrowLeftIcon aria-hidden="true" className="size-4 shrink-0" />
                 Previous: {previous.title}
               </Link>
             ) : (
               <span />
             )}
             {next && (
-              <Link href={guideHref(next.slug)} className={linkClass}>
+              <Link
+                href={guideHref(next.slug)}
+                className={`${linkClass} inline-flex items-center gap-1.5`}
+              >
                 Next: {next.title}
+                <ArrowRightIcon
+                  aria-hidden="true"
+                  className="size-4 shrink-0"
+                />
               </Link>
             )}
           </nav>

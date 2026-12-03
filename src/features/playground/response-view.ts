@@ -41,6 +41,18 @@ export function describeOutcome(response: NormalizedResponse): string {
   return "Response received";
 }
 
+export type StatusTone =
+  "success" | "redirect" | "clientError" | "serverError" | "other";
+
+/** Which color and icon go with a status. The words come from `describeOutcome`. */
+export function statusTone(status: number): StatusTone {
+  if (status >= 500) return "serverError";
+  if (status >= 400) return "clientError";
+  if (status >= 300) return "redirect";
+  if (status >= 200) return "success";
+  return "other";
+}
+
 export const STRATEGY_LABELS: Readonly<Record<ExecutionStrategy, string>> = {
   browser: "Browser-direct",
   proxy: "Backend proxy",

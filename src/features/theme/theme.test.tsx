@@ -4,12 +4,25 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { systemTheme } from "@/test/system-theme";
 import { THEME_SCRIPT } from "./theme";
-import { ThemeSelect } from "./theme-select";
+import { ThemeMenu } from "./theme-menu";
 
 const root = document.documentElement;
 const isDark = () => root.classList.contains("dark");
-const select = () =>
-  screen.getByRole<HTMLSelectElement>("combobox", { name: "Theme" });
+
+async function openMenu() {
+  await userEvent.click(screen.getByRole("button", { name: "Theme" }));
+}
+
+async function choose(name: "System" | "Light" | "Dark") {
+  await openMenu();
+  await userEvent.click(screen.getByRole("menuitemradio", { name }));
+}
+
+/** Opens the menu, because the choice is only marked there. */
+async function checkedOption() {
+  await openMenu();
+  return screen.getByRole("menuitemradio", { checked: true }).textContent;
+}
 
 /** Runs the script as the browser does while it parses `<head>`. */
 function runScript() {
@@ -69,12 +82,12 @@ describe("theme script in <head> (FR-08, ADR-033)", () => {
   });
 });
 
-describe("theme select (FR-08)", () => {
-  test("follows the system by default, also when it changes, and stores nothing", () => {
+describe("theme menu (FR-08)", () => {
+  test("follows the system by default, also when it changes, and stores nothing", async () => {
     systemTheme.set("dark");
-    render(<ThemeSelect />);
+    render(<ThemeMenu />);
 
-    expect(select().value).toBe("system");
+    expect(await checkedOption()).toBe("System");
     expect(isDark()).toBe(true);
 
     act(() => systemTheme.set("light"));
@@ -84,29 +97,29 @@ describe("theme select (FR-08)", () => {
 
   test("applies a choice and stores it in the cookie", async () => {
     const write = vi.spyOn(document, "cookie", "set");
-    render(<ThemeSelect />);
+    render(<ThemeMenu />);
 
-    await userEvent.selectOptions(select(), "Dark");
+    await choose("Dark");
 
     expect(isDark()).toBe(true);
-    expect(select().value).toBe("dark");
+    expect(await checkedOption()).toBe("Dark");
     expect(write).toHaveBeenCalledWith(
       "theme=dark; path=/; max-age=31536000; SameSite=Lax",
     );
   });
 
-  test("shows and applies the stored choice on the next visit", () => {
+  test("shows and applies the stored choice on the next visit", async () => {
     document.cookie = "theme=dark; path=/";
 
-    render(<ThemeSelect />);
+    render(<ThemeMenu />);
 
-    expect(select().value).toBe("dark");
+    expect(await checkedOption()).toBe("Dark");
     expect(isDark()).toBe(true);
   });
 
   test("keeps a choice when the system changes later", async () => {
-    render(<ThemeSelect />);
-    await userEvent.selectOptions(select(), "Light");
+    render(<ThemeMenu />);
+    await choose("Light");
 
     act(() => systemTheme.set("dark"));
 
@@ -116,9 +129,9 @@ describe("theme select (FR-08)", () => {
   test("going back to System follows it again and deletes the cookie", async () => {
     document.cookie = "theme=light; path=/";
     systemTheme.set("dark");
-    render(<ThemeSelect />);
+    render(<ThemeMenu />);
 
-    await userEvent.selectOptions(select(), "System");
+    await choose("System");
 
     expect(isDark()).toBe(true);
     expect(document.cookie).toBe("");
@@ -126,31 +139,48 @@ describe("theme select (FR-08)", () => {
 
   test("applies a choice for this visit when the cookie is not stored", async () => {
     vi.spyOn(document, "cookie", "set").mockImplementation(() => {});
-    render(<ThemeSelect />);
+    render(<ThemeMenu />);
 
-    await userEvent.selectOptions(select(), "Dark");
+    await choose("Dark");
 
-    expect(select().value).toBe("dark");
+    expect(await checkedOption()).toBe("Dark");
     expect(isDark()).toBe(true);
   });
 
-  test("never applies the other theme while hydrating", () => {
+  test("never applies the other theme while hydrating", async () => {
     document.cookie = "theme=dark; path=/";
     runScript();
     const container = document.createElement("div");
     document.body.append(container);
-    container.innerHTML = renderToString(<ThemeSelect />);
+    container.innerHTML = renderToString(<ThemeMenu />);
     const toggle = vi.spyOn(root.classList, "toggle");
 
-    render(<ThemeSelect />, { container, hydrate: true });
+    render(<ThemeMenu />, { container, hydrate: true });
 
     expect(toggle.mock.calls.length).toBeGreaterThan(0);
     expect(toggle.mock.calls.every(([, dark]) => dark === true)).toBe(true);
-    expect(select().value).toBe("dark");
+    expect(await checkedOption()).toBe("Dark");
+  });
+
+  test("offers the three choices and works with the keyboard", async () => {
+    const user = userEvent.setup();
+    render(<ThemeMenu />);
+
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(
+      screen.getAllByRole("menuitemradio").map((item) => item.textContent),
+    ).toEqual(["System", "Light", "Dark"]);
+    await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+
+    expect(isDark()).toBe(true);
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Theme" }),
+    );
   });
 
   test("stops listening to the system when removed", () => {
-    const { unmount } = render(<ThemeSelect />);
+    const { unmount } = render(<ThemeMenu />);
     expect(systemTheme.listenerCount()).toBe(1);
 
     unmount();

@@ -43,7 +43,7 @@ The request bar follows the width of its pane, not of the window: one row from 3
 
 ### Navigation
 
-A slim header on every page holds the RestLab name and links to the Playground, the Guide, and the Public APIs directory (§11). The current page is marked with `aria-current="page"`. The theme select sits at the end of the header (§5). An unknown address shows a short "Page not found" page with links to the three main pages.
+A slim header on every page holds the RestLab name with its mark, and links to the Playground, the Guide, and the Public APIs directory (§11). The current page is marked with `aria-current="page"`. The current page is a filled black (or white) item. A link to the GitHub repository and the theme button sit at the end of the header (§5). The header stays in view while scrolling from 640 px; below that it takes two rows and scrolls away. An unknown address shows a short "Page not found" page with links to the three main pages.
 
 ## 3. Request Editor
 
@@ -118,13 +118,17 @@ The inspector must handle empty bodies, parsing failures, and unsupported conten
 - Customize components to establish a consistent RestLab identity.
 - Use monospaced typography for URLs, headers, JSON, and code-like content.
 - Maintain consistent spacing, sizing, borders, and visual hierarchy.
-- Avoid unnecessary decoration and excessive color.
+- Avoid unnecessary decoration and excessive color. The interface is black, white, and grey; color marks only the response status, errors, and JSON (ADR-040).
+- Templates, request, and response are panels with a title strip, on a grey canvas. The playground's canvas has a faint dot grid; never put text straight on it.
+- Give actions, tabs, and empty states a Lucide icon next to their text. An icon without text needs an accessible name and a `title`.
+- The response status is a badge: green for 2xx, grey for 3xx, amber for 4xx, red for 5xx, each with its own icon and the words from §4.
+- Keep motion short. One rule in `globals.css` switches it off for people who prefer reduced motion.
 
 ### Theme
 
 - Light and dark themes, both meeting the contrast requirements in §8.
 - The default follows the operating system preference.
-- A select labelled "Theme" is always visible in the page header, with System (default), Light, and Dark. A choice applies at once and is remembered in a cookie (ADR-018). System follows the operating system setting, also when it changes while the page is open.
+- A button named "Theme" is always visible in the page header. It shows a sun or a moon and opens a menu with System (default), Light, and Dark. A choice applies at once and is remembered in a cookie (ADR-018). System follows the operating system setting, also when it changes while the page is open.
 - The correct theme is applied before first paint, with no flash of the other theme (ADR-033). Scrollbars and native controls follow it too.
 
 ## 6. Interaction and Feedback
@@ -157,7 +161,7 @@ Support desktop, tablet, and mobile.
 ## 8. Accessibility
 
 - Support keyboard navigation.
-- Provide visible focus indicators. One rule in `globals.css` gives every focused element a 2px outline in `--ring`, which has at least 3:1 contrast in both themes. The divider thickens its line instead.
+- Provide visible focus indicators. One rule in `globals.css` gives every focused element a 2px outline in `--ring`, which has at least 3:1 contrast in both themes. The divider's grip grows instead.
 - Use semantic HTML and accessible controls.
 - Associate form fields with labels.
 - Maintain sufficient color contrast: 4.5:1 for text, also on muted and tinted backgrounds and on hover, and 3:1 for field borders and the focus outline. Colors that differ from the shadcn defaults for this are in `globals.css`.
@@ -191,5 +195,5 @@ Help for first-time users lives on its own pages, so the playground stays unclut
 
 - **Guide** (`/guide`). Short pages at `/guide/<topic>`, each with one topic: sending a first request; parameters, headers, and body; reading the Overview, Body, and Metadata tabs; execution strategies and CORS; saved templates, storage, and encryption limits. Plain prose with short examples, a table of contents at `/guide`, and links between topics. Each topic page has the topic list beside the article on wide screens (above it on narrow ones), with the current topic marked by `aria-current="page"`, and previous and next links at the end. The guide describes the product as built, so it changes with the product.
 - **Public APIs directory** (`/apis`). One entry per API: name, what it offers, base URL, whether it needs a key, whether it works browser-direct, when it was last checked, and the sample request (method and final URL). Entries are grouped by category, with a list of in-page category links at the top. A search field labelled "Search APIs" sits above the category links. It filters as the user types, matching the name, description, category, and base URL; case and accents are ignored, and every word must match. Categories without matches are hidden, together with their links. A status line gives the count ("81 APIs", "12 of 81 APIs match.") or "No APIs match “…”." and is the only live region. The query is not kept in the URL. Each entry has a "Try it" link that opens the playground with the sample request in the editor, and a documentation link that opens in a new tab. The sample is not sent automatically (ADR-029).
-- **Entry point.** Before the first Send, the empty response area shows "New here? Read the guide or try a public API," linking to both pages. The line sits below the status line, outside its live region, so the links are not announced.
+- **Entry point.** Before the first Send, the empty response area shows "New here? Read the guide or try a public API," linking to both pages. Above it, four sample requests from the directory fill the editor when clicked and send nothing (ADR-029). The line sits below the status line, outside its live region, so the links are not announced.
 - The pages follow the same theme, typography, and accessibility rules as the playground.

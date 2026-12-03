@@ -1,9 +1,9 @@
 "use client";
 
+import { SearchIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { linkClass } from "../content/prose";
 import { API_CATEGORIES, PUBLIC_APIS } from "../public-apis";
 import { searchPublicApis } from "../search-public-apis";
 import { ApiEntry } from "./public-api-entry";
@@ -25,15 +25,22 @@ export function PublicApiSearch() {
     <>
       <div role="search" className="flex max-w-xl flex-col gap-2">
         <Label htmlFor={inputId}>Search APIs</Label>
-        <Input
-          id={inputId}
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Name, topic, or URL, for example weather"
-          autoComplete="off"
-          spellCheck={false}
-        />
+        <div className="relative">
+          <SearchIcon
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            id={inputId}
+            type="search"
+            className="h-10 bg-card pl-9"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Name, topic, or URL, for example weather"
+            autoComplete="off"
+            spellCheck={false}
+          />
+        </div>
         <p role="status" className="text-sm text-muted-foreground">
           {!searching
             ? `${PUBLIC_APIS.length} APIs`
@@ -45,10 +52,13 @@ export function PublicApiSearch() {
 
       {categories.length > 0 && (
         <nav aria-label="Categories">
-          <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          <ul className="flex flex-wrap gap-2 text-sm">
             {categories.map((category) => (
               <li key={category.id}>
-                <a href={`#${category.id}`} className={linkClass}>
+                <a
+                  href={`#${category.id}`}
+                  className="inline-flex h-8 items-center rounded-lg border bg-card px-3 transition-colors hover:border-foreground/40 hover:bg-muted"
+                >
                   {category.name}
                 </a>
               </li>
@@ -62,7 +72,7 @@ export function PublicApiSearch() {
           key={category.id}
           id={category.id}
           aria-labelledby={`${category.id}-heading`}
-          className="flex scroll-mt-4 flex-col gap-4"
+          className="flex flex-col gap-4"
         >
           <h2 id={`${category.id}-heading`} className="text-lg font-medium">
             {category.name}

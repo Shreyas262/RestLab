@@ -1,4 +1,6 @@
+import { ExternalLinkIcon, PlayIcon } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { buildFinalUrl } from "@/domain/request/build-url";
 import { linkClass } from "../content/prose";
 import { sampleHref, type PublicApi } from "../public-apis";
@@ -14,7 +16,7 @@ export function ApiEntry({ api }: { api: PublicApi }) {
   return (
     <article
       aria-labelledby={`api-${api.id}`}
-      className="flex h-full min-w-0 flex-col gap-3 rounded-lg border p-4 text-sm"
+      className="flex h-full min-w-0 flex-col gap-3 rounded-xl bg-card p-4 text-sm shadow-xs ring-1 ring-foreground/10 transition-all hover:shadow-md hover:ring-foreground/30"
     >
       <h3 id={`api-${api.id}`} className="text-base font-medium">
         {api.name}
@@ -37,21 +39,24 @@ export function ApiEntry({ api }: { api: PublicApi }) {
         </dd>
       </dl>
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-        <Link
-          href={sampleHref(api.id)}
-          aria-label={`Try it with ${api.name}`}
-          className="inline-flex h-8 items-center rounded-md bg-primary px-3 font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
-        >
-          Try it
-        </Link>
+        <Button asChild>
+          <Link
+            href={sampleHref(api.id)}
+            aria-label={`Try it with ${api.name}`}
+          >
+            <PlayIcon aria-hidden="true" />
+            Try it
+          </Link>
+        </Button>
         <a
           href={api.docsUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Documentation for ${api.name} (opens in a new tab)`}
-          className={linkClass}
+          className={`${linkClass} inline-flex items-center gap-1.5`}
         >
           Documentation
+          <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
         </a>
       </div>
     </article>

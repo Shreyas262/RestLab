@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { createProcessingError } from "@/domain/errors/processing-errors";
@@ -33,6 +33,20 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
         .getAttribute("href"),
     ).toBe("/apis");
     expect(screen.getByText(/New here\?/).closest("[role=status]")).toBeNull();
+  });
+
+  test("offers sample requests that only fill the editor", () => {
+    render(<ResponseInspector state={{ status: "idle" }} />);
+
+    const samples = within(
+      screen.getByRole("list", { name: "Sample requests" }),
+    ).getAllByRole("link");
+    expect(samples.map((link) => link.getAttribute("href"))).toEqual([
+      "/?sample=jsonplaceholder",
+      "/?sample=pokeapi",
+      "/?sample=open-meteo",
+      "/?sample=httpbin",
+    ]);
   });
 
   test("announces that a request is executing", () => {

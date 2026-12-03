@@ -1,3 +1,4 @@
+import { SendIcon, XIcon } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import {
   useFormState,
@@ -48,7 +49,7 @@ export function RequestBar({
             </Label>
             <NativeSelect
               id={methodId}
-              className="font-mono"
+              className="font-mono font-semibold"
               {...register("method")}
             >
               {HTTP_METHODS.map((method) => (
@@ -95,10 +96,15 @@ export function RequestBar({
                 onCancel();
               }}
             >
+              <XIcon aria-hidden="true" />
               Cancel
             </Button>
           ) : (
-            <Button key="action" type="submit">
+            <Button key="action" type="submit" className="group">
+              <SendIcon
+                aria-hidden="true"
+                className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
               Send
             </Button>
           )}

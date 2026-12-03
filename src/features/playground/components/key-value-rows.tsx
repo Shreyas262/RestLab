@@ -1,4 +1,4 @@
-import { XIcon } from "lucide-react";
+import { PlusIcon, XIcon } from "lucide-react";
 import { useId, useRef } from "react";
 import {
   Controller,
@@ -141,6 +141,7 @@ export function KeyValueRows({
           )
         }
       >
+        <PlusIcon aria-hidden="true" />
         Add {noun}
       </Button>
     </div>

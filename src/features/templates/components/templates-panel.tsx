@@ -1,4 +1,12 @@
-import { LockIcon, LockOpenIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import {
+  BookmarkIcon,
+  BookmarkPlusIcon,
+  ChevronDownIcon,
+  LockIcon,
+  LockOpenIcon,
+  PencilIcon,
+  Trash2Icon,
+} from "lucide-react";
 import {
   useEffect,
   useId,
@@ -8,6 +16,8 @@ import {
   type Ref,
 } from "react";
 import { flushSync } from "react-dom";
+import { Panel } from "@/components/panel";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,7 +47,6 @@ export function TemplatesPanel({
   onDetach,
 }: TemplatesPanelProps) {
   const id = useId();
-  const headingId = `${id}-heading`;
   const contentId = `${id}-content`;
   const [open, setOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -81,20 +90,12 @@ export function TemplatesPanel({
   }
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className="flex flex-col gap-3 text-sm"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <h2
-          id={headingId}
-          ref={headingRef}
-          tabIndex={-1}
-          className="font-medium outline-none"
-        >
-          Saved templates
-        </h2>
-        {/* Collapsible on small screens only; the sidebar is always open on wide ones. */}
+    <Panel
+      title="Saved templates"
+      icon={BookmarkIcon}
+      titleRef={headingRef}
+      actions={
+        // Collapsible on small screens only; the sidebar is always open on wide ones.
         <Button
           type="button"
           variant="ghost"
@@ -105,21 +106,29 @@ export function TemplatesPanel({
           onClick={() => setOpen((current) => !current)}
         >
           {open ? "Hide" : `Show (${list.length})`}
+          <ChevronDownIcon
+            aria-hidden="true"
+            className={cn("transition-transform", open && "rotate-180")}
+          />
         </Button>
-      </div>
-
-      <div
-        id={contentId}
-        className={cn("flex-col gap-3 lg:flex", open ? "flex" : "hidden")}
-      >
+      }
+      collapsed={!open}
+    >
+      <div id={contentId} className="flex flex-col gap-3">
         {status === "loading" && (
           <p className="text-muted-foreground">Loading templates…</p>
         )}
         {error && <p className="text-destructive">{error.message}</p>}
         {status === "ready" && list.length === 0 && (
-          <p className="text-muted-foreground">
-            No saved templates yet. Use Save next to Send.
-          </p>
+          <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-3 py-6 text-center">
+            <BookmarkPlusIcon
+              aria-hidden="true"
+              className="size-6 text-muted-foreground"
+            />
+            <p className="text-balance text-muted-foreground">
+              No saved templates yet. Use Save next to Send.
+            </p>
+          </div>
         )}
 
         {list.length > 0 && (
@@ -210,7 +219,7 @@ export function TemplatesPanel({
           if (deleting) void confirmDelete(deleting);
         }}
       />
-    </section>
+    </Panel>
   );
 }
 
@@ -251,7 +260,7 @@ function TemplateItem({
         type="button"
         onClick={onLoad}
         aria-current={loaded ? "true" : undefined}
-        className="flex min-w-0 flex-1 flex-col items-start rounded-lg px-2 py-1.5 text-left outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex min-w-0 flex-1 flex-col items-start gap-1 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-muted"
       >
         <span className="w-full truncate font-medium">{template.name}</span>
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -267,7 +276,9 @@ function TemplateItem({
             )
           ) : (
             // An encrypted template's method is part of the ciphertext, so only plain ones show it.
-            <span className="font-mono">{template.request.method}</span>
+            <Badge variant="outline" className="font-mono">
+              {template.request.method}
+            </Badge>
           )}
           {loaded && <span>· Loaded</span>}
         </span>

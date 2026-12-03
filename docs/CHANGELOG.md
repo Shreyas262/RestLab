@@ -11,9 +11,18 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - Install guide in `README.md` for running RestLab, with the proxy, on your own computer.
 - Failure code `PROXY_UNAVAILABLE` (403), for builds without the proxy.
 - ADR-039: no proxy on Vercel.
+- Panels for templates, request, and response, with icons on actions, tabs, and empty states.
+- Four sample requests in the empty response panel. They fill the editor and send nothing.
+- A link to the GitHub repository in the header.
+- shadcn/ui components `badge`, `card`, and `dropdown-menu`, and the Geist Mono font. No new package.
+- ADR-040: black and white look with panels, and a theme menu.
 
 ### Changed
 
+- New black and white look on every page, with a header that stays in view on wider screens and marks the current page.
+- The response status is a badge with an icon and a color for success, redirects, 4xx, and 5xx.
+- The theme select is now a button with a menu. The choices and the cookie are the same.
+- Animations are switched off for people who prefer reduced motion.
 - Builds made on Vercel have no proxy, and no setting turns it on. `/api/execute` refuses every call, Backend proxy is a disabled option, and the description, failure hints, and guide say that it only works when you run RestLab yourself. Other builds are unchanged.
 - `API_INTEGRATION.md` §6.7 covers hosts other than Vercel, and the roadmap puts features and UI improvements before the public deployment.
 

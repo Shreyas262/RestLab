@@ -1,8 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowUpFromLineIcon } from "lucide-react";
 import { Suspense, useRef, useState } from "react";
 import { useForm, useFormState } from "react-hook-form";
+import { Panel } from "@/components/panel";
 import { requestSchema, type RequestConfig } from "@/domain/request/schema";
 import type { Executor } from "@/execution/contract/executor";
 import { LoadedTemplate } from "@/features/templates/components/loaded-template";
@@ -108,7 +110,7 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <Suspense fallback={null}>
         <SampleLoader onLoad={(request) => loadRequest(request, null)} />
       </Suspense>
@@ -121,48 +123,50 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
       <SplitPane
         label="Request editor width"
         start={
-          <form
-            aria-label="Request"
-            noValidate
-            onSubmit={(event) => void onSubmit(event)}
-            className="flex flex-col gap-3"
-          >
-            <RequestBar
-              control={form.control}
-              register={form.register}
-              executing={state.status === "executing"}
-              onCancel={cancel}
-              actions={
-                <TemplateSaveActions
-                  templates={templates}
-                  loadedId={loaded?.id ?? null}
-                  beginSave={beginSave}
-                  onError={setSaveError}
-                />
-              }
-            />
-            <StrategySelect control={form.control} register={form.register} />
-            <LoadedTemplate
-              name={loaded?.name ?? null}
-              modified={isDirty}
-              saveError={saveError}
-            />
-            {/* Focus moves to the first problem, but Enter in that field leaves focus where it is and nothing is read. */}
-            <div aria-live="assertive" className="sr-only">
-              {stillRefused && (
-                <p key={refusedSend.attempt}>
-                  Request not sent. {refusedSend.problem}
-                </p>
-              )}
-            </div>
-            <FinalUrlPreview control={form.control} />
-            <RequestTabs
-              control={form.control}
-              register={form.register}
-              activeTab={activeTab}
-              onTabChange={setActiveTab}
-            />
-          </form>
+          <Panel title="Request" icon={ArrowUpFromLineIcon}>
+            <form
+              aria-label="Request"
+              noValidate
+              onSubmit={(event) => void onSubmit(event)}
+              className="flex flex-col gap-4"
+            >
+              <RequestBar
+                control={form.control}
+                register={form.register}
+                executing={state.status === "executing"}
+                onCancel={cancel}
+                actions={
+                  <TemplateSaveActions
+                    templates={templates}
+                    loadedId={loaded?.id ?? null}
+                    beginSave={beginSave}
+                    onError={setSaveError}
+                  />
+                }
+              />
+              <StrategySelect control={form.control} register={form.register} />
+              <LoadedTemplate
+                name={loaded?.name ?? null}
+                modified={isDirty}
+                saveError={saveError}
+              />
+              {/* Focus moves to the first problem, but Enter in that field leaves focus where it is and nothing is read. */}
+              <div aria-live="assertive" className="sr-only">
+                {stillRefused && (
+                  <p key={refusedSend.attempt}>
+                    Request not sent. {refusedSend.problem}
+                  </p>
+                )}
+              </div>
+              <FinalUrlPreview control={form.control} />
+              <RequestTabs
+                control={form.control}
+                register={form.register}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+              />
+            </form>
+          </Panel>
         }
         end={<ResponseInspector state={state} />}
       />

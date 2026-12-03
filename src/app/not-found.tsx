@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <main className="mx-auto flex max-w-page flex-col gap-3 p-4 sm:p-8">
-      <h1 className="text-2xl font-semibold">Page not found</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Page not found</h1>
       <p className="text-muted-foreground">
         There is no page at this address. It may have moved, or the link may
         have a typo.

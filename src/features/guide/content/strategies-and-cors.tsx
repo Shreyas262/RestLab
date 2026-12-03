@@ -1,7 +1,6 @@
 import { isProxyAvailable } from "@/execution/proxy-availability";
+import { INSTALL_GUIDE_URL } from "../repository";
 import { Code, Example, linkClass, PageLink, TopicLink } from "./prose";
-
-const INSTALL_GUIDE_URL = "https://github.com/Shreyas262/RestLab#install";
 
 export function StrategiesAndCors() {
   const proxyAvailable = isProxyAvailable();

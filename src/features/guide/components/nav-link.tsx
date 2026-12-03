@@ -21,8 +21,10 @@ export function NavLink({ href, children }: NavLinkProps) {
       href={href}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-        current && "font-medium text-foreground",
+        "flex h-8 items-center gap-1.5 rounded-lg px-2.5 font-medium transition-colors",
+        current
+          ? "bg-primary text-primary-foreground"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
       {children}

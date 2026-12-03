@@ -14,6 +14,7 @@ import {
   TOO_NESTED_NOTE,
   overviewValue,
   statusLabel,
+  statusTone,
 } from "./response-view";
 
 afterEach(() => {
@@ -101,6 +102,16 @@ describe("response formatting helpers (FR-05)", () => {
     [1500, "1.50 s"],
   ])("formatDuration(%d) is %s", (ms, expected) => {
     expect(formatDuration(ms)).toBe(expected);
+  });
+
+  test.each([
+    [200, "success"],
+    [304, "redirect"],
+    [404, "clientError"],
+    [500, "serverError"],
+    [101, "other"],
+  ])("statusTone for %i is %s", (status, expected) => {
+    expect(statusTone(status)).toBe(expected);
   });
 
   test("statusLabel leaves out an empty status text", () => {

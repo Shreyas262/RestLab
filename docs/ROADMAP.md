@@ -55,7 +55,7 @@ Raise confidence before sharing the tool more widely.
 
 ## 6. Phase 4: Candidate Enhancements
 
-Next, before phase 3, together with UI improvements. Which ones come first is not decided yet. The candidates are listed in `PROJECT_OVERVIEW.md` §8, and their order depends on actual need.
+Next, before phase 3, together with UI improvements. The order is in `PROGRESS.md` §7. The other candidates stay unscheduled.
 
 | Enhancement                   | Notes                                                                                   |
 | ----------------------------- | --------------------------------------------------------------------------------------- |

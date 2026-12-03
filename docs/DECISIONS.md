@@ -71,6 +71,7 @@ Template:
 | 037 | Deploy to Vercel, with a shared rate limit in the proxy      | Accepted |
 | 038 | axe checks in component tests, no coverage target            | Accepted |
 | 039 | No proxy on Vercel; users run RestLab themselves             | Accepted |
+| 040 | Black and white look with panels, and a theme menu           | Accepted |
 
 ## 4. Records
 
@@ -399,7 +400,7 @@ Template:
 
 ## ADR-033: Apply the theme with an inline script before the first paint
 
-- Status: Accepted
+- Status: Accepted; the select in the header is replaced by a menu (ADR-040)
 - Date: 2026-12-02
 - Context: OD-8. The stored theme (ADR-018) must apply before the first paint. Reading the cookie on the server in the root layout would stop every page from being prerendered (ADR-016). React runs too late to prevent a flash.
 - Decision: The root layout renders a small constant script in `<head>`. It reads the `theme` cookie, or `prefers-color-scheme` when there is none, and sets the `dark` class on `<html>`. The Next.js 16.4 guide on preventing a flash before hydration recommends this for a theme cookie. The header has a select with System (the default), Light, and Dark. Light and Dark are stored for a year with `SameSite=Lax`; System deletes the cookie. While System is selected, the page follows changes of the operating system setting. No library is used. The code is in `src/features/theme/`.
@@ -459,6 +460,15 @@ Template:
 - Decision: The proxy is never available on Vercel. `next.config.ts` sets `RESTLAB_PROXY` to `off` when `VERCEL` is set, which Vercel does in its builds, and to `on` otherwise. The build inlines the value in server and client code, and nothing overrides it. Where the proxy is off, `/api/execute` refuses every call unread with `PROXY_UNAVAILABLE` (403), the client sends nothing to it, and the selector shows Backend proxy as a disabled option and says where it works. Users who need the proxy run RestLab on their own computer, with the install guide in `README.md`. The public deployment itself is postponed until after more features and UI improvements.
 - Consequences: A forgotten setting cannot expose the proxy on Vercel. A public RestLab cannot call APIs that do not allow cross-origin requests. A template saved with the proxy strategy keeps it and fails with a clear message, because the strategy never changes on its own (ADR-005). Other hosts get the proxy by default, so the steps in `API_INTEGRATION.md` §6.7 apply to them.
 - Alternatives considered: Asking Vercel for permission and enabling the proxy later (depends on an answer that could change); a setting that turns the proxy on or off (one mistake exposes it); leaving the option out of the selector (a template saved with it would show no strategy, and users would not learn that the proxy exists); another host (ADR-037 compared them).
+
+## ADR-040: Black and white look with panels, and a theme menu
+
+- Status: Accepted
+- Date: 2026-12-03
+- Context: The MVP put everything on one white page in grey text. Nothing separated templates, request, and response, and a 200 looked like a 500. The project owner asked for containers, more icons, a better header, and a minimalist black and white look.
+- Decision: The interface uses black, white, and grey only. Color is left to what it explains: the response status, errors, and JSON. `--canvas` is the page behind white (or dark grey) panels, each with a title strip (`components/panel.tsx`, on shadcn's `card`). `--background` stays as it was, because shadcn components use it for buttons and tabs inside panels. Code is set in Geist Mono. The theme select becomes an icon button that opens a menu with the same three choices; CSS picks its icon, because the prerendered page does not know the theme. Motion is short and switched off by one rule for `prefers-reduced-motion`.
+- Consequences: No new package. Status is told by words, icon, and color together. The build downloads a second font from Google Fonts (ADR-022 note on outages). The choice of theme is one click further away than in a select. The menu is not modal, so the page behind it stays available.
+- Alternatives considered: One accent color, such as indigo (the owner preferred black and white); grey panels on a white page (white fields inside grey panels look disabled); a two-way theme toggle (no way back to the system setting, as in ADR-033); shadcn's `tooltip` for icon buttons (it opens whenever focus returns to a button, and `title` is enough).
 
 ## 5. Open Decisions Register
 

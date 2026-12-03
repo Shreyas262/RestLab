@@ -96,10 +96,11 @@ export function SplitPane({ start, end, label }: SplitPaneProps) {
         onPointerMove={drag}
         onDoubleClick={() => setShare(DEFAULT_SHARE)}
         onKeyDown={moveWithKey}
-        // Its line thickens on focus instead of getting the global outline.
-        className="group hidden w-8 cursor-col-resize touch-none justify-center outline-none! select-none xl:flex"
+        // Its grip grows on focus instead of getting the global outline.
+        className="group hidden w-6 cursor-col-resize touch-none justify-center outline-none! select-none xl:flex"
       >
-        <div className="w-px rounded-full bg-border transition-colors group-hover:bg-muted-foreground group-focus-visible:w-1 group-focus-visible:bg-foreground group-active:bg-foreground" />
+        {/* Sticky, so the grip stays in view beside a long response. */}
+        <div className="sticky top-[35%] h-10 w-1 rounded-full bg-input transition-all group-hover:h-16 group-hover:bg-foreground group-focus-visible:h-16 group-focus-visible:w-1.5 group-focus-visible:bg-foreground group-active:bg-foreground" />
       </div>
       <div>{end}</div>
     </div>

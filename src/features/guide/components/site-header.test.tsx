@@ -28,9 +28,20 @@ describe("site header (FR-09)", () => {
     ]);
   });
 
-  test("has the theme select (FR-08)", () => {
+  test("has the theme menu (FR-08)", () => {
     render(<SiteHeader />);
-    expect(screen.getByRole("combobox", { name: "Theme" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Theme" })).toBeDefined();
+  });
+
+  test("links to the repository in a new tab", () => {
+    render(<SiteHeader />);
+    const link = screen.getByRole("link", {
+      name: "RestLab on GitHub (opens in a new tab)",
+    });
+    expect(link.getAttribute("href")).toBe(
+      "https://github.com/Shreyas262/RestLab",
+    );
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
   test("marks Guide as the current page on a guide topic", () => {
