@@ -3,6 +3,8 @@ import { describe, expect, test } from "vitest";
 import { renderPlayground } from "./test-utils";
 
 const BASE = "https://api.example.com/items";
+/** The line is only there when the final URL differs from the typed one. */
+const finalUrl = () => screen.queryByText(/^Final URL:/);
 
 describe("Params tab (FR-01)", () => {
   test("is the initially selected tab and starts empty", () => {
@@ -47,7 +49,7 @@ describe("Params tab (FR-01)", () => {
 
     await user.click(enabled);
     expect(enabled.getAttribute("aria-checked")).toBe("false");
-    expect(screen.getByText(BASE)).toBeDefined();
+    expect(finalUrl()).toBeNull();
 
     enabled.focus();
     await user.keyboard(" ");
@@ -64,7 +66,7 @@ describe("Params tab (FR-01)", () => {
       "orphan",
     );
 
-    expect(screen.getByText(BASE)).toBeDefined();
+    expect(finalUrl()).toBeNull();
   });
 
   test("removing a row updates the final URL and moves focus to Add", async () => {

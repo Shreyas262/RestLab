@@ -11,12 +11,17 @@ import {
 import { renderPlayground } from "./test-utils";
 
 const PASSPHRASE = "correct horse battery";
-const EMPTY_LIST = "No saved templates yet. Use Save next to Send.";
+const EMPTY_LIST = "No saved templates yet. Use Save in the request panel.";
 
 type Storage = "plain" | { passphrase: string; confirm?: string };
 
 async function openSaveDialog(user: UserEvent, button = "Save") {
-  await user.click(screen.getByRole("button", { name: button }));
+  if (button === "Save as new") {
+    await user.click(screen.getByRole("button", { name: "More ways to save" }));
+    await user.click(screen.getByRole("menuitem", { name: button }));
+  } else {
+    await user.click(screen.getByRole("button", { name: button }));
+  }
   return screen.findByRole("dialog", { name: "Save as template" });
 }
 
@@ -139,7 +144,7 @@ describe("Saving templates (FR-03)", () => {
     await saveAs(user, "Users", "plain");
 
     expect(templateButton("Users").textContent).toContain("GET");
-    expect(screen.getByText("Template:").parentElement?.textContent).toBe(
+    expect(screen.getByText("Template:").closest("p")?.textContent).toBe(
       "Template: Users",
     );
     expect(executor).not.toHaveBeenCalled();
@@ -190,6 +195,19 @@ describe("Saving templates (FR-03)", () => {
         "A template with this name already exists.",
       ),
     ).toBeDefined();
+  });
+
+  test("offers Save as new only once a template is loaded", async () => {
+    const { user, url } = renderPlayground();
+    await screen.findByText(EMPTY_LIST);
+    const menu = () =>
+      screen.queryByRole("button", { name: "More ways to save" });
+    expect(menu()).toBeNull();
+
+    await user.type(url(), "https://api.example.com/users");
+    await saveAs(user, "Users", "plain");
+
+    expect(menu()).not.toBeNull();
   });
 
   test("Save as new keeps the original and loads the copy", async () => {
@@ -306,7 +324,7 @@ describe("Editing after a template is loaded or saved (FR-03, FR-04)", () => {
 
 describe("Working on while a save is still running (FR-03)", () => {
   const loadedName = () =>
-    screen.queryByText("Template:")?.parentElement?.textContent;
+    screen.queryByText("Template:")?.closest("p")?.textContent;
 
   /** Saves "First" and "Second", and leaves "Second" loaded. */
   async function twoTemplates() {
@@ -613,7 +631,7 @@ describe("Focus after a template dialog or button is gone (FR-03, NFR-06)", () =
     await expectFocusOn(button("Save"));
 
     await saveAs(user, "Copy", "plain", "Save as new");
-    await expectFocusOn(button("Save as new"));
+    await expectFocusOn(button("More ways to save"));
   });
 
   test("the unlock dialog returns it to the template, also after unlocking", async () => {

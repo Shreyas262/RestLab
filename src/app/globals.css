@@ -51,6 +51,8 @@
   --radius-4xl: calc(var(--radius) * 2.6);
   /* max-w-page: one maximum for the header and every page, so their edges line up. */
   --container-page: 100rem;
+  /* h-workspace: what the header (3.5rem) and the page padding (3rem) leave of the window. */
+  --spacing-workspace: max(34rem, calc(100dvh - 6.5rem));
 }
 
 /*

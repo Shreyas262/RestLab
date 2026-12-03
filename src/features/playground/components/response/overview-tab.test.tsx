@@ -6,7 +6,7 @@ import { OverviewTab } from "./overview-tab";
 const overview = () => screen.getByLabelText("Normalized response");
 
 describe("OverviewTab (FR-05)", () => {
-  test("shows the summary and the normalized response as highlighted JSON", () => {
+  test("shows the normalized response as highlighted JSON, without repeating the status line", () => {
     const response = makeResponse({
       bodyClass: "json",
       contentType: "application/json",
@@ -16,7 +16,7 @@ describe("OverviewTab (FR-05)", () => {
     });
     render(<OverviewTab response={response} />);
 
-    expect(screen.getByText("Success:")).toBeDefined();
+    expect(screen.queryByText("Success:")).toBeNull();
     const shown = JSON.parse(overview().textContent ?? "") as unknown;
     expect(shown).toMatchObject({ status: 200, rawBody: '{"a":1}' });
     expect(shown).not.toHaveProperty("parsedBody");

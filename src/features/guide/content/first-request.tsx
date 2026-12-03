@@ -67,8 +67,8 @@ export function FirstRequest() {
 
       <h2>4. Start over</h2>
       <p>
-        New request, at the top of the request panel, clears the editor. The
-        line above the URL always says what you&apos;re working on. If it has
+        The New button at the top of the request panel clears the editor. Next
+        to the panel&apos;s title you see what you&apos;re working on. If it has
         changes you haven&apos;t saved, RestLab asks before anything replaces
         them. If you reload or close the playground, the browser asks first too.
       </p>

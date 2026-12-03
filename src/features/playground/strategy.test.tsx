@@ -170,7 +170,7 @@ describe("Strategy in saved templates (FR-03, FR-04)", () => {
     );
 
     await waitFor(() => expect(second.strategy().value).toBe("proxy"));
-    const line = () => screen.getByText("Template:").parentElement?.textContent;
+    const line = () => screen.getByText("Template:").closest("p")?.textContent;
     expect(line()).toBe("Template: Users");
 
     await second.user.selectOptions(second.strategy(), "browser");

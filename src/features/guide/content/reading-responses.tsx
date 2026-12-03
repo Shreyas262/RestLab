@@ -64,10 +64,10 @@ Request cancelled.`}
 
       <h2>Overview</h2>
       <p>
-        A one-line summary followed by the whole response as JSON: status,
-        headers, body, timing, size, and how the request was sent. It&apos;s
-        useful to copy everything at once, for example into a bug report. Image
-        data is replaced by a short placeholder.
+        The whole response as JSON: status, headers, body, timing, size, and how
+        the request was sent. It&apos;s useful to copy everything at once, for
+        example into a bug report. Image data is replaced by a short
+        placeholder.
       </p>
 
       <h2>Metadata</h2>

@@ -14,6 +14,10 @@ const ICONS = { idle: CopyIcon, copied: CheckIcon, failed: XIcon } as const;
 
 export const COPY_FEEDBACK_MS = 2000;
 
+/** Puts the button beside the response tabs, or above the content when the pane is too narrow. */
+export const COPY_CORNER_CLASS =
+  "flex justify-end @sm:absolute @sm:top-0.5 @sm:right-0";
+
 interface CopyButtonProps {
   text: string;
 }

@@ -5,8 +5,8 @@ export function ParametersHeadersBody() {
     <>
       <p>
         Below the URL, three tabs hold the rest of the request: Params, Headers,
-        and Body. The Final URL line under the request bar always shows the
-        exact address that will be requested.
+        and Body. When the address that will be requested differs from the one
+        you typed, a Final URL line appears under it.
       </p>
 
       <h2>Query parameters</h2>

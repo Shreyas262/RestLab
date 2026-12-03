@@ -22,7 +22,7 @@ export function SiteHeader() {
   return (
     // Two rows on phones would cover too much of the screen, so it only sticks from `sm`.
     <header className="z-40 border-b bg-background/85 backdrop-blur-md sm:sticky sm:top-0">
-      <div className="mx-auto flex max-w-page flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 sm:h-14 sm:flex-nowrap sm:px-8 sm:py-0">
+      <div className="mx-auto flex max-w-page flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 sm:h-[calc(3.5rem-1px)] sm:flex-nowrap sm:px-8 sm:py-0">
         <Link
           href="/"
           className="group flex items-center gap-2.5 rounded-sm text-base font-semibold tracking-tight"

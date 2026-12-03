@@ -68,18 +68,21 @@ describe("Playground request bar (FR-01, FR-02)", () => {
     expect(url().hasAttribute("aria-invalid")).toBe(false);
   });
 
-  test("previews the final URL as the user types", async () => {
+  test("shows the final URL only when it differs from the typed one", async () => {
     const { user, url } = renderPlayground();
+    const finalUrl = () => screen.queryByText(/^Final URL:/)?.textContent;
+    expect(finalUrl()).toBeUndefined();
 
-    expect(
-      screen.getByText("Enter a valid URL to see the final request URL."),
-    ).toBeDefined();
+    await user.type(url(), "https://api.example.com");
+    expect(finalUrl()).toBeUndefined();
 
-    await user.type(url(), "https://api.example.com/items?page=2");
+    await user.type(url(), "/items?page=2");
+    expect(finalUrl()).toBeUndefined();
 
-    expect(
-      screen.getByText("https://api.example.com/items?page=2"),
-    ).toBeDefined();
+    await user.type(url(), "&q=a b");
+    expect(finalUrl()).toBe(
+      "Final URL: https://api.example.com/items?page=2&q=a%20b",
+    );
   });
 });
 
@@ -240,6 +243,16 @@ describe("Sending with the keyboard shortcut (FR-04, NFR-06)", () => {
     expect(screen.getByText("No parameters added.")).toBeDefined();
   });
 
+  test("sends from the strategy select below the form", async () => {
+    const { user, url, calls } = renderPlayground();
+    await user.type(url(), "https://api.example.com");
+    screen.getByRole("combobox", { name: "Send from" }).focus();
+
+    await user.keyboard("{Control>}{Enter}{/Control}");
+
+    expect(calls).toHaveLength(1);
+  });
+
   test("does not cancel a running request", async () => {
     const { user, url, button, calls } = renderPlayground();
     await user.type(url(), "https://api.example.com");
@@ -265,13 +278,17 @@ describe("Sending with the keyboard shortcut (FR-04, NFR-06)", () => {
 });
 
 describe("Playground keyboard use (NFR-06)", () => {
-  test("moves through the templates panel, New request, method, URL, Send, Save, and strategy in order", async () => {
+  test("moves through the templates panel, Save, New request, method, URL, Send, tabs, and strategy in order", async () => {
     const { user, method, url, button } = renderPlayground();
-    await screen.findByText("No saved templates yet. Use Save next to Send.");
+    await screen.findByText(/^No saved templates yet/);
 
     await user.tab();
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: /^Show/ }),
+    );
+    await user.tab();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Save" }),
     );
     await user.tab();
     expect(document.activeElement).toBe(
@@ -285,7 +302,16 @@ describe("Playground keyboard use (NFR-06)", () => {
     expect(document.activeElement).toBe(button("Send"));
     await user.tab();
     expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "Save" }),
+      screen.getByRole("tab", { name: "Params" }),
+    );
+    await user.tab();
+    // The tab's panel, which the keyboard can scroll.
+    expect(document.activeElement).toBe(
+      screen.getByRole("tabpanel", { name: "Params" }),
+    );
+    await user.tab();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Add parameter" }),
     );
     await user.tab();
     expect(document.activeElement).toBe(

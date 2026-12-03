@@ -1,6 +1,13 @@
-import { CopyPlusIcon, SaveIcon } from "lucide-react";
-import { useState } from "react";
+import { ChevronDownIcon, CopyPlusIcon, SaveIcon } from "lucide-react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 import type { RequestConfig } from "@/domain/request/schema";
 import type { Templates } from "../hooks/use-templates";
 import { SaveTemplateDialog } from "./save-template-dialog";
@@ -21,7 +28,7 @@ interface TemplateSaveActionsProps {
 
 /**
  * Save updates the loaded template, or asks for a name and storage choice when
- * nothing is loaded. Both buttons are `type="button"` so they never send the request.
+ * nothing is loaded. With a template loaded, a menu next to it offers Save as new.
  */
 export function TemplateSaveActions({
   templates,
@@ -31,6 +38,7 @@ export function TemplateSaveActions({
 }: TemplateSaveActionsProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const saveAsNew = useRef(false);
   const loaded = templates.templates.find(({ id }) => id === loadedId) ?? null;
   const disabled = templates.status === "loading" || saving;
 
@@ -50,29 +58,56 @@ export function TemplateSaveActions({
 
   return (
     <>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={disabled}
-        onClick={() => void save()}
-      >
-        <SaveIcon aria-hidden="true" />
-        {saving ? "Saving…" : "Save"}
-      </Button>
-      {loaded && (
+      <div className="flex">
         <Button
           type="button"
           variant="outline"
+          size="sm"
           disabled={disabled}
-          onClick={() => {
-            onError(null);
-            setDialogOpen(true);
-          }}
+          className={cn("shadow-xs", loaded && "rounded-r-none")}
+          onClick={() => void save()}
         >
-          <CopyPlusIcon aria-hidden="true" />
-          Save as new
+          <SaveIcon aria-hidden="true" />
+          {saving ? "Saving…" : "Save"}
         </Button>
-      )}
+        {loaded && (
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                disabled={disabled}
+                aria-label="More ways to save"
+                title="More ways to save"
+                className="-ml-px rounded-l-none shadow-xs"
+              >
+                <ChevronDownIcon aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="w-auto"
+              onCloseAutoFocus={() => {
+                if (!saveAsNew.current) return;
+                saveAsNew.current = false;
+                onError(null);
+                // Only now, so the dialog finds focus on the menu button and can return it there.
+                setDialogOpen(true);
+              }}
+            >
+              <DropdownMenuItem
+                onSelect={() => {
+                  saveAsNew.current = true;
+                }}
+              >
+                <CopyPlusIcon aria-hidden="true" />
+                Save as new
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
       <SaveTemplateDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}

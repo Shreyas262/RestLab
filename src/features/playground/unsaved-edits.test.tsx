@@ -19,9 +19,9 @@ const answer = (name: "Replace" | "Keep my edits") =>
   );
 const newRequest = () => screen.getByRole("button", { name: "New request" });
 const usersTemplate = () => screen.findByRole("button", { name: /^Users/ });
-/** The line above the editor, without the notice beside it. */
+/** What the title strip says is in the editor, without the notice beside it. */
 const source = () =>
-  within(screen.getByRole("form", { name: "Request" })).getByText(
+  within(screen.getByRole("region", { name: "Request" })).getByText(
     (_text, element) =>
       element?.tagName === "P" &&
       /^(New request|Template:|Sample:)/.test(element.textContent ?? ""),

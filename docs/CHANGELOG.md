@@ -28,8 +28,12 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 
 ### Changed
 
+- Request and response start at the same size and fill the window from 1280 px. Long content scrolls inside its panel (ADR-043).
+- The request panel is more compact: Send next to the URL, Save and New request as buttons in the title strip, Save as new in a menu, the strategy selector in a footer, and the final URL only when it differs from the typed one.
+- The copy button sits beside the response tabs, and the body fills the panel.
+- The Overview tab no longer repeats the status line above it.
 - The Params, Headers, and Body tabs stand on the left of their content. In narrow panes, as on phones, they stay on top.
-- The last response stays in place, marked "Previous response", while the next request runs and after it is cancelled. A spinner next to the panel title shows that a request is running.
+- The last response stays in place, in greyscale and marked "Previous response", while the next request runs and after it is cancelled. A spinner next to the panel title shows that a request is running.
 - New black and white look on every page, with a header that stays in view on wider screens and marks the current page.
 - The response status is a badge with an icon and a color for success, redirects, 4xx, and 5xx.
 - The theme select is now a button with a menu. The choices and the cookie are the same.

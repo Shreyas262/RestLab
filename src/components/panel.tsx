@@ -1,6 +1,11 @@
 import type { LucideIcon } from "lucide-react";
 import { useId, type ReactNode, type Ref } from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface PanelProps {
@@ -12,30 +17,37 @@ interface PanelProps {
   titleNote?: ReactNode;
   /** Shown at the end of the title strip. */
   actions?: ReactNode;
+  /** A strip below the content. */
+  footer?: ReactNode;
   /** Hides the content below `lg`, where the panel is stacked above the others. */
   collapsed?: boolean;
   children: ReactNode;
 }
 
-/** A titled container that sets one part of the playground apart from the canvas behind it. */
+/**
+ * A titled container that sets one part of the playground apart from the canvas behind
+ * it. From `xl`, where the panels are side by side, it fills the height it is given
+ * and its content scrolls; stacked, it is as tall as its content.
+ */
 export function Panel({
   title,
   icon: Icon,
   titleRef,
   titleNote,
   actions,
+  footer,
   collapsed = false,
   children,
 }: PanelProps) {
   const headingId = useId();
 
   return (
-    <section aria-labelledby={headingId} className="min-w-0">
-      <Card className="gap-0 py-0 shadow-xs">
+    <section aria-labelledby={headingId} className="min-w-0 xl:h-full">
+      <Card className="gap-0 py-0 shadow-xs xl:h-full">
         <CardHeader
           className={cn(
-            "flex h-11 items-center gap-2 bg-muted",
-            collapsed ? "lg:border-b" : "border-b [.border-b]:pb-0",
+            "flex min-h-12 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 bg-muted py-2",
+            collapsed ? "lg:border-b" : "border-b [.border-b]:pb-2",
           )}
         >
           <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
@@ -52,9 +64,17 @@ export function Panel({
             <div className="ml-auto flex items-center gap-2">{actions}</div>
           )}
         </CardHeader>
-        <CardContent className={cn("py-4", collapsed && "max-lg:hidden")}>
+        <CardContent
+          className={cn(
+            "py-4 xl:flex xl:min-h-0 xl:flex-1 xl:flex-col xl:overflow-y-auto",
+            collapsed && "max-lg:hidden",
+          )}
+        >
           {children}
         </CardContent>
+        {footer && (
+          <CardFooter className="shrink-0 bg-muted py-2">{footer}</CardFooter>
+        )}
       </Card>
     </section>
   );

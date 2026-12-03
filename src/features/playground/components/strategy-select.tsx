@@ -14,14 +14,14 @@ import { isProxyAvailable } from "@/execution/proxy-availability";
 import { STRATEGY_LABELS } from "../response-view";
 
 const DESCRIPTIONS: Readonly<Record<ExecutionStrategy, string>> = {
-  browser:
-    "Sent from your browser. The API must allow cross-origin requests (CORS).",
+  browser: "Sent from your browser. The API must allow CORS.",
   proxy:
-    "Sent through the RestLab server. CORS doesn't apply, but localhost and private networks can't be reached.",
+    "Sent through the RestLab server. It can't reach localhost or private networks.",
 };
 
 const DESCRIPTIONS_WITHOUT_PROXY: typeof DESCRIPTIONS = {
-  browser: `${DESCRIPTIONS.browser} Backend proxy only works when you run RestLab yourself.`,
+  browser:
+    "Sent from your browser. Backend proxy only works when you run RestLab yourself.",
   proxy:
     "This site can't send through the proxy. Choose Browser-direct, or run RestLab yourself.",
 };
@@ -42,27 +42,36 @@ export function StrategySelect({ control, register }: StrategySelectProps) {
     : DESCRIPTIONS_WITHOUT_PROXY;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-      <Label htmlFor={selectId}>Send from</Label>
-      <NativeSelect
-        id={selectId}
-        aria-describedby={descriptionId}
-        {...register("strategy")}
-      >
-        {EXECUTION_STRATEGIES.map((value) => (
-          // Disabled, not left out: a template saved with the proxy must keep showing its strategy.
-          <NativeSelectOption
-            key={value}
-            value={value}
-            disabled={value === "proxy" && !proxyAvailable}
-          >
-            {STRATEGY_LABELS[value]}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-      <p id={descriptionId} className="text-muted-foreground">
-        {descriptions[strategy]}
-      </p>
+    <div className="@container w-full">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm @sm:flex-nowrap">
+        <Label htmlFor={selectId} className="shrink-0">
+          Send from
+        </Label>
+        <NativeSelect
+          id={selectId}
+          size="sm"
+          className="shrink-0 rounded-lg bg-background"
+          aria-describedby={descriptionId}
+          {...register("strategy")}
+        >
+          {EXECUTION_STRATEGIES.map((value) => (
+            // Disabled, not left out: a template saved with the proxy must keep showing its strategy.
+            <NativeSelectOption
+              key={value}
+              value={value}
+              disabled={value === "proxy" && !proxyAvailable}
+            >
+              {STRATEGY_LABELS[value]}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+        <p
+          id={descriptionId}
+          className="min-w-0 text-xs text-balance text-muted-foreground"
+        >
+          {descriptions[strategy]}
+        </p>
+      </div>
     </div>
   );
 }

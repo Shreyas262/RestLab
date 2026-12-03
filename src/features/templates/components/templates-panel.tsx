@@ -130,7 +130,7 @@ export function TemplatesPanel({
               className="size-6 text-muted-foreground"
             />
             <p className="text-balance text-muted-foreground">
-              No saved templates yet. Use Save next to Send.
+              No saved templates yet. Use Save in the request panel.
             </p>
           </div>
         )}

@@ -6,10 +6,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useEffectEvent } from "react";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 export const NOTICE_MS = 4000;
 
 export interface EditorNotice {
+  /** One word, because the title strip has little room. */
+  label: string;
+  /** The whole message, for assistive technology. */
   text: string;
 }
 
@@ -31,16 +36,14 @@ interface EditorSourceProps {
   /** Confirms that something was just put in the editor. A new object is a new notice. */
   notice: EditorNotice | null;
   onNoticeEnd: () => void;
-  saveError: string | null;
 }
 
-/** Says what is being edited, so replaced content never goes unnoticed. */
+/** Says in the title strip what is being edited, so replaced content never goes unnoticed. */
 export function EditorSource({
   content,
   edited,
   notice,
   onNoticeEnd,
-  saveError,
 }: EditorSourceProps) {
   const { label, icon: Icon } = SOURCES[content.kind];
   const endNotice = useEffectEvent(onNoticeEnd);
@@ -52,44 +55,57 @@ export function EditorSource({
   }, [notice]);
 
   return (
-    <div className="flex flex-col gap-1 text-sm">
-      <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <div className="flex min-w-0 items-center gap-2">
-          <Icon
-            aria-hidden="true"
-            className="size-4 shrink-0 text-muted-foreground"
-          />
-          <p className="min-w-0 break-words">
-            {content.kind === "new" ? (
-              <span className="font-medium">{label}</span>
-            ) : (
-              <>
-                <span className="text-muted-foreground">{label}</span>{" "}
-                <span className="font-medium">{content.name}</span>
-              </>
-            )}
-            {edited && (
-              <span>
-                {" "}
-                · {content.kind === "new" ? "Not saved" : "Modified"}
-              </span>
-            )}
-          </p>
-        </div>
-        <div aria-live="polite">
-          {notice && (
-            <p className="flex animate-in items-center gap-1.5 text-muted-foreground duration-200 fade-in-0 slide-in-from-right-2">
-              <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
-              {notice.text}
-            </p>
+    // Beside the title there is no room for it in a narrow pane, so it gets its own row.
+    <div className="order-last flex w-full min-w-0 items-center gap-2 @sm/card-header:order-none @sm/card-header:w-auto @sm/card-header:flex-1">
+      <Icon
+        aria-hidden="true"
+        className="size-3.5 shrink-0 text-muted-foreground"
+      />
+      <p className="flex min-w-0 text-muted-foreground">
+        {/* The name gives way first; whether it is saved must stay readable. */}
+        <span
+          className={cn(
+            "truncate",
+            // "Not saved" says enough, and the strip is short.
+            content.kind === "new" && edited && "sr-only",
           )}
-        </div>
+          title={content.kind === "new" ? undefined : content.name}
+        >
+          {content.kind === "new" ? (
+            label
+          ) : (
+            <>
+              <span className="sr-only">{label} </span>
+              {content.name}
+            </>
+          )}
+        </span>
+        {edited && (
+          <span className="shrink-0 whitespace-pre text-foreground">
+            {content.kind === "new" ? (
+              <>
+                <span className="sr-only"> · </span>Not saved
+              </>
+            ) : (
+              " · Modified"
+            )}
+          </span>
+        )}
+      </p>
+      <div aria-live="polite" className="shrink-0">
+        {notice && (
+          <Badge
+            asChild
+            className="animate-in duration-200 fade-in-0 zoom-in-90"
+          >
+            <p>
+              <CheckIcon aria-hidden="true" />
+              <span aria-hidden="true">{notice.label}</span>
+              <span className="sr-only">{notice.text}</span>
+            </p>
+          </Badge>
+        )}
       </div>
-      {saveError && (
-        <p role="alert" className="text-destructive">
-          {saveError}
-        </p>
-      )}
     </div>
   );
 }

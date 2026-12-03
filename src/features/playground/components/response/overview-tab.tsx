@@ -3,9 +3,8 @@ import { tokenizeJson } from "@/domain/response/json-tokens";
 import type { NormalizedResponse } from "@/domain/response/model";
 import { overviewValue } from "../../response-view";
 import { CodeBlock } from "./code-block";
-import { CopyButton } from "./copy-button";
+import { COPY_CORNER_CLASS, CopyButton } from "./copy-button";
 import { JsonView } from "./json-view";
-import { ResponseSummary } from "./response-summary";
 
 export function OverviewTab({ response }: { response: NormalizedResponse }) {
   const text = JSON.stringify(overviewValue(response), null, 2);
@@ -13,9 +12,8 @@ export function OverviewTab({ response }: { response: NormalizedResponse }) {
   const tokens = isWithinFormatLimit(text.length) ? tokenizeJson(text) : null;
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ResponseSummary response={response} />
+    <div className="flex flex-col gap-2 xl:min-h-0 xl:flex-1">
+      <div className={COPY_CORNER_CLASS}>
         <CopyButton text={text} />
       </div>
       {tokens ? (

@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowUpFromLineIcon, FilePlusIcon } from "lucide-react";
+import { ArrowUpFromLineIcon, PlusIcon } from "lucide-react";
 import { Suspense, useRef, useState, type KeyboardEvent } from "react";
 import { useForm, useFormState } from "react-hook-form";
 import { Panel } from "@/components/panel";
@@ -117,13 +117,13 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
   function loadRequest(
     request: RequestConfig,
     from: EditorOrigin,
-    message: string,
+    message: EditorNotice,
   ) {
     editorContent.current += 1;
     form.reset(request, KEEP_FIELDS);
     setOrigin(from);
     setOnlyCopy(false);
-    setNotice({ text: message });
+    setNotice(message);
     setSaveError(null);
     setActiveTab(request.body.type === "none" ? "params" : "body");
   }
@@ -136,13 +136,17 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
     loadRequest(
       api.sample,
       { kind: "sample", name: api.name },
-      "Sample loaded into the editor",
+      { label: "Loaded", text: "Sample loaded into the editor" },
     );
   }
 
   async function startNewRequest() {
     if (!(await confirmReplace("Starting a new request clears them."))) return;
-    loadRequest(DEFAULT_REQUEST, { kind: "new" }, "Started a new request");
+    loadRequest(
+      DEFAULT_REQUEST,
+      { kind: "new" },
+      { label: "Cleared", text: "Started a new request" },
+    );
     form.setFocus("url");
   }
 
@@ -153,9 +157,9 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
     if (reason === "deleted") setOnlyCopy(true);
   }
 
-  function sendWithShortcut(event: KeyboardEvent<HTMLFormElement>) {
+  function sendWithShortcut(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return;
-    // Dialogs opened from the form are elsewhere on the page, but React still passes their events up here.
+    // Dialogs opened from the panel are elsewhere on the page, but React still passes their events up here.
     if (!(event.target instanceof Node)) return;
     if (!event.currentTarget.contains(event.target)) return;
     // Otherwise the focused button would be pressed, or the form sent twice.
@@ -180,7 +184,7 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] xl:h-workspace xl:grid-rows-[minmax(0,1fr)] xl:items-stretch">
       <Suspense fallback={null}>
         <SampleLoader onLoad={(api) => void loadSample(api)} />
       </Suspense>
@@ -194,7 +198,7 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
           loadRequest(
             request,
             { kind: "template", id },
-            "Template loaded into the editor",
+            { label: "Loaded", text: "Template loaded into the editor" },
           )
         }
         onDetach={detachTemplate}
@@ -202,68 +206,91 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
       <SplitPane
         label="Request editor width"
         start={
-          <Panel
-            title="Request"
-            icon={ArrowUpFromLineIcon}
-            actions={
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => void startNewRequest()}
-              >
-                <FilePlusIcon aria-hidden="true" />
-                New request
-              </Button>
-            }
-          >
-            <form
-              aria-label="Request"
-              noValidate
-              onSubmit={(event) => void onSubmit(event)}
-              onKeyDown={sendWithShortcut}
-              className="flex flex-col gap-4"
-            >
-              <EditorSource
-                content={content}
-                edited={unsaved}
-                notice={notice}
-                onNoticeEnd={() => setNotice(null)}
-                saveError={saveError}
-              />
-              <RequestBar
-                control={form.control}
-                register={form.register}
-                executing={state.status === "executing"}
-                onCancel={cancel}
-                actions={
+          <div onKeyDown={sendWithShortcut} className="xl:h-full">
+            <Panel
+              title="Request"
+              icon={ArrowUpFromLineIcon}
+              titleNote={
+                <EditorSource
+                  content={content}
+                  edited={unsaved}
+                  notice={notice}
+                  onNoticeEnd={() => setNotice(null)}
+                />
+              }
+              actions={
+                <>
                   <TemplateSaveActions
                     templates={templates}
                     loadedId={loaded?.id ?? null}
                     beginSave={beginSave}
                     onError={setSaveError}
                   />
-                }
-              />
-              <StrategySelect control={form.control} register={form.register} />
-              {/* Focus moves to the first problem, but Enter in that field leaves focus where it is and nothing is read. */}
-              <div aria-live="assertive" className="sr-only">
-                {stillRefused && (
-                  <p key={refusedSend.attempt}>
-                    Request not sent. {refusedSend.problem}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-label="New request"
+                    title="New request"
+                    className="shadow-xs"
+                    onClick={() => void startNewRequest()}
+                  >
+                    <PlusIcon aria-hidden="true" />
+                    <span>
+                      New
+                      <span className="hidden @xl/card-header:inline">
+                        {" "}
+                        request
+                      </span>
+                    </span>
+                  </Button>
+                </>
+              }
+              footer={
+                <StrategySelect
+                  control={form.control}
+                  register={form.register}
+                />
+              }
+            >
+              <form
+                aria-label="Request"
+                noValidate
+                onSubmit={(event) => void onSubmit(event)}
+                className="flex flex-col gap-4 xl:min-h-0 xl:flex-1"
+              >
+                {saveError && (
+                  <p role="alert" className="text-destructive">
+                    {saveError}
                   </p>
                 )}
-              </div>
-              <FinalUrlPreview control={form.control} />
-              <RequestTabs
-                control={form.control}
-                register={form.register}
-                setValue={form.setValue}
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-              />
-            </form>
-          </Panel>
+                <div className="flex flex-col gap-2">
+                  <RequestBar
+                    control={form.control}
+                    register={form.register}
+                    executing={state.status === "executing"}
+                    onCancel={cancel}
+                  />
+                  <FinalUrlPreview control={form.control} />
+                </div>
+                {/* Focus moves to the first problem, but Enter in that field leaves focus where it is and nothing is read. */}
+                <div aria-live="assertive" className="sr-only">
+                  {stillRefused && (
+                    <p key={refusedSend.attempt}>
+                      Request not sent. {refusedSend.problem}
+                    </p>
+                  )}
+                </div>
+                <RequestTabs
+                  control={form.control}
+                  register={form.register}
+                  setValue={form.setValue}
+                  activeTab={activeTab}
+                  onTabChange={setActiveTab}
+                />
+              </form>
+            </Panel>
+          </div>
         }
         end={<ResponseInspector state={state} />}
       />

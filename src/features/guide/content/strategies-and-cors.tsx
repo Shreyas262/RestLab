@@ -9,9 +9,9 @@ export function StrategiesAndCors() {
     <>
       <p>
         An execution strategy is the route a request takes to the API. You
-        choose it with Send from, below the URL: Browser-direct, which is the
-        default, or Backend proxy. RestLab never switches strategy on its own,
-        not even after a failure.
+        choose it with Send from, at the bottom of the request panel:
+        Browser-direct, which is the default, or Backend proxy. RestLab never
+        switches strategy on its own, not even after a failure.
       </p>
 
       <h2>Browser-direct</h2>

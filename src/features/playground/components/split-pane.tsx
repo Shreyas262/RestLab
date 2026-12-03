@@ -78,9 +78,11 @@ export function SplitPane({ start, end, label }: SplitPaneProps) {
     <div
       ref={container}
       style={columns}
-      className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,var(--start))_auto_minmax(0,var(--end))] xl:gap-0"
+      className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,var(--start))_auto_minmax(0,var(--end))] xl:h-full xl:grid-rows-[minmax(0,1fr)] xl:gap-0"
     >
-      <div id={startId}>{start}</div>
+      <div id={startId} className="min-w-0">
+        {start}
+      </div>
       <div
         role="separator"
         tabIndex={0}
@@ -97,12 +99,11 @@ export function SplitPane({ start, end, label }: SplitPaneProps) {
         onDoubleClick={() => setShare(DEFAULT_SHARE)}
         onKeyDown={moveWithKey}
         // Its grip grows on focus instead of getting the global outline.
-        className="group hidden w-6 cursor-col-resize touch-none justify-center outline-none! select-none xl:flex"
+        className="group hidden w-6 cursor-col-resize touch-none items-center justify-center outline-none! select-none xl:flex"
       >
-        {/* Sticky, so the grip stays in view beside a long response. */}
-        <div className="sticky top-[35%] h-10 w-1 rounded-full bg-input transition-all group-hover:h-16 group-hover:bg-foreground group-focus-visible:h-16 group-focus-visible:w-1.5 group-focus-visible:bg-foreground group-active:bg-foreground" />
+        <div className="h-10 w-1 rounded-full bg-input transition-all group-hover:h-16 group-hover:bg-foreground group-focus-visible:h-16 group-focus-visible:w-1.5 group-focus-visible:bg-foreground group-active:bg-foreground" />
       </div>
-      <div>{end}</div>
+      <div className="min-w-0">{end}</div>
     </div>
   );
 }

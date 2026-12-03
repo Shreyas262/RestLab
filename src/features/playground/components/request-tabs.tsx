@@ -33,6 +33,11 @@ const TABS: Readonly<Record<RequestTab, { label: string; icon: LucideIcon }>> =
     body: { label: "Body", icon: BracesIcon },
   };
 
+// Many rows scroll by themselves, so Send stays in view. The padding keeps focus outlines from being cut off.
+// It is positioned, or Radix's hidden checkbox inputs would stick out and make the page scroll.
+const ROWS_CLASS =
+  "relative min-w-0 xl:-m-1 xl:min-h-0 xl:overflow-y-auto xl:p-1";
+
 /** Rows that will be sent. A header name is trimmed first, but a parameter can be a space. */
 function countInUse(
   rows: readonly KeyValueRow[],
@@ -82,10 +87,10 @@ export function RequestTabs({
 
   return (
     // Beside the list, the fields of a narrow pane would be too small to use, so there it stays on top.
-    <div className="@container">
+    <div className="@container xl:flex xl:min-h-48 xl:flex-1 xl:flex-col">
       <Tabs
         orientation="vertical"
-        className="flex-col gap-3 @sm:flex-row @sm:gap-4"
+        className="flex-col gap-3 @sm:flex-row @sm:gap-4 xl:min-h-0 xl:flex-1"
         value={activeTab}
         onValueChange={(value) => {
           if (isRequestTab(value)) onTabChange(value);
@@ -131,7 +136,7 @@ export function RequestTabs({
             );
           })}
         </TabsList>
-        <TabsContent value="params" className="min-w-0">
+        <TabsContent value="params" className={ROWS_CLASS}>
           <KeyValueRows
             name="params"
             noun="parameter"
@@ -139,10 +144,13 @@ export function RequestTabs({
             register={register}
           />
         </TabsContent>
-        <TabsContent value="headers" className="min-w-0">
+        <TabsContent value="headers" className={ROWS_CLASS}>
           <HeadersTab control={control} register={register} />
         </TabsContent>
-        <TabsContent value="body" className="min-w-0">
+        <TabsContent
+          value="body"
+          className="min-w-0 xl:flex xl:min-h-0 xl:flex-col"
+        >
           <BodyEditor
             control={control}
             register={register}

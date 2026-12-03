@@ -205,7 +205,7 @@ The response inspector provides three tabs.
 
 ### 7.1 Overview
 
-Displays the complete normalized response in one place: a short summary line (outcome, status, duration, size) followed by the whole normalized response as read-only, formatted JSON, including headers and body.
+Displays the complete normalized response in one place, as read-only, formatted JSON, including headers and body. The status line above the tabs is the summary.
 
 This is an application-level representation, not the native Fetch `Response` object. It answers "what exactly came back?"; the Body and Metadata tabs are focused views of parts of it.
 

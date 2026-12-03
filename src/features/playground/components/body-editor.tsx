@@ -20,7 +20,7 @@ import { formatJsonBody } from "@/domain/request/json-body";
 import type { BodyType, RequestConfig } from "@/domain/request/schema";
 
 const BODY_TYPE_LABELS: Readonly<Record<BodyType, string>> = {
-  none: "None",
+  none: "No body",
   json: "JSON",
   text: "Text",
 };
@@ -69,7 +69,7 @@ export function BodyEditor({ control, register, setValue }: BodyEditorProps) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 xl:min-h-0 xl:flex-1">
       {isGet && (
         <p className="text-muted-foreground">
           GET requests don&apos;t send a body. Anything entered here is kept for
@@ -77,8 +77,10 @@ export function BodyEditor({ control, register, setValue }: BodyEditorProps) {
         </p>
       )}
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={typeId}>Body type</Label>
+      <div className="flex items-center justify-between gap-2">
+        <Label htmlFor={typeId} className="sr-only">
+          Body type
+        </Label>
         {/* The DOM disabled attribute, not register's disabled option, which would drop the value on submit. */}
         <NativeSelect id={typeId} {...register("body.type")} disabled={isGet}>
           {Object.entries(BODY_TYPE_LABELS).map(([value, label]) => (
@@ -87,28 +89,23 @@ export function BodyEditor({ control, register, setValue }: BodyEditorProps) {
             </NativeSelectOption>
           ))}
         </NativeSelect>
+        {type === "json" && !isGet && (
+          <Button type="button" variant="outline" onClick={format}>
+            <WandSparklesIcon aria-hidden="true" />
+            Format JSON
+          </Button>
+        )}
       </div>
 
       {type !== "none" && (
-        <div className="flex flex-col gap-1.5">
-          <div className="flex min-h-7 items-center justify-between gap-2">
-            <Label htmlFor={contentId}>Body</Label>
-            {type === "json" && !isGet && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={format}
-              >
-                <WandSparklesIcon aria-hidden="true" />
-                Format JSON
-              </Button>
-            )}
-          </div>
+        <div className="flex flex-col gap-1.5 xl:min-h-0 xl:flex-1">
+          <Label htmlFor={contentId} className="sr-only">
+            Body
+          </Label>
           <Textarea
             id={contentId}
             spellCheck={false}
-            className="min-h-40 font-mono"
+            className="min-h-40 font-mono xl:min-h-24 xl:flex-1 xl:resize-none"
             aria-invalid={contentError ? true : undefined}
             aria-describedby={contentError ? errorId : undefined}
             {...register("body.content")}
@@ -120,11 +117,11 @@ export function BodyEditor({ control, register, setValue }: BodyEditorProps) {
             </p>
           )}
           {!isGet && (
-            <p className="text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               <code className="font-mono">
                 Content-Type: {CONTENT_TYPE_FOR_BODY[type]}
               </code>{" "}
-              is added unless you set a Content-Type header.
+              is added unless you set your own.
             </p>
           )}
         </div>

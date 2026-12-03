@@ -12,9 +12,9 @@ export function SavedTemplates() {
 
       <h2>Save a request</h2>
       <p>
-        Press Save next to Send. Saving never sends the request, and you can
-        save one that isn&apos;t finished yet. Give it a name and choose how to
-        store it:
+        Press Save at the top of the request panel. Saving never sends the
+        request, and you can save one that isn&apos;t finished yet. Give it a
+        name and choose how to store it:
       </p>
       <ul>
         <li>
@@ -37,16 +37,16 @@ export function SavedTemplates() {
         Select a template to load it into the editor. Loading doesn&apos;t send
         the request and doesn&apos;t clear the current response. If the editor
         has changes you haven&apos;t saved, RestLab asks before replacing them.
-        The line above the URL names the loaded template and adds “Modified”
-        once you change something.
+        The top of the request panel names the loaded template and adds
+        “Modified” once you change something.
       </p>
-      <Example label="The line above the URL after an edit">
-        Template: Users list · Modified
+      <Example label="The top of the request panel after an edit">
+        Users list · Modified
       </Example>
       <p>
-        Save then updates that template. Save as new keeps the original and
-        creates a copy. Each entry in the list also has Rename and Delete.
-        Delete asks you to confirm, and can&apos;t be undone.
+        Save then updates that template. Save as new, in the menu next to Save,
+        keeps the original and creates a copy. Each entry in the list also has
+        Rename and Delete. Delete asks you to confirm, and can&apos;t be undone.
       </p>
 
       <h2>Encrypted templates</h2>

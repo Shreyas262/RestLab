@@ -29,6 +29,8 @@ Users should be able to allocate space according to their current task.
 
 The split starts at 1280 px (ADR-034). The divider can be dragged, or focused and moved with the arrow keys, Home, and End; a double-click returns it to the middle. Each side keeps at least 30%. The position is not remembered after a reload.
 
+From 1280 px the panels for templates, request, and response all fill the height of the window, so request and response start at the same size. Long content scrolls inside its panel, and Send stays in view. The panels are never lower than 34rem; in a shorter window the page scrolls (ADR-043).
+
 The header and every page share one maximum width, 100rem (`max-w-page`), so their edges line up. Running text keeps a narrower reading width.
 
 A saved-templates panel sits to the left of the request editor as a narrow sidebar (16rem), always open. It appears from 1024 px, so between 1024 and 1280 px it stands beside the stacked editor and response.
@@ -39,7 +41,7 @@ Use a stacked layout instead of the desktop split. The saved-templates panel bec
 
 Ensure controls and response content remain usable without horizontal overflow.
 
-The request bar follows the width of its pane, not of the window: one row from 36rem, and below that the method and URL on one row with the buttons under them.
+The request bar follows the width of its pane, not of the window: method, URL, and Send on one row from 24rem, and below that Send under them in full width.
 
 ### Navigation
 
@@ -49,16 +51,20 @@ A slim header on every page holds the RestLab name with its mark, and links to t
 
 The request editor should contain:
 
-- URL input.
-- HTTP method selector.
-- A line above the URL that says what the editor holds (below, Unsaved edits).
-- New request button in the panel's title strip.
-- Send button, which becomes Cancel while a request is executing. Ctrl+Enter (or ⌘+Enter) sends from anywhere in the editor, but not from a dialog.
-- Save button next to Send (§3, Saved templates).
-- Execution strategy selector, labelled "Send from", on its own line below the request bar: Browser-direct (default, ADR-020) or Backend proxy. A short description next to it says what the selected strategy means. Where the proxy is off (ADR-039), Backend proxy is a disabled option, and the description says that it only works when you run RestLab yourself.
-- A read-only preview of the final URL, including enabled query parameters.
+In the title strip:
+
+- What the editor holds (below, Unsaved edits).
+- Save button, with a menu for Save as new once a template is loaded (Saved templates).
+- New request button, outlined. It reads "New" when there is little room.
+
+In the panel:
+
+- HTTP method selector and URL input.
+- Send button next to the URL, which becomes Cancel while a request is executing. Ctrl+Enter (or ⌘+Enter) sends from anywhere in the editor, but not from a dialog.
+- The final URL, as a slim line that appears only when it differs from the typed one, for example because of query parameters or encoding.
+- Execution strategy selector, labelled "Send from", in a strip at the bottom of the panel: Browser-direct (default, ADR-020) or Backend proxy. A short description next to it says what the selected strategy means. Where the proxy is off (ADR-039), Backend proxy is a disabled option, and the description says that it only works when you run RestLab yourself.
 - Tabs for Params, Headers, and Body, in a list on the left with the content beside it. In a pane whose content is narrower than 24rem, as on phones, the tabs stay on top, because the fields beside them would be too small. All four arrow keys move between them in both layouts. Params and Headers show how many rows will be sent.
-- Format JSON button for a JSON body. It changes only white space. Invalid JSON shows its error under the field, which gets focus, until the next edit.
+- On the Body tab, the body type and a Format JSON button share one row, and the editor takes the rest of the panel. The button is there for a JSON body. It changes only white space. Invalid JSON shows its error under the field, which gets focus, until the next edit.
 
 Support:
 
@@ -80,8 +86,8 @@ Support:
 
 ### Unsaved edits
 
-- **Line above the URL.** "New request", "Template: Users list", or "Sample: httpbin". Changes add "· Not saved" to a new request and "· Modified" to the others. Template save errors appear on this line.
-- **Confirmation.** Loading a template or sample, or starting a new request, shows a short notice beside the line, such as "Template loaded into the editor", also when the editor was empty. It is announced politely and goes away after 4 seconds.
+- **In the title strip.** "New request", or the name of the template or sample with its icon. Changes turn "New request" into "Not saved" and add "· Modified" to a name. A long name is cut off, never the state. Assistive technology also hears "Template:" or "Sample:". In a narrow pane this takes its own row. Template save errors appear at the top of the panel.
+- **Confirmation.** Loading a template or sample, or starting a new request, shows a small badge beside it, "Loaded" or "Cleared", also when the editor was empty. It is announced politely in full, such as "Template loaded into the editor", and goes away after 4 seconds.
 - **Question.** If there are unsaved changes, "Replace your unsaved edits?" comes first, with "Keep my edits" and "Replace". Escape keeps them. For a locked template it comes before the passphrase. Content whose template was deleted counts as unsaved.
 - **Focus.** After Replace for a new request, focus moves to the URL. Otherwise it returns to where it was.
 - **Leaving.** While the playground is open with unsaved changes, the browser asks before a reload, a closed tab, or another site. Moving between RestLab's pages keeps the editor and does not ask (ADR-042).
@@ -90,7 +96,7 @@ Support:
 
 Templates are the user's own saved requests (ADR-026). Behavior:
 
-- **Save.** Save sits next to Send and never sends the request. On a new request it opens a dialog that asks for a name and a storage choice. On a loaded template it updates the template at once (an encrypted one is re-encrypted with its unlocked key), and a "Save as new" button next to it opens the dialog.
+- **Save.** Save sits in the title strip of the request panel and never sends the request. On a new request it opens a dialog that asks for a name and a storage choice. On a loaded template it updates the template at once (an encrypted one is re-encrypted with its unlocked key), and "Save as new" in the menu next to it opens the dialog.
 - **Storage choice** in the save dialog, with no default selected:
   - "Encrypt with a passphrase": passphrase and confirmation fields, at least 8 characters, and the note that a forgotten passphrase cannot be recovered and that the name stays readable.
   - "Save without encryption": the warning "Saved in this browser as plain text. Anyone or anything with access to this browser profile can read it, including tokens in headers."
@@ -98,7 +104,7 @@ Templates are the user's own saved requests (ADR-026). Behavior:
 - **Load.** Selecting a plain or unlocked template fills the editor, after the question above if there are unsaved changes, and opens the Body tab if the request has a body, otherwise Params. A locked template asks for its passphrase first. A wrong passphrase shows "The passphrase is wrong, or the template data is damaged." next to the field. Loading never sends the request and does not clear the current response.
 - **Lock.** Lock forgets the key. A reload locks every template. Locking the loaded template detaches the editor from it: the editor keeps its content, and Save then creates a new template.
 - **Rename and delete.** Rename edits the name in place. Delete asks for confirmation and names the template.
-- **Errors.** A taken name appears under the name field in the save dialog. Other storage messages (unavailable, page not on HTTPS, full, limit of 50, not found) appear in the panel or on the line above the URL, near the action that caused them. Damaged records are counted, with a "Delete damaged records" action.
+- **Errors.** A taken name appears under the name field in the save dialog. Other storage messages (unavailable, page not on HTTPS, full, limit of 50, not found) appear in the templates panel or at the top of the request panel, near the action that caused them. Damaged records are counted, with a "Delete damaged records" action.
 - **Focus.** After a rename, focus returns to that entry's Rename button. After a delete, also of damaged records, it moves to the panel heading. After Lock, it moves to that template.
 - Dialogs trap focus, close on Escape, and return focus to the control that opened them.
 
@@ -106,13 +112,15 @@ Templates are the user's own saved requests (ADR-026). Behavior:
 
 Above the tabs, a short status line states the outcome in words (for example "Success: 200 OK · 12 ms · 1.2 KB", "HTTP error: 404 Not Found · …", "Request failed: … (TIMEOUT)", "Request cancelled."). Only this line, with a processing error or a strategy hint (§3) when there is one, is a live region, so a large body is never read aloud.
 
-While a request runs, a spinner and "Sending request…" stand next to the panel title. The last response stays in place, dimmed, with a "Previous response" badge in the title strip, so the page does not jump and the scroll position is kept. The new outcome replaces it, also when it is a failure. After Cancel it stays, no longer dimmed, below "Request cancelled." Without an earlier response a placeholder is shown (ADR-041).
+While a request runs, a spinner and "Sending request…" stand next to the panel title. The last response stays in place, in greyscale so it stays readable, with a "Previous response" badge in the title strip, so the page does not jump and the scroll position is kept. The new outcome replaces it, also when it is a failure. After Cancel it stays, in color again, below "Request cancelled." Without an earlier response a placeholder is shown (ADR-041).
+
+Before the first Send, the prompt and the sample requests stand in the middle of the panel. The body, like the Overview, fills the panel, and the copy button sits beside the tabs.
 
 Provide three tabs. Body is selected first, and the selected tab is kept when a new response arrives:
 
 ### Overview
 
-A one-line summary (outcome, status, duration, size) followed by the complete normalized response as read-only, formatted JSON (`SYSTEM_DESIGN.md` §7.1). `parsedBody` is left out, because it duplicates `rawBody` and stringifying it would lose digits (ADR-025); image data is replaced by a short placeholder. Copy button for the JSON.
+The complete normalized response as read-only, formatted JSON (`SYSTEM_DESIGN.md` §7.1). `parsedBody` is left out, because it duplicates `rawBody` and stringifying it would lose digits (ADR-025); image data is replaced by a short placeholder. Copy button for the JSON.
 
 ### Body
 

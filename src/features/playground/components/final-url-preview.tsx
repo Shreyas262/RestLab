@@ -1,4 +1,4 @@
-import { LinkIcon } from "lucide-react";
+import { CornerDownRightIcon } from "lucide-react";
 import { useWatch, type Control } from "react-hook-form";
 import { buildFinalUrl } from "@/domain/request/build-url";
 import type { RequestConfig } from "@/domain/request/schema";
@@ -7,26 +7,26 @@ interface FinalUrlPreviewProps {
   control: Control<RequestConfig>;
 }
 
+/** The address that will be requested, shown only when it differs from the one in the URL field. */
 export function FinalUrlPreview({ control }: FinalUrlPreviewProps) {
   const [url, params] = useWatch({ control, name: ["url", "params"] });
   const finalUrl = buildFinalUrl(url, params);
+  const typed = url.trim();
+  // A bare host gets a slash, which is not worth a line.
+  if (finalUrl === null || finalUrl === typed || finalUrl === `${typed}/`) {
+    return null;
+  }
 
   return (
-    <div className="flex min-w-0 gap-2 rounded-lg border border-dashed bg-muted/50 px-3 py-2 text-sm">
-      <LinkIcon
+    <p className="flex min-w-0 gap-1.5 text-xs text-muted-foreground">
+      <CornerDownRightIcon
         aria-hidden="true"
-        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+        className="mt-px size-3.5 shrink-0"
       />
-      <p className="min-w-0">
-        <span className="text-muted-foreground">Final URL: </span>
-        {finalUrl === null ? (
-          <span className="text-muted-foreground">
-            Enter a valid URL to see the final request URL.
-          </span>
-        ) : (
-          <code className="font-mono break-all">{finalUrl}</code>
-        )}
-      </p>
-    </div>
+      <span className="min-w-0">
+        Final URL:{" "}
+        <code className="font-mono break-all text-foreground">{finalUrl}</code>
+      </span>
+    </p>
   );
 }

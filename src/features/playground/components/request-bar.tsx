@@ -1,5 +1,5 @@
 import { SendIcon, XIcon } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 import {
   useFormState,
   type Control,
@@ -19,8 +19,6 @@ interface RequestBarProps {
   register: UseFormRegister<RequestConfig>;
   executing: boolean;
   onCancel: () => void;
-  /** Extra buttons after Send, such as the template Save actions. */
-  actions?: ReactNode;
 }
 
 export function RequestBar({
@@ -28,7 +26,6 @@ export function RequestBar({
   register,
   executing,
   onCancel,
-  actions,
 }: RequestBarProps) {
   const id = useId();
   const methodId = `${id}-method`;
@@ -41,7 +38,7 @@ export function RequestBar({
   return (
     // Sized by the width of its pane, not of the window, because the divider changes it.
     <div className="@container">
-      <div className="flex flex-col gap-2 @xl:flex-row @xl:items-start">
+      <div className="flex flex-col gap-2 @sm:flex-row @sm:items-start">
         <div className="flex min-w-0 flex-1 items-start gap-2">
           <div>
             <Label htmlFor={methodId} className="sr-only">
@@ -49,7 +46,7 @@ export function RequestBar({
             </Label>
             <NativeSelect
               id={methodId}
-              className="font-mono font-semibold"
+              className="font-mono font-semibold [&>select]:h-10"
               {...register("method")}
             >
               {HTTP_METHODS.map((method) => (
@@ -70,7 +67,7 @@ export function RequestBar({
               autoComplete="off"
               spellCheck={false}
               placeholder="https://api.example.com/items"
-              className="font-mono"
+              className="h-10 font-mono"
               aria-invalid={urlError ? true : undefined}
               aria-describedby={urlError ? urlErrorId : undefined}
               {...register("url")}
@@ -83,13 +80,14 @@ export function RequestBar({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex">
           {/* One element for both actions keeps keyboard focus in place when the label changes. */}
           {executing ? (
             <Button
               key="action"
               type="button"
               variant="outline"
+              className="h-10 w-full px-4 @sm:w-24"
               onClick={(event) => {
                 // Stops the click from submitting the form if the button re-renders as Send before activation.
                 event.preventDefault();
@@ -103,7 +101,7 @@ export function RequestBar({
             <Button
               key="action"
               type="submit"
-              className="group"
+              className="group h-10 w-full px-4 @sm:w-24"
               aria-keyshortcuts="Control+Enter Meta+Enter"
               title="Send (Ctrl+Enter, or ⌘+Enter on a Mac)"
             >
@@ -114,7 +112,6 @@ export function RequestBar({
               Send
             </Button>
           )}
-          {actions}
         </div>
       </div>
     </div>

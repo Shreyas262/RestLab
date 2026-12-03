@@ -1,7 +1,7 @@
 import type { NormalizedResponse } from "@/domain/response/model";
 import { bodyView, formatBytes } from "../../response-view";
 import { CodeBlock } from "./code-block";
-import { CopyButton } from "./copy-button";
+import { COPY_CORNER_CLASS, CopyButton } from "./copy-button";
 import { ImagePreview } from "./image-preview";
 import { JsonView } from "./json-view";
 
@@ -11,14 +11,14 @@ export function BodyTab({ response }: { response: NormalizedResponse }) {
   switch (view.kind) {
     case "json":
       return (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 xl:min-h-0 xl:flex-1">
           <Toolbar text={view.text} />
           <JsonView label="Response body" tokens={view.tokens} />
         </div>
       );
     case "text":
       return (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 xl:min-h-0 xl:flex-1">
           {view.note && (
             <p>
               <span className="font-medium">Note:</span> {view.note}
@@ -53,7 +53,7 @@ export function BodyTab({ response }: { response: NormalizedResponse }) {
 
 function Toolbar({ text }: { text: string }) {
   return (
-    <div className="flex justify-end">
+    <div className={COPY_CORNER_CLASS}>
       <CopyButton text={text} />
     </div>
   );

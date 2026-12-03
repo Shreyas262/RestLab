@@ -5,6 +5,7 @@ import {
   CircleXIcon,
   InfoIcon,
   LayoutListIcon,
+  SendIcon,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -33,6 +34,8 @@ const TABS: Readonly<Record<ResponseTab, { label: string; icon: LucideIcon }>> =
     body: { label: "Body", icon: BracesIcon },
     metadata: { label: "Metadata", icon: InfoIcon },
   };
+
+const FILL_CLASS = "xl:flex xl:min-h-0 xl:flex-col";
 
 const linkClass =
   "rounded-sm text-foreground underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
@@ -80,15 +83,28 @@ export function ResponseInspector({ state }: ResponseInspectorProps) {
         previous && <Badge variant="outline">Previous response</Badge>
       }
     >
-      <div className="@container flex min-w-0 flex-col gap-4">
+      <div className="@container flex min-w-0 flex-col gap-4 xl:min-h-0 xl:flex-1">
         <div
           role="status"
-          className={cn("flex flex-col gap-2", executing && "sr-only")}
+          className={cn(
+            "flex flex-col gap-2",
+            executing && "sr-only",
+            state.status === "idle" &&
+              "items-center pt-4 text-center xl:mt-auto",
+          )}
         >
           {state.status === "idle" && (
-            <p className="text-muted-foreground">
-              Send a request to see the response.
-            </p>
+            <>
+              <span className="flex size-11 items-center justify-center rounded-xl border bg-muted">
+                <SendIcon
+                  aria-hidden="true"
+                  className="size-5 text-muted-foreground"
+                />
+              </span>
+              <p className="text-base font-medium">
+                Send a request to see the response.
+              </p>
+            </>
           )}
           {executing && <p>Sending request…</p>}
           {current && (
@@ -117,7 +133,7 @@ export function ResponseInspector({ state }: ResponseInspectorProps) {
         {state.status === "idle" && (
           <>
             <SampleLinks />
-            <p className="text-muted-foreground">
+            <p className="pb-4 text-center text-muted-foreground xl:mb-auto">
               New here?{" "}
               <Link href={GUIDE_PATH} className={linkClass}>
                 Read the guide
@@ -142,14 +158,14 @@ export function ResponseInspector({ state }: ResponseInspectorProps) {
         {shown && (
           <div
             className={cn(
-              "flex min-w-0 flex-col gap-4 transition-opacity",
-              // The delay keeps a fast request from flickering.
-              executing && "opacity-60 delay-150",
+              "flex min-w-0 flex-col gap-4 transition-[filter] xl:min-h-0 xl:flex-1",
+              // Grey instead of faded, so it stays readable. The delay keeps a fast request from flickering.
+              executing && "grayscale delay-150",
             )}
           >
             {!current && <ResponseSummary response={shown.response} />}
             <Tabs
-              className="animate-in gap-3 duration-300 fade-in-0 slide-in-from-bottom-1"
+              className="relative animate-in gap-3 duration-300 fade-in-0 slide-in-from-bottom-1 xl:min-h-0 xl:flex-1"
               value={tab}
               onValueChange={(value) => {
                 if (isResponseTab(value)) setTab(value);
@@ -166,13 +182,16 @@ export function ResponseInspector({ state }: ResponseInspectorProps) {
                   );
                 })}
               </TabsList>
-              <TabsContent value="overview">
+              <TabsContent value="overview" className={FILL_CLASS}>
                 <OverviewTab response={shown.response} />
               </TabsContent>
-              <TabsContent value="body">
+              <TabsContent value="body" className={FILL_CLASS}>
                 <BodyTab response={shown.response} />
               </TabsContent>
-              <TabsContent value="metadata">
+              <TabsContent
+                value="metadata"
+                className="relative xl:min-h-40 xl:overflow-y-auto"
+              >
                 <MetadataTab response={shown.response} />
               </TabsContent>
             </Tabs>

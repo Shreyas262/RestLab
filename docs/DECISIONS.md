@@ -74,6 +74,7 @@ Template:
 | 040 | Black and white look with panels, and a theme menu           | Accepted |
 | 041 | Ask before replacing edits, and keep the last response       | Accepted |
 | 042 | The browser asks before unsaved edits are left behind        | Accepted |
+| 043 | Panels fill the window, with a compact request panel         | Accepted |
 
 ## 4. Records
 
@@ -490,6 +491,15 @@ Template:
 - Decision: While the editor has unsaved changes, as defined in ADR-041, the playground cancels the `beforeunload` event (`hooks/use-leave-warning.ts`). The listener exists only then.
 - Consequences: The browser decides on the wording, and may skip the question when the user has not touched the page. Moving between RestLab's pages keeps the editor and does not ask. React removes the listener while another RestLab page is shown, so a reload or a closed tab there still discards the edits.
 - Alternatives considered: A listener in the root layout, which would cover the other pages too (it needs shared state outside the playground for a rare case); no warning, as before.
+
+## ADR-043: Panels fill the window, with a compact request panel
+
+- Status: Accepted
+- Date: 2026-12-03
+- Context: Request and response had different heights that changed with their content. In the request panel, five rows of controls came before the parameters, headers, and body, which started 254 px down at a window width of 1440 px. The project owner found it cluttered, and the New request button did not look like a button.
+- Decision: From 1280 px, where the panels are side by side, all three fill the window below the header (`h-workspace` in `globals.css`, at least 34rem), and their content scrolls inside. Stacked, they keep their natural height. Save, New request, and what the editor holds move to the title strip, Send joins the URL, "Save as new" moves to a menu next to Save, and the strategy selector moves to a footer strip. The final URL appears only when it differs from the typed one. `Panel` got the slots for this.
+- Consequences: The tabs start 56 px down. Send stays in view with any number of rows. The strip is short, so long names are cut off. The final URL line moves the tabs down a little when it appears. "Save as new" takes one more click. The dialog for it opens only after the menu has closed, so that focus can return to the menu button.
+- Alternatives considered: Equal heights that follow the taller panel (both would still jump with every response); a tab for the strategy (a choice that decides whether a request can work should stay visible); always showing the final URL (it mostly repeated the URL).
 
 ## 5. Open Decisions Register
 
