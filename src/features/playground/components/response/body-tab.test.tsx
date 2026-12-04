@@ -6,12 +6,18 @@ import { FORMAT_LIMIT_BYTES } from "@/domain/response/display";
 import { makeResponse } from "@/test/fixtures/responses";
 import { BodyTab } from "./body-tab";
 
+const NO_SEARCH = {
+  search: { open: false, query: "" },
+  onSearchChange: () => {},
+};
+
 const body = () => screen.getByLabelText("Response body");
 
 describe("BodyTab (FR-05, FR-06, NFR-04, NFR-05)", () => {
   test("formats and highlights JSON, keeping values as received", () => {
     render(
       <BodyTab
+        {...NO_SEARCH}
         response={makeResponse({
           bodyClass: "json",
           rawBody: '{"id":12345678901234567890,"ok":true}',
@@ -31,9 +37,35 @@ describe("BodyTab (FR-05, FR-06, NFR-04, NFR-05)", () => {
     );
   });
 
+  test("another number of JSON tokens replaces the content at once and keeps the scroll position (NFR-03)", () => {
+    const json = (rawBody: string) => (
+      <BodyTab
+        {...NO_SEARCH}
+        response={makeResponse({
+          bodyClass: "json",
+          rawBody,
+          parsedBody: JSON.parse(rawBody) as unknown,
+          sizeBytes: rawBody.length,
+        })}
+      />
+    );
+    const { rerender } = render(json("[1]"));
+    const scroller = body();
+    const content = scroller.firstElementChild;
+    scroller.scrollTop = 40;
+
+    rerender(json("[1,2,3]"));
+
+    expect(body()).toBe(scroller);
+    expect(scroller.scrollTop).toBe(40);
+    expect(scroller.firstElementChild).not.toBe(content);
+    expect(scroller.textContent).toBe("[\n  1,\n  2,\n  3\n]");
+  });
+
   test("the body is a named region that the keyboard can reach and scroll (NFR-06)", () => {
     render(
       <BodyTab
+        {...NO_SEARCH}
         response={makeResponse({ bodyClass: "text", rawBody: "hello" })}
       />,
     );
@@ -46,6 +78,7 @@ describe("BodyTab (FR-05, FR-06, NFR-04, NFR-05)", () => {
   test("shows JSON above the display limit as plain text with a note", () => {
     render(
       <BodyTab
+        {...NO_SEARCH}
         response={makeResponse({
           bodyClass: "json",
           rawBody: '{"a":1}',
@@ -64,6 +97,7 @@ describe("BodyTab (FR-05, FR-06, NFR-04, NFR-05)", () => {
     const error = createProcessingError("JSON_PARSE_ERROR");
     render(
       <BodyTab
+        {...NO_SEARCH}
         response={makeResponse({
           bodyClass: "json",
           rawBody: '{"a":',
@@ -81,6 +115,7 @@ describe("BodyTab (FR-05, FR-06, NFR-04, NFR-05)", () => {
     const html = '<img src="x" onerror="alert(1)"><b>bold</b>';
     render(
       <BodyTab
+        {...NO_SEARCH}
         response={makeResponse({
           bodyClass: "text",
           contentType: "text/html",
@@ -95,7 +130,12 @@ describe("BodyTab (FR-05, FR-06, NFR-04, NFR-05)", () => {
   });
 
   test("shows an explicit empty state", () => {
-    render(<BodyTab response={makeResponse({ bodyClass: "empty" })} />);
+    render(
+      <BodyTab
+        {...NO_SEARCH}
+        response={makeResponse({ bodyClass: "empty" })}
+      />,
+    );
 
     expect(screen.getByText("The response has no body.")).toBeDefined();
     expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
@@ -104,6 +144,7 @@ describe("BodyTab (FR-05, FR-06, NFR-04, NFR-05)", () => {
   test("does not display binary content", () => {
     render(
       <BodyTab
+        {...NO_SEARCH}
         response={makeResponse({
           bodyClass: "binary",
           contentType: "application/zip",
@@ -121,6 +162,7 @@ describe("BodyTab (FR-05, FR-06, NFR-04, NFR-05)", () => {
     const error = createProcessingError("DECODE_ERROR");
     render(
       <BodyTab
+        {...NO_SEARCH}
         response={makeResponse({
           bodyClass: "text",
           processingError: error,
@@ -136,6 +178,7 @@ describe("BodyTab (FR-05, FR-06, NFR-04, NFR-05)", () => {
     const user = userEvent.setup();
     render(
       <BodyTab
+        {...NO_SEARCH}
         response={makeResponse({
           bodyClass: "json",
           rawBody: '{"a":[1]}',

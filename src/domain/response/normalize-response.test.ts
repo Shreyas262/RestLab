@@ -145,6 +145,7 @@ describe("normalizeResponse (FR-05, FR-06, NFR-04)", () => {
     expect(response.bodyClass).toBe("json");
     expect(response).not.toHaveProperty("rawBody");
     expect(response).not.toHaveProperty("parsedBody");
+    expect(base64ToBytes(response.bodyBase64 ?? "")).toEqual(utf8("{}"));
     expect(response.processingError).toEqual(
       createProcessingError("DECODE_ERROR"),
     );
@@ -173,19 +174,23 @@ describe("normalizeResponse (FR-05, FR-06, NFR-04)", () => {
     expect(response).not.toHaveProperty("processingError");
   });
 
-  test("does not decode binary types", () => {
-    const response = normalizeResponse(
-      received({
-        headers: [["content-type", "application/octet-stream"]],
-        bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
-      }),
-    );
-    expect(response.bodyClass).toBe("binary");
-    expect(response.sizeBytes).toBe(4);
-    expect(response).not.toHaveProperty("rawBody");
-    expect(response).not.toHaveProperty("imageBase64");
-    expect(response).not.toHaveProperty("processingError");
-  });
+  test.each(["application/octet-stream", null])(
+    "keeps binary bytes without decoding them (%s)",
+    (type) => {
+      const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+      const response = normalizeResponse(
+        received({
+          headers: type === null ? [] : [["content-type", type]],
+          bytes,
+        }),
+      );
+      expect(response.bodyClass).toBe("binary");
+      expect(response.sizeBytes).toBe(4);
+      expect(response).not.toHaveProperty("rawBody");
+      expect(base64ToBytes(response.bodyBase64 ?? "")).toEqual(bytes);
+      expect(response).not.toHaveProperty("processingError");
+    },
+  );
 
   test("keeps image bytes as base64 without decoding them as text", () => {
     const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]);
@@ -194,8 +199,8 @@ describe("normalizeResponse (FR-05, FR-06, NFR-04)", () => {
     );
     expect(response.bodyClass).toBe("image");
     expect(response.sizeBytes).toBe(6);
-    expect(response.imageBase64).toBeDefined();
-    expect(base64ToBytes(response.imageBase64 ?? "")).toEqual(bytes);
+    expect(response.bodyBase64).toBeDefined();
+    expect(base64ToBytes(response.bodyBase64 ?? "")).toEqual(bytes);
     expect(response).not.toHaveProperty("rawBody");
     expect(response).not.toHaveProperty("processingError");
   });
@@ -210,7 +215,7 @@ describe("normalizeResponse (FR-05, FR-06, NFR-04)", () => {
     );
     expect(response.bodyClass).toBe("text");
     expect(response.rawBody).toBe(svg);
-    expect(response).not.toHaveProperty("imageBase64");
+    expect(response).not.toHaveProperty("bodyBase64");
   });
 
   test("classifies an empty image body as empty", () => {
@@ -218,7 +223,7 @@ describe("normalizeResponse (FR-05, FR-06, NFR-04)", () => {
       received({ headers: [["content-type", "image/png"]] }),
     );
     expect(response.bodyClass).toBe("empty");
-    expect(response).not.toHaveProperty("imageBase64");
+    expect(response).not.toHaveProperty("bodyBase64");
   });
 
   test("classifies a zero-length body as empty whatever the content type says", () => {

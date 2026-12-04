@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { FailureResult } from "@/execution/contract/result";
 import { GUIDE_PATH, guideHref } from "@/features/guide/guide-topics";
 import { cn } from "@/lib/utils";
+import type { BodySearchState } from "../../hooks/use-body-search";
 import type { ExecutionState } from "../../hooks/use-execution";
 import { failureHint } from "../../response-view";
 import { BodyTab } from "./body-tab";
@@ -55,6 +56,10 @@ interface ResponseInspectorProps {
  */
 export function ResponseInspector({ state }: ResponseInspectorProps) {
   const [tab, setTab] = useState<ResponseTab>("body");
+  const [search, setSearch] = useState<BodySearchState>({
+    open: false,
+    query: "",
+  });
   const executing = state.status === "executing";
   const result = state.status === "completed" ? state.result : null;
   const current = result?.kind === "response" ? result : undefined;
@@ -176,7 +181,7 @@ export function ResponseInspector({ state }: ResponseInspectorProps) {
                   const { label, icon: Icon } = TABS[value];
                   return (
                     <TabsTrigger key={value} value={value} className="px-2.5">
-                      <Icon aria-hidden="true" className="hidden @sm:block" />
+                      <Icon aria-hidden="true" className="hidden @lg:block" />
                       {label}
                     </TabsTrigger>
                   );
@@ -186,7 +191,11 @@ export function ResponseInspector({ state }: ResponseInspectorProps) {
                 <OverviewTab response={shown.response} />
               </TabsContent>
               <TabsContent value="body" className={FILL_CLASS}>
-                <BodyTab response={shown.response} />
+                <BodyTab
+                  response={shown.response}
+                  search={search}
+                  onSearchChange={setSearch}
+                />
               </TabsContent>
               <TabsContent
                 value="metadata"

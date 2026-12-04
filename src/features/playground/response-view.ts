@@ -11,6 +11,7 @@ import {
 } from "@/domain/response/json-tokens";
 import type { NormalizedResponse } from "@/domain/response/model";
 import type { FailureResult } from "@/execution/contract/result";
+import { LARGE_FILE_MAX_BYTES, MAX_RESPONSE_BYTES } from "@/execution/limits";
 import { isProxyAvailable } from "@/execution/proxy-availability";
 
 export function formatBytes(bytes: number): string {
@@ -81,6 +82,13 @@ export function failureHint({
   if (failure.code === "DESTINATION_BLOCKED" && strategy === "proxy") {
     return "The proxy only reaches public addresses on ports 80 and 443. To call an API on localhost, a private network, or another port, send from Browser-direct.";
   }
+  if (failure.code === "RESPONSE_TOO_LARGE") {
+    const limit = formatBytes(MAX_RESPONSE_BYTES);
+    const largeFileLimit = formatBytes(LARGE_FILE_MAX_BYTES);
+    return strategy === "proxy"
+      ? `The proxy reads up to ${limit}. For a PDF or ZIP file, Browser-direct reads up to ${largeFileLimit}, if the API allows requests from web pages.`
+      : `RestLab reads up to ${limit}, or ${largeFileLimit} for a PDF or ZIP file.`;
+  }
   if (failure.code === "RATE_LIMITED") {
     return "All visitors share the proxy's limit. Wait a minute and try again, or send from Browser-direct.";
   }
@@ -108,11 +116,11 @@ export function bodyView(response: NormalizedResponse): BodyView {
     case "binary":
       return { kind: "binary" };
     case "image":
-      return response.imageBase64 === undefined
+      return response.bodyBase64 === undefined
         ? { kind: "binary" }
         : {
             kind: "image",
-            base64: response.imageBase64,
+            base64: response.bodyBase64,
             mimeType: parseContentType(response.contentType)?.essence ?? "",
           };
     case "json":
@@ -153,7 +161,7 @@ function textualBodyView(response: NormalizedResponse): BodyView {
 /**
  * The normalized response as the Overview tab shows it. `parsedBody` is left out:
  * it duplicates `rawBody`, and stringifying it would lose digits (ADR-025).
- * Image data is replaced by a short placeholder so megabytes of base64 never reach the page.
+ * Base64 data is replaced by a short placeholder so megabytes of it never reach the page.
  */
 export function overviewValue(
   response: NormalizedResponse,
@@ -162,10 +170,10 @@ export function overviewValue(
     Object.entries(response)
       .filter(([key]) => key !== "parsedBody")
       .map(([key, value]) =>
-        key === "imageBase64" && typeof value === "string"
+        key === "bodyBase64" && typeof value === "string"
           ? [
               key,
-              `<${formatBytes(value.length)} of base64 image data, shown in the Body tab>`,
+              `<${formatBytes(value.length)} of base64 data, see the Body tab>`,
             ]
           : [key, value],
       ),

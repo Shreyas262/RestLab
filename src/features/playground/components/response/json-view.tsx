@@ -1,5 +1,7 @@
+import type { Ref } from "react";
 import type { JsonToken, JsonTokenType } from "@/domain/response/json-tokens";
 import { CodeBlock } from "./code-block";
+import { TextPieces } from "./text-pieces";
 
 const TOKEN_CLASSES: Readonly<Record<JsonTokenType, string | undefined>> = {
   key: "text-sky-700 dark:text-sky-300",
@@ -14,12 +16,19 @@ const TOKEN_CLASSES: Readonly<Record<JsonTokenType, string | undefined>> = {
 interface JsonViewProps {
   label: string;
   tokens: readonly JsonToken[];
+  ref?: Ref<HTMLPreElement>;
+  className?: string;
 }
 
 /** Highlighted JSON as React text nodes; never HTML (ADR-015). */
-export function JsonView({ label, tokens }: JsonViewProps) {
+export function JsonView({ label, tokens, ref, className }: JsonViewProps) {
   return (
-    <CodeBlock label={label}>
+    <CodeBlock
+      ref={ref}
+      label={label}
+      className={className}
+      partCount={tokens.length}
+    >
       {tokens.map((token, index) =>
         token.type === "whitespace" ? (
           token.text
@@ -29,7 +38,7 @@ export function JsonView({ label, tokens }: JsonViewProps) {
             data-token={token.type}
             className={TOKEN_CLASSES[token.type]}
           >
-            {token.text}
+            <TextPieces text={token.text} />
           </span>
         ),
       )}

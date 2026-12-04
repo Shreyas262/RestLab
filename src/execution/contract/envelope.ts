@@ -28,7 +28,7 @@ export const proxyEnvelopeSchema: z.ZodType<ProxyEnvelope> =
         contentType: z.string().nullable(),
         bodyClass: z.enum(BODY_CLASSES),
         rawBody: z.string().optional(),
-        imageBase64: z.string().optional(),
+        bodyBase64: z.string().optional(),
         processingError: z
           .object({ code: z.enum(PROCESSING_ERROR_CODES), message: z.string() })
           .optional(),

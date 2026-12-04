@@ -29,14 +29,14 @@ describe("OverviewTab (FR-05)", () => {
         response={makeResponse({
           bodyClass: "image",
           contentType: "image/png",
-          imageBase64: "A".repeat(4096),
+          bodyBase64: "A".repeat(4096),
           sizeBytes: 3072,
         })}
       />,
     );
 
     expect(overview().textContent).toContain(
-      "<4 KB of base64 image data, shown in the Body tab>",
+      "<4 KB of base64 data, see the Body tab>",
     );
     expect(overview().textContent).not.toContain("AAAA");
   });

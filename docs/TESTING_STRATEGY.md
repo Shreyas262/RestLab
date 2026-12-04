@@ -46,7 +46,9 @@ Pure unit tests, no mocks needed.
 - Parsing: valid JSON, malformed JSON (raw body and metadata kept), empty body.
 - Error categories and failure codes: each maps to the correct category.
 - JSON highlighter tokenizer: correct tokens for every JSON value type; output contains text only; formatting keeps large numbers and duplicate keys as received, and gives up on extreme nesting.
-- Display limit and base64 helpers.
+- Display limit and base64 helpers. Long text is split without losing or parting a character.
+- Search: every match in order, case ignored, special characters taken literally, the limit of 1,000.
+- Body file: the name for each type, text as received, exact bytes, and no name from the server.
 - Templates: stored-template schemas accept plain and encrypted records, accept unfinished requests, and reject malformed records; name rules and sorting.
 - Public API directory: every "Try it" sample passes the request schema; search matches name, description, category, and base URL, ignores case and accents, and requires every word.
 
@@ -54,7 +56,7 @@ Pure unit tests, no mocks needed.
 
 Unit tests with a fake `fetch`.
 
-- Browser executor: a 200 response, 404 and 500 returned as responses (not failures), network rejection as `NETWORK_ERROR`, `TIMEOUT`, `CANCELLED`, `RESPONSE_TOO_LARGE`, `cache: "no-store"` set.
+- Browser executor: a 200 response, 404 and 500 returned as responses (not failures), network rejection as `NETWORK_ERROR`, `TIMEOUT`, `CANCELLED`, `RESPONSE_TOO_LARGE`, `cache: "no-store"` set. The higher limits for PDF and ZIP files, and only for those.
 - Body is read exactly once.
 - Size equals decoded bytes read.
 - Proxy executor: maps the success envelope (including upstream 404) to a response and derives the parsed body; maps each failure code and uses the client's own message; maps a non-JSON or malformed reply from the endpoint to `INTERNAL_ERROR`, or to `RATE_LIMITED` when its status is 429; its own timeout, cancellation, and an unreachable proxy; sends nothing where the proxy is off.
@@ -96,6 +98,8 @@ React Testing Library. Query by role and label, as users do, which doubles as an
 - No permanent loading state after failure, timeout, or cancel.
 - A result from an aborted request does not overwrite newer state.
 - Response inspector: three tabs, keyboard operable; Body tab for JSON, JSON above the display limit, text, image, invalid image data, empty, binary, and unparseable; copy action gives feedback.
+- Search in the body: opening and closing with focus, marks across JSON tokens, the pause in typing, moving around the ends, counts, scrolling only when asked, another tab and a new response, and the frame in browsers without the Highlight API. jsdom has neither that API nor layout, so the tests supply them.
+- Download: the name and content for text, images, and binary bodies.
 - Strategy selector: default is browser-direct; the chosen strategy is sent; it never changes on its own after any failure or Cancel; it is saved with a template. Hints after a browser-direct or proxy `NETWORK_ERROR` and a proxy `DESTINATION_BLOCKED`, and none after other failures. Header warnings follow the selected strategy. Where the proxy is off, it cannot be chosen, and a template saved with it keeps it.
 - Template storage (Node, `fake-indexeddb`): create, read, update, delete; records survive reopening; name collisions, the 50-template limit, and missing records are refused; damaged records are skipped and counted; no IndexedDB reports unavailable storage.
 - Template encryption (Node Web Crypto): round trip; the URL, headers, and body are absent from the stored record; a new salt per key and IV per encryption; wrong passphrase, altered ciphertext, and a ciphertext moved to another id are refused.
@@ -161,6 +165,8 @@ Not all qualities are automated. These checks were done for the MVP on 2026-12-0
 - Resize and device check at desktop, tablet, and mobile widths.
 - Behavior against the real directory APIs, once each, to confirm every "Try it" sample still works. This is a manual check, not part of the automated suite.
 - Templates in a real browser: plain and encrypted templates survive a reload, encrypted ones ask for the passphrase again, and private browsing shows the unavailable message if storage is blocked.
+- Large bodies, after a change to how a body is shown: a 250 KB JSON body after a small one, 5 MB of text, and several megabytes on one line, each with a search for a common letter.
+- Downloads: a saved file is identical to what the server sent, also a PDF of 25 MB.
 - cURL, after a change to its domain code: run copied commands in a real bash against a local server, and compare what arrives with the request. Do the same with sample commands and their import.
 - The proxy endpoint on a production build: an HTTPS request succeeds, `GET` is refused, and a client that disconnects ends the upstream call (logged as `CANCELLED`).
 

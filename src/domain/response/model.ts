@@ -30,8 +30,8 @@ export interface NormalizedResponse {
   bodyClass: BodyClass;
   /** Absent for binary and empty bodies, and when the declared charset is unknown. */
   rawBody?: string;
-  /** Present only for image bodies: the body bytes, base64-encoded so the response stays JSON (ADR-024). */
-  imageBase64?: string;
+  /** The bytes of a body that has no `rawBody`, base64-encoded so the response stays JSON (ADR-024, ADR-046). Absent for empty bodies. */
+  bodyBase64?: string;
   /** Present only when JSON parsing succeeded. */
   parsedBody?: unknown;
   processingError?: ProcessingError;

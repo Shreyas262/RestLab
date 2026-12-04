@@ -95,6 +95,8 @@ The application must provide structured response information.
 - Display a meaningful fallback for unsupported content types.
 - Provide a separate, easily identifiable response data view.
 - Allow users to copy response content.
+- Search formatted JSON and text, with a count and a way to move between matches (ADR-045).
+- Download the body as a file, also when its type cannot be displayed (ADR-046).
 
 The complete response information and response body must be distinguishable in the interface.
 
@@ -177,7 +179,8 @@ Users must be able to bring a request in from a `curl` command, and copy a reque
 
 No timing targets are set. These limits keep the interface responsive:
 
-- A request stops after 15 seconds, and a response body after 5 MB (`API_INTEGRATION.md` §3 and §4.4).
+- A request stops after 15 seconds, and a response body after 5 MB. For a PDF or ZIP file sent browser-direct, the limits are 30 seconds and 25 MB (`API_INTEGRATION.md` §3 and §4.4).
+- Search counts and marks at most 1,000 matches (ADR-045).
 - JSON above 256 KB is shown as plain text, without formatting and highlighting (ADR-023).
 
 ### NFR-04: Reliability
@@ -238,9 +241,8 @@ The MVP includes:
 
 ## 5. Out of Scope for MVP
 
-The MVP left these out. cURL import and export were added after it (FR-10, M10). Scheduled (`PROJECT_PLAN.md` §3):
+The MVP left these out. cURL import and export (FR-10, M10) and response search and download (FR-05, M11) were added after it. Scheduled (`PROJECT_PLAN.md` §3):
 
-- Response search and download (M11).
 - Request history (M12).
 - Authentication helper (M13).
 - Environment variables (M14).

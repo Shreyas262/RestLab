@@ -5,6 +5,7 @@ import { overviewValue } from "../../response-view";
 import { CodeBlock } from "./code-block";
 import { COPY_CORNER_CLASS, CopyButton } from "./copy-button";
 import { JsonView } from "./json-view";
+import { TextPieces } from "./text-pieces";
 
 export function OverviewTab({ response }: { response: NormalizedResponse }) {
   const text = JSON.stringify(overviewValue(response), null, 2);
@@ -19,7 +20,9 @@ export function OverviewTab({ response }: { response: NormalizedResponse }) {
       {tokens ? (
         <JsonView label="Normalized response" tokens={tokens} />
       ) : (
-        <CodeBlock label="Normalized response">{text}</CodeBlock>
+        <CodeBlock label="Normalized response">
+          <TextPieces text={text} />
+        </CodeBlock>
       )}
     </div>
   );

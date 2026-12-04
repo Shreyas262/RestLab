@@ -80,7 +80,7 @@ User-triggered requests must never reuse cached responses.
 ## 3. Execution and Timing
 
 - Each execution creates one `AbortController` (ADR-010). Its signal is combined with a timeout signal, so one signal covers cancellation, unmount, and timeout. The failure code records which one fired (§5).
-- **Timeout:** 15 seconds in both strategies (OD-3, decided 2026-11-26). A timeout is an execution failure, not an HTTP response. In proxy mode the server applies it to the upstream call, and the browser waits up to 30 seconds for the proxy's reply, so a slow download does not hide the proxy's own answer.
+- **Timeout:** 15 seconds in both strategies (OD-3, decided 2026-11-26). A timeout is an execution failure, not an HTTP response. In proxy mode the server applies it to the upstream call, and the browser waits up to 30 seconds for the proxy's reply, so a slow download does not hide the proxy's own answer. Browser-direct, a PDF or ZIP file (§4.4) gets 30 seconds from the start. Its type is known only when the headers arrive, so those must still arrive within 15 seconds (ADR-046).
 - **Duration** is measured with `performance.now()` from just before the call starts to just after the response body is fully read. In proxy mode, the server-measured upstream duration is reported; the round trip to the proxy is not included. The Metadata tab labels which one is shown.
 - **Redirects:**
   - Browser-direct: the browser follows redirects automatically and does not expose intermediate hops. The final response is what RestLab sees.
@@ -90,7 +90,7 @@ User-triggered requests must never reuse cached responses.
 
 ### 4.1 Reading the body
 
-The body is read once, as bytes, counting bytes as they arrive so the size limit (§4.4) can stop the read. The bytes are then decoded to text with `TextDecoder` when the content is textual, using the charset from `Content-Type` (default UTF-8). Byte sequences that are invalid in that charset are replaced with U+FFFD, so one bad byte does not hide a readable body. An unknown charset label gives a `DECODE_ERROR` processing error and no raw text. The raw text is preserved. Parsing happens afterwards from that text (ADR-007).
+The body is read once, as bytes, counting bytes as they arrive so the size limit (§4.4) can stop the read. The bytes are then decoded to text with `TextDecoder` when the content is textual, using the charset from `Content-Type` (default UTF-8). Byte sequences that are invalid in that charset are replaced with U+FFFD, so one bad byte does not hide a readable body. An unknown charset label gives a `DECODE_ERROR` processing error and no raw text, and the bytes are kept instead. The raw text is preserved. Parsing happens afterwards from that text (ADR-007).
 
 ### 4.2 Normalized response fields
 
@@ -102,27 +102,29 @@ The body is read once, as bytes, counting bytes as they arrive so the size limit
 | Duration         | §3                   | Milliseconds                                                                                                                                                                                                                                                                                                                                                              |
 | Size             | Bytes read           | Decoded body bytes actually received (ADR-014). `Content-Length` is not used, since it can describe compressed bytes or be missing. Zero only for a genuinely empty body                                                                                                                                                                                                  |
 | Content type     | `Content-Type`       | Stored as received, plus a derived classification                                                                                                                                                                                                                                                                                                                         |
-| Raw body         | §4.1                 | Text, or absent for image, binary, or empty bodies                                                                                                                                                                                                                                                                                                                        |
+| Raw body         | §4.1                 | Text, or absent for image, binary, undecodable, or empty bodies                                                                                                                                                                                                                                                                                                           |
+| Body bytes       | §4.1                 | Base64, for a body without raw text that is not empty. `bodyBase64` in the model, used for the image preview and for downloads (ADR-024, ADR-046)                                                                                                                                                                                                                         |
 | Parsed body      | Parsing step         | Present only when parsing succeeds                                                                                                                                                                                                                                                                                                                                        |
 | Processing error | Parsing step         | Present only when parsing or decoding fails                                                                                                                                                                                                                                                                                                                               |
 | Strategy         | Executor             | `browser` or `proxy`, for display only                                                                                                                                                                                                                                                                                                                                    |
 
 ### 4.3 Content-type classification
 
-| Class          | Matches                                                                           | Body tab behavior                                                                        |
-| -------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| JSON           | `application/json`, `+json` suffixes                                              | Parse; format and highlight. On parse failure, show raw text and a processing error      |
-| Text           | `text/*`, XML, and similar textual types                                          | Show as plain text                                                                       |
-| Image          | `image/png`, `jpeg`, `gif`, `webp`, `avif`, `bmp`, `x-icon`, `vnd.microsoft.icon` | Keep the bytes as base64 and show them as an image (ADR-024). SVG is text                |
-| Binary / other | Archives, other images, unknown                                                   | Do not render. Show metadata and a "not displayed" message                               |
-| Empty          | Zero-length body                                                                  | Show an explicit empty state                                                             |
-| Missing type   | No `Content-Type`                                                                 | Treat as text if it decodes cleanly (`TextDecoder` with `fatal: true`). Otherwise binary |
+| Class          | Matches                                                                           | Body tab behavior                                                                                  |
+| -------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| JSON           | `application/json`, `+json` suffixes                                              | Parse; format and highlight. On parse failure, show raw text and a processing error                |
+| Text           | `text/*`, XML, and similar textual types                                          | Show as plain text                                                                                 |
+| Image          | `image/png`, `jpeg`, `gif`, `webp`, `avif`, `bmp`, `x-icon`, `vnd.microsoft.icon` | Keep the bytes as base64 and show them as an image (ADR-024). SVG is text                          |
+| Binary / other | Archives, other images, unknown                                                   | Do not render. Keep the bytes as base64 for download, and show a "not displayed" message (ADR-046) |
+| Empty          | Zero-length body                                                                  | Show an explicit empty state                                                                       |
+| Missing type   | No `Content-Type`                                                                 | Treat as text if it decodes cleanly (`TextDecoder` with `fatal: true`). Otherwise binary           |
 
 HTML is text. It is displayed as text and never injected into the page (`ARCHITECTURE.md` §10).
 
 ### 4.4 Large responses
 
 - Both strategies stop reading and return a `RESPONSE_TOO_LARGE` failure once the size limit of 5 MB (5 × 1024 × 1024 bytes; OD-3, decided 2026-11-26) is exceeded. The proxy enforces it regardless of what the client sends.
+- Browser-direct, the limit is 25 MB for `application/pdf`, `application/zip`, and `application/x-zip-compressed`. The `Content-Type` decides, so a ZIP file sent as `application/octet-stream` keeps the usual limit. The proxy has no higher limit (ADR-046). The values are in `src/execution/limits.ts`.
 - The display limit is separate: JSON above 256 KB, or nested so deeply that its indentation would pass 4 Mi characters, is shown as plain text without formatting or highlighting (ADR-023).
 
 ## 5. Failure Codes and Error Mapping
@@ -265,7 +267,7 @@ The proxy is meant for people who run RestLab on their own computer (`README.md`
 
 1. Check that the host's terms allow a proxy.
 2. Add a rate limit per IP address in front of `/api/execute`. The proxy's own limit counts in memory, so each server instance has its own, and all visitors share it. The client shows a 429 from the host as `RATE_LIMITED`.
-3. Check the host's response size limit. The proxy accepts 5 MB, and image data grows by a third in the envelope.
+3. Check the host's response size limit. The proxy accepts 5 MB, and images and other binary data grow by a third in the envelope.
 4. Check that Cancel ends the upstream call, which needs the host to tell the server when a client disconnects.
 5. Check that the server sees the visitor's `Host`, which the origin check needs (§6.3).
 

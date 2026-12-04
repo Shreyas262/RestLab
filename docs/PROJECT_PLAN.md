@@ -12,13 +12,13 @@ This plan breaks the work into milestones. Each milestone has a goal, deliverabl
 | M0 to M8: the MVP                           | Done on 2026-12-03   |
 | M9: Interface Redesign                      | Done on 2026-12-03   |
 | M10: cURL Import and Export                 | Done on 2026-12-04   |
-| M11: Response Search and Download           | Next                 |
-| M12: Request History                        | Planned; needs OD-13 |
+| M11: Response Search and Download           | Done on 2026-12-04   |
+| M12: Request History                        | Next; needs OD-13    |
 | M13: Authentication Helper                  | Planned              |
 | M14: Environment Variables                  | Planned; needs OD-14 |
 | M15: End-to-End Tests and Public Deployment | Planned              |
 
-M0 to M8 and M10 are kept as they were planned, and M9 was recorded after it was done. Where a later decision changed something, `DECISIONS.md` applies.
+M0 to M8, M10, and M11 are kept as they were planned, and M9 was recorded after it was done. Where a later decision changed something, `DECISIONS.md` applies.
 
 ## 2. Working Method
 
@@ -27,7 +27,7 @@ M0 to M8 and M10 are kept as they were planned, and M9 was recorded after it was
 - Official documentation is checked before version-sensitive work. For Next.js, the version-matched docs in `node_modules/next/dist/docs/` come first.
 - Each new dependency is proposed with a reason and approved before it is installed.
 - Changes are left uncommitted. The project owner reviews and commits them. A suggested commit message and file list are provided at the end of each task, one logical change per commit.
-- M11 to M15 are outlines. Each starts with a detailed plan for approval, and adds or changes its requirement in `REQUIREMENTS.md` before any code.
+- M12 to M15 are outlines. Each starts with a detailed plan for approval, and adds or changes its requirement in `REQUIREMENTS.md` before any code.
 - A milestone is done only when its acceptance criteria and the Definition of Done in `TESTING_STRATEGY.md` §8 are met. At that point `PROGRESS.md` and `CHANGELOG.md` are updated.
 
 ## 3. Milestones

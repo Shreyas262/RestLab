@@ -76,6 +76,8 @@ Template:
 | 042 | The browser asks before unsaved edits are left behind        | Accepted |
 | 043 | Panels fill the window, with a compact request panel         | Accepted |
 | 044 | Import curl commands from bash and cmd, copy for bash        | Accepted |
+| 045 | Search the response body with the Custom Highlight API       | Accepted |
+| 046 | Download any body, with higher limits for PDF and ZIP        | Accepted |
 
 ## 4. Records
 
@@ -307,6 +309,7 @@ Template:
 - Context: OD-7. The MVP default was to show only metadata for binary bodies. Images are common API responses and are more useful shown than skipped. The normalized response must stay JSON-serializable, because the proxy sends it inside the envelope (ADR-009).
 - Decision: A new body class, `image`, covers declared `image/png`, `image/jpeg`, `image/gif`, `image/webp`, `image/avif`, `image/bmp`, `image/x-icon`, and `image/vnd.microsoft.icon`. For these the body bytes are kept base64-encoded in `imageBase64`. The Body tab decodes them into a `Blob`, shows it in an `<img>` through an object URL, and revokes the URL when the view goes away. The type comes from `Content-Type` only; the bytes are never sniffed. SVG stays text (`+xml`) and is never drawn. Other binary types keep the "not displayed" message. The Overview tab replaces the base64 data with a short placeholder.
 - Consequences: An `<img>` never runs scripts, so the rule against rendering response content as HTML holds. Base64 adds about a third: a 5 MB image becomes about 6.7 MB of text in memory. Bytes that are not a valid image show a "could not be displayed" message. A future Content-Security-Policy must allow `img-src blob:`.
+- Note (2026-12-04): ADR-046 keeps the bytes of other binary bodies too. The field is now `bodyBase64`, and those bodies can be downloaded but are still not displayed.
 - Alternatives considered: Metadata only (the earlier default); keeping raw bytes in the model, which breaks JSON serialization; data URLs, which put the whole image into a DOM attribute; drawing SVG.
 
 ## ADR-025: Format JSON from the raw text, not the parsed value
@@ -515,6 +518,31 @@ Template:
   - curl for Windows changes characters outside ASCII in a body, such as accented letters and emoji.
   - Git Bash rewrites a body that starts with `/` into a Windows path.
 - Alternatives considered: Copying for cmd as well (its rules for `%`, quotes, and line breaks are fragile, and Git Bash comes with Git); PowerShell (versions 5.1 and 7 pass quotes to programs differently, so it would need two formats); importing whatever is understood and ignoring the rest (the request could be a different one without a word); a parser from npm (a dependency, while the choice of what to skip, leave out, or refuse would still be ours; none was evaluated).
+
+## ADR-045: Search the response body with the Custom Highlight API
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: M11. Search must work on formatted JSON, where a match can span several elements, and on a plain-text body of 5 MB. Wrapping each match in an element means splitting the JSON tokens again and rendering the body after every key press.
+- Decision: `findMatches` in `src/domain/response/search.ts` finds plain text in the shown body, ignores case, and stops after 1,000 matches. The matches become ranges, which the CSS Custom Highlight API marks without touching the content. The find box floats over the top right corner of the body, as in a code editor, and opens from a button beside Copy. The search runs 150 ms after the last key press, and Enter does not wait. What is searched for survives another tab and the next response. A new response is searched again but does not scroll. Ctrl+F stays the browser's own search.
+- Consequences: No dependency, and the content is not rendered again. Browsers without the API (Firefox before 140 and Safari before 17.2) get a frame around the current match only. Two measures keep large bodies quick, measured in headless Edge:
+  - Text is rendered in pieces of at most 2,000 characters (`splitText`). Marking 1,000 matches in a JSON body of 4.4 MB on one line took 37 to 48 seconds as one piece of text, and takes about 0.03 seconds in pieces.
+  - JSON with another number of tokens replaces the old content as a whole (`partCount` in `code-block.tsx`). React adds elements to one that is already on the page one at a time, so a 250 KB body after a small one took 12 to 17 seconds, with or without search. It now takes less than one.
+- `next build` warns that `::highlight()` is not a known pseudo-element. The tool that optimizes the CSS does not know it yet. It keeps the rules, and they work.
+- Alternatives considered: `<mark>` elements (the reasons above); selecting the current match as text in older browsers (may take the cursor out of the search field; not tested); taking over Ctrl+F (surprises people who search the whole page); regular expressions and a case option (no need shown yet).
+
+## ADR-046: Download any body, with higher limits for PDF and ZIP
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: M11. A body that RestLab cannot display was of no use, because its bytes were thrown away. PDF and ZIP files are often larger than 5 MB.
+- Decision:
+  - The bytes of every body without raw text are kept as base64 in `bodyBase64`, as images already were (ADR-024). Every body can be downloaded except an empty one.
+  - The file is named `response` with an extension from the content type. `Content-Disposition` is ignored. The browser gets it as `application/octet-stream`.
+  - Text is saved as received, not as formatted, and always as UTF-8.
+  - Browser-direct, a response declared as PDF or ZIP may have 25 MB and take 30 seconds in all. Everything else, and everything through the proxy, keeps 5 MB and 15 seconds.
+- Consequences: A server cannot choose the name or type of the file, and no browser opens one as a page of RestLab. Text in another charset is converted, so a declaration inside the file, such as in XML, may no longer be right. A binary reply from the proxy grows by a third. The server's declared type decides the limit, which is safe because only the user's own browser pays for a wrong one. A 25 MB file needs about 7 Mbit/s to arrive in 30 seconds.
+- Alternatives considered: 25 MB through the proxy as well (an estimated 100 MB of memory for each call, with ten allowed at once); a higher limit for every type (a large text body would also have to be displayed); keeping the bytes of text too (twice the memory for a rare need); the server's file name (it could end in `.exe`).
 
 ## 5. Open Decisions Register
 

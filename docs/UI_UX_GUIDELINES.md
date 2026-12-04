@@ -81,6 +81,7 @@ Support:
 - After a browser-direct `NETWORK_ERROR`, show a hint that CORS may be the cause and that the proxy strategy might help. Never switch strategy automatically.
 - After a proxy `DESTINATION_BLOCKED`, explain that the proxy only reaches public addresses on ports 80 and 443, and that other destinations need browser-direct execution.
 - After a proxy `NETWORK_ERROR`, say that the RestLab server did not answer. CORS is not a possible cause there.
+- After `RESPONSE_TOO_LARGE`, name the limits. After one from the proxy, say that browser-direct execution allows more for a PDF or ZIP file (ADR-046).
 - After `RATE_LIMITED`, say that all visitors share the proxy's limit, and to wait a minute or use browser-direct execution (ADR-037).
 - Where the proxy is off, the `NETWORK_ERROR` hint says that the proxy only works when you run RestLab yourself. After `PROXY_UNAVAILABLE`, suggest browser-direct execution or running RestLab yourself (ADR-039).
 - A hint follows the strategy that ran, not the one selected since. It is part of the status live region; a link to the strategies and CORS guide page follows outside it. Hints are text only: they never change the strategy or send anything.
@@ -122,17 +123,26 @@ Above the tabs, a short status line states the outcome in words (for example "Su
 
 While a request runs, a spinner and "Sending request…" stand next to the panel title. The last response stays in place, in greyscale so it stays readable, with a "Previous response" badge in the title strip, so the page does not jump and the scroll position is kept. The new outcome replaces it, also when it is a failure. After Cancel it stays, in color again, below "Request cancelled." Without an earlier response a placeholder is shown (ADR-041).
 
-Before the first Send, the prompt and the sample requests stand in the middle of the panel. The body, like the Overview, fills the panel, and the copy button sits beside the tabs.
+Before the first Send, the prompt and the sample requests stand in the middle of the panel. The body, like the Overview, fills the panel, and the buttons for it sit beside the tabs, or below them in a narrow pane.
 
 Provide three tabs. Body is selected first, and the selected tab is kept when a new response arrives:
 
 ### Overview
 
-The complete normalized response as read-only, formatted JSON (`SYSTEM_DESIGN.md` §7.1). `parsedBody` is left out, because it duplicates `rawBody` and stringifying it would lose digits (ADR-025); image data is replaced by a short placeholder. Copy button for the JSON.
+The complete normalized response as read-only, formatted JSON (`SYSTEM_DESIGN.md` §7.1). `parsedBody` is left out, because it duplicates `rawBody` and stringifying it would lose digits (ADR-025); base64 data is replaced by a short placeholder. Copy button for the JSON.
 
 ### Body
 
 The response body only. Formatted and highlighted JSON (plain text with a note above 256 KB or with extreme nesting; ADR-023), plain text for textual types, a preview for raster images (ADR-024), an explicit empty state, and a "not displayed" message for other binary content. Copy button for textual bodies; it copies the text as shown (formatted JSON when formatted).
+
+**Search.** A button with a magnifying glass sits before Copy, for JSON and text only. Its tooltip says "Search in body", and on hover or keyboard focus it widens to "Search" where there is room. It opens a find box over the top right corner of the body, with the field focused. The text gets room at the top, so the box does not cover its first lines for good.
+
+- The box shows the count, such as "3 of 17", "1 of 1,000+", or "No results", which is announced, and buttons for the previous match, the next match, and close.
+- The search starts shortly after typing stops. Enter moves to the next match and Shift+Enter to the previous one, around the ends. Escape closes the box and returns focus to the button.
+- Matches have a yellow background. The current one is orange and underlined, and is scrolled into view.
+- The search stays when another tab is shown or a new response arrives, which does not scroll (ADR-045).
+
+**Download.** "Download body" saves the body as a file. It is an icon after Copy for JSON and text, and a button with words for images, for binary content, and for text that could not be decoded, where it is the only way to use the body (ADR-046).
 
 ### Metadata
 
@@ -146,7 +156,7 @@ The inspector must handle empty bodies, parsing failures, and unsupported conten
 - Customize components to establish a consistent RestLab identity.
 - Use monospaced typography for URLs, headers, JSON, and code-like content.
 - Maintain consistent spacing, sizing, borders, and visual hierarchy.
-- Avoid unnecessary decoration and excessive color. The interface is black, white, and grey; color marks only the response status, errors, and JSON (ADR-040).
+- Avoid unnecessary decoration and excessive color. The interface is black, white, and grey; color marks only the response status, errors, JSON, and search matches (ADR-040, ADR-045).
 - Templates, request, and response are panels with a title strip, on a grey canvas. The playground's canvas has a faint dot grid; never put text straight on it.
 - Give actions, tabs, and empty states a Lucide icon next to their text. An icon without text needs an accessible name and a `title`.
 - The response status is a badge: green for 2xx, grey for 3xx, amber for 4xx, red for 5xx, each with its own icon and the words from §4.

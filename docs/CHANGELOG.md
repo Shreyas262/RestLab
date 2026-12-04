@@ -29,6 +29,10 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - cURL import: a `curl` command for bash or the Windows Command Prompt fills the editor, through a dialog or by pasting it into the URL field. Notes say what was left out, and a command that would become a different request is refused.
 - Copy as cURL: copies the request as a command for bash.
 - FR-10 and ADR-044, and a section on cURL commands in the guide.
+- Search in the response body: a find box with a count, previous and next, and marks on up to 1,000 matches.
+- Download of the response body, also of binary content such as PDF and ZIP files, which was thrown away before.
+- A hint with the limits when a response is too large.
+- ADR-045 and ADR-046.
 
 ### Changed
 
@@ -44,9 +48,17 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - Animations are switched off for people who prefer reduced motion.
 - Builds made on Vercel have no proxy, and no setting turns it on. `/api/execute` refuses every call, Backend proxy is a disabled option, and the description, failure hints, and guide say that it only works when you run RestLab yourself. Other builds are unchanged.
 - `API_INTEGRATION.md` §6.7 covers hosts other than Vercel, and the roadmap puts features and UI improvements before the public deployment.
+- A PDF or ZIP file sent browser-direct may have 25 MB and take 30 seconds. The limits for everything else, and for the proxy, are unchanged.
+- `imageBase64` in the response model and the proxy envelope is now `bodyBase64`, and is also there for binary and undecodable bodies.
+- The icons on the response tabs need a wider panel than before, to make room for the new buttons.
 - What the editor holds moves to its own row of the title strip below a panel width of 28rem instead of 24rem, to make room for the cURL button.
 - `PROJECT_PLAN.md` covers the work after the MVP: the finished redesign as M9, and cURL import and export, response search and download, request history, an authentication helper, environment variables, and end-to-end tests with the public deployment as M10 to M15. The phases in `ROADMAP.md` follow the same order, and outdated statements in the other documents are corrected.
 - OD-13 (where the request history is kept) and OD-14 (where environment variables are kept) are open.
+
+### Fixed
+
+- A JSON response of about 250 KB no longer freezes the page for many seconds when it replaces a smaller one.
+- Scrolling a large response on a single line is quick.
 
 ## [0.1.0] - 2026-12-03
 

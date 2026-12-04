@@ -45,19 +45,19 @@ export function normalizeResponse(
     const sniffed = decodeText(received.bytes, null, { strict: true });
     return sniffed.ok
       ? { ...base, bodyClass: "text", rawBody: sniffed.text }
-      : { ...base, bodyClass: "binary" };
+      : {
+          ...base,
+          bodyClass: "binary",
+          bodyBase64: bytesToBase64(received.bytes),
+        };
   }
 
   const declared = classifyMediaType(mediaType.essence);
-  if (declared === "binary") {
-    return { ...base, bodyClass: "binary" };
-  }
-
-  if (declared === "image") {
+  if (declared === "binary" || declared === "image") {
     return {
       ...base,
-      bodyClass: "image",
-      imageBase64: bytesToBase64(received.bytes),
+      bodyClass: declared,
+      bodyBase64: bytesToBase64(received.bytes),
     };
   }
 
@@ -66,6 +66,7 @@ export function normalizeResponse(
     return {
       ...base,
       bodyClass: declared,
+      bodyBase64: bytesToBase64(received.bytes),
       processingError: createProcessingError("DECODE_ERROR"),
     };
   }

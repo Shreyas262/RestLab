@@ -110,7 +110,7 @@ execution/
   browser-executor          # browser-direct strategy
   proxy-executor            # calls the Route Handler, maps the envelope
   execute-request           # picks the executor of the chosen strategy
-  limits                    # timeout and response size limit (OD-3)
+  limits                    # timeouts and response size limits (OD-3, ADR-046)
   proxy-availability        # whether this build has the proxy (ADR-039)
 
 server/
@@ -137,6 +137,8 @@ Holds the normalized response model and body handling:
 - Parsed body derived separately, only when the content type and content allow it.
 - Content-type classification (JSON, text, image, binary, empty) that drives the Body tab.
 - Parse failures return the raw body plus a processing error. They never discard metadata.
+- The bytes of a body without raw text, kept as base64, and the file a body is saved as (`body-file.ts`, ADR-046).
+- Search in the shown text (`search.ts`), and the pieces that long text is rendered in (`display.ts`) (ADR-045).
 
 ### 6.3 `domain/errors`
 
@@ -177,7 +179,7 @@ Contains all SSRF and resource controls from `API_INTEGRATION.md` §6. Isolated 
 
 ### 6.6 `features/playground`
 
-UI only. Consumes domain types and the executor contract. Owns the execution state machine (`hooks/use-execution.ts`) and layout. `response-view.ts` holds the pure helpers that decide how a response is shown, so the inspector in `components/response/` only renders. `playground.tsx` knows where the editor's content came from (a new request, a template, or a sample), and every replacement goes through its `confirmReplace`. `hooks/use-replace-confirmation.ts` answers only when the dialog is gone and has returned focus, so the unlock dialog can follow it. `hooks/use-leave-warning.ts` lets the browser ask while there are unsaved edits (ADR-042). The request and the response are each a `Panel` from `components/panel.tsx`, with slots for the title strip and a footer; from 1280 px all panels fill the window and scroll inside (ADR-043). `first-error-tab.ts` finds the tab to open after a refused Send or copy. `components/curl-menu.tsx`, `import-curl-dialog.tsx`, and `import-notes.tsx` are the interface for `curl` commands; the playground loads an import the same way as a template or a sample. `components/split-pane.tsx` puts the editor and the response side by side with a draggable divider from 1280 px and stacks them below that, with CSS only, so neither loses state when the window changes (ADR-034).
+UI only. Consumes domain types and the executor contract. Owns the execution state machine (`hooks/use-execution.ts`) and layout. `response-view.ts` holds the pure helpers that decide how a response is shown, so the inspector in `components/response/` only renders. `playground.tsx` knows where the editor's content came from (a new request, a template, or a sample), and every replacement goes through its `confirmReplace`. `hooks/use-replace-confirmation.ts` answers only when the dialog is gone and has returned focus, so the unlock dialog can follow it. `hooks/use-leave-warning.ts` lets the browser ask while there are unsaved edits (ADR-042). The request and the response are each a `Panel` from `components/panel.tsx`, with slots for the title strip and a footer; from 1280 px all panels fill the window and scroll inside (ADR-043). `hooks/use-body-search.ts` runs the search in the Body tab, and `search-marks.ts` marks and scrolls to matches. The inspector holds what is searched for, so it survives another tab. `save-file.ts` hands a file to the browser. `first-error-tab.ts` finds the tab to open after a refused Send or copy. `components/curl-menu.tsx`, `import-curl-dialog.tsx`, and `import-notes.tsx` are the interface for `curl` commands; the playground loads an import the same way as a template or a sample. `components/split-pane.tsx` puts the editor and the response side by side with a draggable divider from 1280 px and stacks them below that, with CSS only, so neither loses state when the window changes (ADR-034).
 
 ### 6.7 `domain/templates` and `features/templates`
 
@@ -257,6 +259,7 @@ The theme and its preference cookie (ADR-018, ADR-033). It stores nothing else.
 - Render response content as text. Never use `dangerouslySetInnerHTML` with response content, including HTML responses.
 - JSON highlighting is an in-house tokenizer that emits React text nodes inside styled spans (ADR-015). No highlighting library and no lazy loading.
 - Large bodies: above the display threshold, skip formatting and highlighting and show plain text (256 KB, ADR-023). JSON is formatted from the raw text, not the parsed value (ADR-025).
+- Long text is rendered in pieces, and large JSON is replaced as a whole. Both matter for speed (ADR-045).
 - Images: raster image bodies are shown in an `<img>` through an object URL built from the base64 bytes, never as HTML (ADR-024).
 - Rendering code reads the normalized response and does no parsing of its own.
 

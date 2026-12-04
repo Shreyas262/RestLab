@@ -3,7 +3,13 @@ import { prepareRequest } from "@/domain/request/prepare-request";
 import { normalizeResponse } from "@/domain/response/normalize-response";
 import type { Executor } from "./contract/executor";
 import { failureResult, responseResult } from "./contract/result";
-import { MAX_RESPONSE_BYTES, REQUEST_TIMEOUT_MS } from "./limits";
+import {
+  isLargeFileType,
+  LARGE_FILE_MAX_BYTES,
+  LARGE_FILE_TIMEOUT_MS,
+  MAX_RESPONSE_BYTES,
+  REQUEST_TIMEOUT_MS,
+} from "./limits";
 
 const TOO_LARGE = Symbol("too large");
 
@@ -19,11 +25,12 @@ export const executeInBrowser: Executor = async (request, signal) => {
   const controller = new AbortController();
   let timedOut = false;
 
-  const timer = setTimeout(() => {
+  const onTimeout = () => {
     if (controller.signal.aborted) return;
     timedOut = true;
     controller.abort();
-  }, REQUEST_TIMEOUT_MS);
+  };
+  let timer = setTimeout(onTimeout, REQUEST_TIMEOUT_MS);
   const onCancel = () => controller.abort();
   signal.addEventListener("abort", onCancel, { once: true });
 
@@ -51,9 +58,20 @@ export const executeInBrowser: Executor = async (request, signal) => {
       return failedWith(interruption());
     }
 
+    // The type is known only now, so the time used so far counts towards the longer limit.
+    const isLargeFile = isLargeFileType(response.headers.get("content-type"));
+    if (isLargeFile) {
+      clearTimeout(timer);
+      const elapsed = performance.now() - startedAt;
+      timer = setTimeout(onTimeout, LARGE_FILE_TIMEOUT_MS - elapsed);
+    }
+
     let bytes: Uint8Array | typeof TOO_LARGE;
     try {
-      bytes = await readBody(response, MAX_RESPONSE_BYTES);
+      bytes = await readBody(
+        response,
+        isLargeFile ? LARGE_FILE_MAX_BYTES : MAX_RESPONSE_BYTES,
+      );
     } catch {
       return failedWith(interruption());
     }

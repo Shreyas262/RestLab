@@ -69,7 +69,7 @@ Its focus is on simplifying API experimentation rather than replicating every ca
 - Display request execution duration.
 - Display response size.
 - Format and highlight JSON responses.
-- Support copying response content.
+- Support copying, searching, and downloading response content.
 
 ### Error Handling
 
@@ -118,10 +118,9 @@ The exact MVP boundary is defined in `REQUIREMENTS.md` §4 and §5.
 
 Scheduled, in this order (`PROJECT_PLAN.md` §3):
 
-1. Response search and download.
-2. Request history.
-3. Authentication helper.
-4. Environment variables.
+1. Request history.
+2. Authentication helper.
+3. Environment variables.
 
 Template import and export, collections and folders, and OpenAPI integration are possible later additions. They wait for an actual need (`ROADMAP.md` §5).
 

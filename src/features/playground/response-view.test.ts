@@ -51,6 +51,15 @@ describe("failureHint (FR-04, FR-06)", () => {
     expect(hint).toContain("send from Browser-direct");
   });
 
+  test("names the limits after RESPONSE_TOO_LARGE", () => {
+    expect(failureHint(failureResult("RESPONSE_TOO_LARGE", "browser"))).toBe(
+      "RestLab reads up to 5 MB, or 25 MB for a PDF or ZIP file.",
+    );
+    const hint = failureHint(failureResult("RESPONSE_TOO_LARGE", "proxy"));
+    expect(hint).toContain("The proxy reads up to 5 MB.");
+    expect(hint).toContain("Browser-direct reads up to 25 MB");
+  });
+
   test("does not send the user to a proxy that is off (ADR-039)", () => {
     vi.stubEnv("RESTLAB_PROXY", "off");
 
@@ -73,6 +82,7 @@ describe("failureHint (FR-04, FR-06)", () => {
           "NETWORK_ERROR",
           "DESTINATION_BLOCKED",
           "RATE_LIMITED",
+          "RESPONSE_TOO_LARGE",
           "PROXY_UNAVAILABLE",
         ].includes(code),
     ),
@@ -224,7 +234,7 @@ describe("bodyView (FR-05, FR-06, NFR-04)", () => {
       makeResponse({
         bodyClass: "image",
         contentType: "image/PNG; foo=bar",
-        imageBase64: "iVBORw==",
+        bodyBase64: "iVBORw==",
         sizeBytes: 4,
       }),
     );
@@ -256,10 +266,8 @@ describe("overviewValue (FR-05)", () => {
 
   test("replaces image data with a placeholder", () => {
     const value = overviewValue(
-      makeResponse({ bodyClass: "image", imageBase64: "A".repeat(2048) }),
+      makeResponse({ bodyClass: "image", bodyBase64: "A".repeat(2048) }),
     );
-    expect(value.imageBase64).toBe(
-      "<2 KB of base64 image data, shown in the Body tab>",
-    );
+    expect(value.bodyBase64).toBe("<2 KB of base64 data, see the Body tab>");
   });
 });

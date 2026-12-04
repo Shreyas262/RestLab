@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { makeRequest, row } from "@/test/fixtures/requests";
 import { executeInBrowser } from "./browser-executor";
-import { MAX_RESPONSE_BYTES, REQUEST_TIMEOUT_MS } from "./limits";
+import {
+  LARGE_FILE_MAX_BYTES,
+  LARGE_FILE_TIMEOUT_MS,
+  MAX_RESPONSE_BYTES,
+  REQUEST_TIMEOUT_MS,
+} from "./limits";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -32,8 +37,11 @@ function hangUntilAborted() {
 }
 
 /** Headers arrive, then the body stalls until the request is aborted. */
-function stallBodyUntilAborted() {
-  fetchMock.mockImplementation((_input, init) => {
+function stallBodyUntilAborted(contentType = "text/plain", headersAfterMs = 0) {
+  fetchMock.mockImplementation(async (_input, init) => {
+    if (headersAfterMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, headersAfterMs));
+    }
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
         controller.enqueue(new TextEncoder().encode("partial"));
@@ -42,7 +50,10 @@ function stallBodyUntilAborted() {
         );
       },
     });
-    return Promise.resolve(new Response(body, { status: 200 }));
+    return new Response(body, {
+      status: 200,
+      headers: { "Content-Type": contentType },
+    });
   });
 }
 
@@ -279,6 +290,74 @@ describe("executeInBrowser (FR-04, FR-06, NFR-04)", () => {
     expect(await pending).toMatchObject({
       kind: "failure",
       failure: { code: "TIMEOUT" },
+    });
+  });
+
+  describe("higher limits for PDF and ZIP files (ADR-046)", () => {
+    const sizeFor = async (contentType: string, bytes: number) => {
+      respondWith(
+        new Response(streamOf(new Uint8Array(bytes)), {
+          headers: { "Content-Type": contentType },
+        }),
+      );
+      const result = await executeInBrowser(
+        makeRequest(),
+        new AbortController().signal,
+      );
+      return result.kind === "response"
+        ? result.response.sizeBytes
+        : result.failure.code;
+    };
+
+    test.each([
+      "application/pdf",
+      "application/zip",
+      "Application/X-Zip-Compressed; a=b",
+    ])("reads up to 25 MB of %s", async (contentType) => {
+      expect(await sizeFor(contentType, LARGE_FILE_MAX_BYTES)).toBe(
+        25 * 1024 * 1024,
+      );
+      expect(await sizeFor(contentType, LARGE_FILE_MAX_BYTES + 1)).toBe(
+        "RESPONSE_TOO_LARGE",
+      );
+    });
+
+    test.each(["application/octet-stream", "application/json", "image/png"])(
+      "keeps the usual limit for %s",
+      async (contentType) => {
+        expect(await sizeFor(contentType, MAX_RESPONSE_BYTES + 1)).toBe(
+          "RESPONSE_TOO_LARGE",
+        );
+      },
+    );
+
+    test("stops after 30 seconds in all, counted from the start", async () => {
+      vi.useFakeTimers();
+      stallBodyUntilAborted("application/pdf", 10_000);
+      const settled = vi.fn();
+
+      const pending = executeInBrowser(
+        makeRequest(),
+        new AbortController().signal,
+      );
+      void pending.then(settled);
+      await vi.advanceTimersByTimeAsync(LARGE_FILE_TIMEOUT_MS - 1);
+      expect(settled).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(await pending).toMatchObject({ failure: { code: "TIMEOUT" } });
+    });
+
+    test("can be cancelled after the usual time limit", async () => {
+      vi.useFakeTimers();
+      stallBodyUntilAborted("application/zip");
+      const controller = new AbortController();
+
+      const pending = executeInBrowser(makeRequest(), controller.signal);
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS + 1);
+      controller.abort();
+
+      expect(await pending).toMatchObject({ failure: { code: "CANCELLED" } });
     });
   });
 

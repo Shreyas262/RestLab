@@ -23,7 +23,9 @@ Request cancelled.`}
         An HTTP error is still a full response with headers and a body, and
         those often explain what went wrong. A failed request means no response
         arrived: the server couldn&apos;t be reached, the browser blocked the
-        response, it took longer than 15 seconds, or it was larger than 5 MB.
+        response, it took longer than 15 seconds, or it was larger than 5 MB. A
+        PDF or ZIP file may take 30 seconds and have 25 MB when it is sent from
+        Browser-direct.
       </p>
       <p>
         While the next request is running, the last response stays in place,
@@ -53,7 +55,7 @@ Request cancelled.`}
         </li>
         <li>
           <strong>Other binary data</strong>, such as a PDF or an archive, is
-          not displayed, but its type and size are in Metadata.
+          not displayed, but you can download it.
         </li>
       </ul>
       <p>
@@ -62,12 +64,29 @@ Request cancelled.`}
         The copy button copies the text as shown.
       </p>
 
+      <h2>Search in the body</h2>
+      <p>
+        The magnifying glass above the body opens a search field. It finds text
+        in what is shown, in upper or lower case, and marks up to 1,000 matches.
+        Press <Code>Enter</Code> for the next match, <Code>Shift</Code>+
+        <Code>Enter</Code> for the previous one, and <Code>Escape</Code> to
+        close it.
+      </p>
+
+      <h2>Download the body</h2>
+      <p>
+        Download body saves the body as a file, such as{" "}
+        <Code>response.json</Code>. Text is saved as it was received, without
+        the indentation you see. Files come from the API you called, so open
+        only those you trust.
+      </p>
+
       <h2>Overview</h2>
       <p>
         The whole response as JSON: status, headers, body, timing, size, and how
         the request was sent. It&apos;s useful to copy everything at once, for
-        example into a bug report. Image data is replaced by a short
-        placeholder.
+        example into a bug report. Images and other binary data are replaced by
+        a short placeholder.
       </p>
 
       <h2>Metadata</h2>

@@ -115,15 +115,18 @@ describe("executeThroughProxy (FR-04, FR-06, NFR-04)", () => {
     });
   });
 
-  test("keeps image data", async () => {
-    const response = proxied({ bodyClass: "image", imageBase64: "AAEC" });
-    replyWith({ ok: true, response });
+  test.each(["image", "binary"] as const)(
+    "keeps the bytes of a body of class %s",
+    async (bodyClass) => {
+      const response = proxied({ bodyClass, bodyBase64: "AAEC" });
+      replyWith({ ok: true, response });
 
-    await expect(executeThroughProxy(makeRequest(), never)).resolves.toEqual({
-      kind: "response",
-      response,
-    });
-  });
+      await expect(executeThroughProxy(makeRequest(), never)).resolves.toEqual({
+        kind: "response",
+        response,
+      });
+    },
+  );
 
   test.each(FAILURE_CODES)(
     "maps %s and uses the client's own message",
