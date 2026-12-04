@@ -12,6 +12,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { looksLikeCurl } from "@/domain/request/curl/import-curl";
 import { HTTP_METHODS, type RequestConfig } from "@/domain/request/schema";
 
 interface RequestBarProps {
@@ -19,6 +20,8 @@ interface RequestBarProps {
   register: UseFormRegister<RequestConfig>;
   executing: boolean;
   onCancel: () => void;
+  /** Called instead of filling the URL field with a pasted `curl` command. */
+  onPasteCurl: (command: string) => void;
 }
 
 export function RequestBar({
@@ -26,6 +29,7 @@ export function RequestBar({
   register,
   executing,
   onCancel,
+  onPasteCurl,
 }: RequestBarProps) {
   const id = useId();
   const methodId = `${id}-method`;
@@ -70,6 +74,12 @@ export function RequestBar({
               className="h-10 font-mono"
               aria-invalid={urlError ? true : undefined}
               aria-describedby={urlError ? urlErrorId : undefined}
+              onPaste={(event) => {
+                const text = event.clipboardData.getData("text");
+                if (!looksLikeCurl(text)) return;
+                event.preventDefault();
+                onPasteCurl(text);
+              }}
               {...register("url")}
             />
             {urlError && (

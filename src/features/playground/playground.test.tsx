@@ -278,7 +278,7 @@ describe("Sending with the keyboard shortcut (FR-04, NFR-06)", () => {
 });
 
 describe("Playground keyboard use (NFR-06)", () => {
-  test("moves through the templates panel, Save, New request, method, URL, Send, tabs, and strategy in order", async () => {
+  test("moves through the templates panel, Save, cURL, New request, method, URL, Send, tabs, and strategy in order", async () => {
     const { user, method, url, button } = renderPlayground();
     await screen.findByText(/^No saved templates yet/);
 
@@ -289,6 +289,10 @@ describe("Playground keyboard use (NFR-06)", () => {
     await user.tab();
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Save" }),
+    );
+    await user.tab();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "cURL" }),
     );
     await user.tab();
     expect(document.activeElement).toBe(

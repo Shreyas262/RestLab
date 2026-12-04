@@ -5,7 +5,7 @@ import { checkUrl } from "./url-rules";
  * Half of a surrogate pair has no encoding and makes `encodeURIComponent` throw.
  * It becomes U+FFFD, as it does in `URL`. With the `u` flag the pattern skips whole pairs.
  */
-function encode(text: string): string {
+export function encodeQueryText(text: string): string {
   return encodeURIComponent(text.replace(/\p{Surrogate}/gu, "\ufffd"));
 }
 
@@ -23,7 +23,7 @@ export function buildFinalUrl(
   // encodeURIComponent rather than URLSearchParams, so spaces become %20 instead of +.
   const added = params
     .filter((row) => row.enabled && row.key !== "")
-    .map((row) => `${encode(row.key)}=${encode(row.value)}`);
+    .map((row) => `${encodeQueryText(row.key)}=${encodeQueryText(row.value)}`);
 
   if (added.length > 0) {
     const existing = target.search.slice(1);

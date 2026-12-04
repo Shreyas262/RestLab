@@ -1,13 +1,24 @@
 # Project Plan
 
-**Status:** Accepted · **Last reviewed:** 2026-12-03
+**Status:** Accepted · **Last reviewed:** 2026-12-04
 **Depends on:** `ROADMAP.md`, `ARCHITECTURE.md`, `TESTING_STRATEGY.md`, `DECISIONS.md`
 
 ## 1. Purpose
 
-This plan breaks the MVP into milestones. Each milestone has a goal, deliverables, acceptance criteria, and the open decisions it must close. Dates are intentionally omitted. Status is tracked in `PROGRESS.md`.
+This plan breaks the work into milestones. Each milestone has a goal, deliverables, acceptance criteria, and the open decisions it must close. Target dates are intentionally omitted. Detailed status is in `PROGRESS.md`.
 
-All milestones, M0 to M8, are done. The MVP was completed on 2026-12-03.
+| Milestone                                   | Status               |
+| ------------------------------------------- | -------------------- |
+| M0 to M8: the MVP                           | Done on 2026-12-03   |
+| M9: Interface Redesign                      | Done on 2026-12-03   |
+| M10: cURL Import and Export                 | Done on 2026-12-04   |
+| M11: Response Search and Download           | Next                 |
+| M12: Request History                        | Planned; needs OD-13 |
+| M13: Authentication Helper                  | Planned              |
+| M14: Environment Variables                  | Planned; needs OD-14 |
+| M15: End-to-End Tests and Public Deployment | Planned              |
+
+M0 to M8 and M10 are kept as they were planned, and M9 was recorded after it was done. Where a later decision changed something, `DECISIONS.md` applies.
 
 ## 2. Working Method
 
@@ -16,6 +27,7 @@ All milestones, M0 to M8, are done. The MVP was completed on 2026-12-03.
 - Official documentation is checked before version-sensitive work. For Next.js, the version-matched docs in `node_modules/next/dist/docs/` come first.
 - Each new dependency is proposed with a reason and approved before it is installed.
 - Changes are left uncommitted. The project owner reviews and commits them. A suggested commit message and file list are provided at the end of each task, one logical change per commit.
+- M11 to M15 are outlines. Each starts with a detailed plan for approval, and adds or changes its requirement in `REQUIREMENTS.md` before any code.
 - A milestone is done only when its acceptance criteria and the Definition of Done in `TESTING_STRATEGY.md` §8 are met. At that point `PROGRESS.md` and `CHANGELOG.md` are updated.
 
 ## 3. Milestones
@@ -132,12 +144,104 @@ Optional: decide OD-10 and add a CI workflow that runs lint, typecheck, format c
 
 **Deliverables**
 
-- Walkthrough of every acceptance criterion and manual check, including the browser checks of M3 to M6 that were deferred to this milestone (`PROGRESS.md` §7).
+- Walkthrough of every acceptance criterion and manual check, including the browser checks of M3 to M6 that were deferred to this milestone.
 - Review of error messages for leaked detail, and a security review of the proxy and of template storage and encryption.
 - Decide the deployment target and rate limiting (OD-9) before any public deployment. Decide OD-11.
 - Documentation brought in line with the implementation.
 
 **Acceptance.** Every criterion in `REQUIREMENTS.md` §8 is met and demonstrable.
+
+### M9: Interface Redesign
+
+**Goal.** A clear, minimal interface that does not lose the user's work.
+
+**Deliverables**
+
+- A black and white look with panels, icons, status badges, and a theme menu (ADR-040).
+- A question before unsaved edits are replaced, a New request button, the last response kept while sending, Ctrl+Enter, and Format JSON (ADR-041).
+- The browser's own question before unsaved edits are left behind (ADR-042).
+- Panels that fill the window, and a compact request panel (ADR-043).
+
+**Acceptance.** No contrast problems in either theme, and no sideways overflow from 320 to 1920 px. Unsaved edits in the playground are never replaced without a question.
+
+### M10: cURL Import and Export
+
+**Goal.** Move requests between RestLab and a terminal, API documentation, or the browser's developer tools.
+
+**Deliverables**
+
+- Decide which shells' quoting (for example bash, cmd, and PowerShell) and which `curl` options are supported, and record it in an ADR.
+- A parser in `domain/request` that turns a `curl` command into a request: URL, method, headers, and body. Options it does not support are reported, never dropped silently.
+- Import in the editor. It goes through the question about unsaved edits (ADR-041) and never sends the request.
+- Copy as cURL, with what RestLab would send: the final URL, the enabled headers, the derived `Content-Type`, and the body.
+- The guide describes both.
+
+**Acceptance.** Exporting a request and importing the result gives an equivalent request. An invalid command shows a message and leaves the editor unchanged. Quotes, `$`, and line breaks in a value cannot end the quoting of an exported command.
+
+### M11: Response Search and Download
+
+**Goal.** Find something in a large response, and keep a copy of it.
+
+**Deliverables**
+
+- Search in the Body tab, with a match count, next and previous, and keyboard use. It works on formatted JSON and on plain text.
+- Download of the body, with a file name and extension that fit its content type.
+- Decide whether binary bodies can be downloaded. Their bytes are not kept today (`API_INTEGRATION.md` §4.2).
+
+**Acceptance.** Search stays usable on a body at the 5 MB limit. A downloaded text body holds the text as received, not the formatted view. Response content is still never rendered as HTML.
+
+### M12: Request History
+
+**Goal.** Find a request again that was sent earlier but not saved.
+
+**Deliverables**
+
+- Close OD-13 first: where the history is kept. If it survives a reload, the storage rules in ADR-026, `REQUIREMENTS.md` (FR-07, NFR-05), and `AGENTS.md` change with it.
+- A list of sent requests with method, URL, time, and outcome, up to a fixed number.
+- Loading an entry into the editor, through the question about unsaved edits. It never sends the request.
+- Removing one entry, and clearing the list.
+
+**Acceptance.** The history holds no more than the decision allows and is never sent to the server. The interface says what is kept, and for how long.
+
+### M13: Authentication Helper
+
+**Goal.** Set up common authentication without writing headers by hand.
+
+**Deliverables**
+
+- An Auth tab for none, a bearer token, basic authentication, or an API key in a header or query parameter.
+- A change to the request model and its schemas, and a migration for saved templates (ADR-026).
+- A rule for a request that also sets the same header by hand.
+- cURL import and export, and the history, handle the new field.
+- A review of how the credentials travel through the proxy, its redirects, and its log (`API_INTEGRATION.md` §6.4 and §6.5).
+
+**Acceptance.** Templates saved before the change still load, also encrypted ones. Both strategies send the same credentials. Credentials never appear in logs or error messages.
+
+### M14: Environment Variables
+
+**Goal.** Use one request against several environments without editing it.
+
+**Deliverables**
+
+- Close OD-14 first: where variables and their values are kept, and whether they can be encrypted.
+- Named environments with variables, and a way to choose the active one.
+- Substitution in the URL, parameters, headers, body, and authentication fields. It happens in the browser, before validation, so the proxy receives a finished request.
+- The final URL shows the substituted values.
+
+**Acceptance.** An undefined variable is a validation error next to its field, and nothing is sent. Templates keep the variable names, not the values.
+
+### M15: End-to-End Tests and Public Deployment
+
+**Goal.** Raise confidence, then share RestLab publicly.
+
+**Deliverables**
+
+- Playwright, with the flows in `TESTING_STRATEGY.md` §4.5, also in continuous integration.
+- An accessibility review beyond the baseline, and performance work on large responses.
+- Deployment on Vercel, browser-direct only (ADR-039), and a README with a link to it.
+- A new version in `CHANGELOG.md`.
+
+**Acceptance.** The end-to-end tests pass in continuous integration. The manual checks in `TESTING_STRATEGY.md` §7 are repeated on the deployed site, except those that need the proxy. There, `POST /api/execute` answers with `PROXY_UNAVAILABLE`.
 
 ## 4. Dependencies Between Milestones
 
@@ -151,9 +255,12 @@ flowchart LR
     M3 --> M6
     M6 --> M8
     M5 --> M8
+    M8 --> M9 --> M10 --> M11 --> M12 --> M13 --> M14 --> M15
 ```
 
 M0 comes before everything. M5 and M6 can run in either order. M6 needs M3; M5 also needs M4, for the guide link in the empty response area. M7 follows M4 and should include the strategy selector if M6 is done by then.
+
+M10 to M15 run in the order the project owner chose on 2026-12-04. M10, M11, and M12 do not need each other. M13 changes the request model, so it also updates what M10 and M12 built. M14 comes after M13 so that variables work in the authentication fields.
 
 ## 5. Risks
 
@@ -167,8 +274,10 @@ M0 comes before everything. M5 and M6 can run in either order. M6 needs M3; M5 a
 | Large responses freeze the UI                    | Size limit while reading (M2); display threshold and plain-text fallback (M4)                                  |
 | Theme flash or Cache Components friction         | Closed by ADR-033: a script in `<head>` applies the theme before the first paint, and pages stay prerendered   |
 | Version drift in Next.js, React, or Tailwind     | Check official documentation before version-sensitive work; record upgrades in `CHANGELOG.md`                  |
+| The request model changes after M10 and M12      | M13 includes the template migration and the updates to cURL and history                                        |
+| Credentials kept in more places                  | OD-13 and OD-14 are closed before any code; M13 includes a review of credential handling                       |
 | Scope creep in a first production-level project  | Follow the roadmap; record scope changes in `REQUIREMENTS.md` and `DECISIONS.md` before implementing them      |
 
 ## 6. Out of Plan
 
-Post-MVP items in `ROADMAP.md` §5 and §6 are not scheduled here.
+Template import and export, collections and folders, and OpenAPI integration are not scheduled (`ROADMAP.md` §5). User accounts, cloud synchronization, and collaborative workspaces are not planned (`ROADMAP.md` §7).

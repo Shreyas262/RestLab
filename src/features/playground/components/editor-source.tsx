@@ -56,7 +56,7 @@ export function EditorSource({
 
   return (
     // Beside the title there is no room for it in a narrow pane, so it gets its own row.
-    <div className="order-last flex w-full min-w-0 items-center gap-2 @sm/card-header:order-none @sm/card-header:w-auto @sm/card-header:flex-1">
+    <div className="order-last flex w-full min-w-0 items-center gap-2 @md/card-header:order-none @md/card-header:w-auto @md/card-header:flex-1">
       <Icon
         aria-hidden="true"
         className="size-3.5 shrink-0 text-muted-foreground"

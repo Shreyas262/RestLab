@@ -1,6 +1,6 @@
 # RestLab — Project Overview
 
-**Status:** Accepted · **Last reviewed:** 2026-12-03
+**Status:** Accepted · **Last reviewed:** 2026-12-04
 
 ## 1. Project Vision
 
@@ -49,6 +49,7 @@ Its focus is on simplifying API experimentation rather than replicating every ca
 - Request body configuration.
 - Saved request templates, optionally encrypted with a passphrase.
 - Custom request configuration.
+- Import of `curl` commands, and copying a request as one.
 
 ### Request Execution
 
@@ -98,9 +99,9 @@ The in-app public API directory lists further APIs (`REQUIREMENTS.md` FR-09).
 
 ## 8. Project Scope
 
-### Initial Scope
+### MVP
 
-The MVP covers:
+The MVP is complete. It covers:
 
 - Request configuration.
 - Common HTTP methods.
@@ -113,20 +114,16 @@ The MVP covers:
 
 The exact MVP boundary is defined in `REQUIREMENTS.md` §4 and §5.
 
-### Future Enhancements
+### Next Features
 
-The following capabilities are potential future additions:
+Scheduled, in this order (`PROJECT_PLAN.md` §3):
 
-- Request history.
-- Template import and export.
-- Collections and folders.
-- Authentication support.
-- Environment variables.
-- cURL import/export.
-- Response search and filtering.
-- OpenAPI integration.
+1. Response search and download.
+2. Request history.
+3. Authentication helper.
+4. Environment variables.
 
-These enhancements will be evaluated incrementally based on actual requirements.
+Template import and export, collections and folders, and OpenAPI integration are possible later additions. They wait for an actual need (`ROADMAP.md` §5).
 
 ## 9. Technology Foundation
 
@@ -136,11 +133,11 @@ Additional technologies and dependencies are selected through documented technic
 
 ## 10. Long-Term Vision
 
-RestLab will initially be developed as a polished portfolio project demonstrating practical software engineering, application architecture, and modern Next.js development.
+RestLab is a portfolio project demonstrating practical software engineering, application architecture, and modern Next.js development.
 
-The architecture should support incremental growth without introducing unnecessary complexity during initial development.
+The architecture should support incremental growth without introducing unnecessary complexity.
 
-RestLab may eventually evolve into a publicly available developer tool, subject to future requirements and evaluation.
+A public, browser-direct deployment is planned after the next features (ADR-039). RestLab may later grow into a wider developer tool, if there is a need for it.
 
 ## 11. Engineering Principles
 

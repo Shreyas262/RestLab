@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** Accepted · **Last reviewed:** 2026-12-03
+**Status:** Accepted · **Last reviewed:** 2026-12-04
 **Depends on:** `PROJECT_OVERVIEW.md`, `REQUIREMENTS.md`
 
 ## 1. Purpose
@@ -41,9 +41,24 @@ Everything listed under "MVP Scope" in `REQUIREMENTS.md`:
 - Responsive layout, light and dark themes, and accessibility baseline.
 - A proxy with the security controls in `API_INTEGRATION.md` §6 in place.
 
-## 5. Phase 3: Hardening and Quality
+## 5. Phase 3: Interface and Features
 
-After the next features, which come first (§6).
+In progress. The interface redesign (M9, ADR-040 to ADR-043) and cURL import and export (M10, ADR-044) are done. The scheduled features follow in milestone order; the others wait for an actual need.
+
+| Enhancement                  | Milestone     | Notes                                                                                                             |
+| ---------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| cURL import and export       | M10, done     | Paste a `curl` command to fill the editor, and copy a request as one                                              |
+| Response search and download | M11, next     | Particularly useful for large JSON                                                                                |
+| Request history              | M12           | Where it is kept is open (OD-13); it can reuse the template storage (ADR-026)                                     |
+| Authentication support       | M13           | A helper for bearer, basic, and API key. Requires care with credential handling in the browser and proxy          |
+| Environment variables        | M14           | Substitution in URLs, parameters, headers, bodies, and authentication fields. Where they are kept is open (OD-14) |
+| Template import and export   | Not scheduled | A file format for moving templates between browsers; encrypted templates stay encrypted                           |
+| Collections and folders      | Not scheduled | Builds on saved templates                                                                                         |
+| OpenAPI integration          | Not scheduled | Largest of the group                                                                                              |
+
+## 6. Phase 4: Hardening and Public Deployment
+
+After the scheduled features (M15 in `PROJECT_PLAN.md`).
 
 Raise confidence before sharing the tool more widely.
 
@@ -52,21 +67,6 @@ Raise confidence before sharing the tool more widely.
 - Performance work on large responses.
 - Public deployment on Vercel, browser-direct only (ADR-039). The README already has an install guide for people who need the proxy.
 - A polished README.
-
-## 6. Phase 4: Candidate Enhancements
-
-Next, before phase 3. The UI improvements that came first are done (ADR-040 to ADR-043). The order of the features is in `PROGRESS.md` §7; those marked "Not scheduled" wait for an actual need.
-
-| Enhancement                  | Notes                                                                                                                  |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Request history              | Scheduled. Where it is kept is not decided; it can reuse the template storage (ADR-026)                                |
-| Template import and export   | Not scheduled. A file format for moving templates between browsers; encrypted templates stay encrypted                 |
-| Collections and folders      | Not scheduled. Builds on saved templates                                                                               |
-| Authentication support       | Scheduled, as a helper for bearer, basic, and API key. Requires care with credential handling in the browser and proxy |
-| Environment variables        | Scheduled. Substitution in URLs, headers, and bodies                                                                   |
-| cURL import and export       | Scheduled first. Depends on the request model staying stable                                                           |
-| Response search and download | Scheduled. Particularly useful for large JSON                                                                          |
-| OpenAPI integration          | Not scheduled. Largest of the group                                                                                    |
 
 ## 7. Explicitly Out of Scope for Now
 

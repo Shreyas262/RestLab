@@ -1,6 +1,6 @@
 # API Integration
 
-**Status:** Accepted · **Last reviewed:** 2026-12-03
+**Status:** Accepted · **Last reviewed:** 2026-12-04
 **Depends on:** `SYSTEM_DESIGN.md`, `ARCHITECTURE.md`, `DECISIONS.md`
 
 ## 1. Purpose
@@ -48,6 +48,34 @@ User-triggered requests must never reuse cached responses.
 
 - Browser-direct: set `cache: "no-store"` on the call.
 - Proxy: the Route Handler exports only `POST`, and non-`GET` Route Handlers are never cached (Next.js 16.4 Route Handlers docs). The upstream request is made fresh on every call and is not routed through any cache.
+
+### 2.6 cURL commands
+
+`src/domain/request/curl/` reads and writes `curl` commands (ADR-044). It never runs anything. What curl does was checked against curl 8.18.
+
+**Reading the shell.** A command for bash or cmd is recognized by how it escapes quotes and line ends. Only the first command is read. Variables and `$(…)` stay as typed, with a note.
+
+**Importing.** Each option of curl that concerns HTTP is in one table, `options.ts`:
+
+| Use                  | Options                                                                                                                                                                             |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Used                 | `-X`, `--url`, `-H`, `-d`, `--data-ascii`, `--data-binary`, `--data-raw`, `--data-urlencode`, `--json`, `-G`, `--url-query`, `-u`, `--oauth2-bearer`, `-A`, `-e`, `-b` with a value |
+| Skipped              | Options that only change curl's output, and `-L`, `--compressed`, and `-g`, which match what RestLab does                                                                           |
+| Left out with a note | Options that change the connection, such as `-k`, `-m`, `-x`, and `--http2`                                                                                                         |
+| Refused              | Forms, files, logins other than basic and bearer, `-I`, `-r`, `--next`, a second URL, an unsupported method, and every unknown option                                               |
+
+- The URL stays as written, with its query string. One without a scheme gets `http://`, as in curl.
+- The method is POST when there is a body, unless `-X` or `-G` says otherwise. A body on GET is kept in the editor with a note, because it is not sent (§2.2).
+- Credentials from `-u` or the URL become an `Authorization` header. A header given with `-H` wins over one made from another option.
+- A body without a `Content-Type` gets `application/x-www-form-urlencoded`, as in curl. A JSON type with valid JSON gives a `json` body, everything else a `text` body. A `Content-Type` that RestLab derives itself (§2.3) gets no row.
+- CRLF in a body becomes LF, with a note, because a text field can't hold it.
+- Messages name options, never their values, which may be secrets.
+
+**Copying.** The command is for bash and holds the final URL, the enabled headers, and the body, as `prepareRequest` returns them. This includes headers that the browser or the proxy would drop.
+
+- Each value is in single quotes, or in `$'…'` when it has control characters.
+- `--location` is always there, because RestLab follows redirects. `--globoff` is added for a URL with brackets or braces, and `--request` only when curl would choose another method.
+- The body uses `--data-raw`, so a leading `@` is not read as a file name. A body with a null character can't be copied.
 
 ## 3. Execution and Timing
 
@@ -252,7 +280,7 @@ The proxy is meant for people who run RestLab on their own computer (`README.md`
 
 ## 8. Open Decisions
 
-Tracked in one place: `DECISIONS.md` §5 (none is open; OD-1 to OD-5 and OD-9 concerned this document).
+Tracked in one place: `DECISIONS.md` §5.
 
 ## 9. References
 

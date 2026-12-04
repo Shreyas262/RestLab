@@ -1,6 +1,6 @@
 # Decisions
 
-**Status:** Living document · **Last reviewed:** 2026-12-03
+**Status:** Living document · **Last reviewed:** 2026-12-04
 
 ## 1. Purpose
 
@@ -75,6 +75,7 @@ Template:
 | 041 | Ask before replacing edits, and keep the last response       | Accepted |
 | 042 | The browser asks before unsaved edits are left behind        | Accepted |
 | 043 | Panels fill the window, with a compact request panel         | Accepted |
+| 044 | Import curl commands from bash and cmd, copy for bash        | Accepted |
 
 ## 4. Records
 
@@ -229,6 +230,7 @@ Template:
 - Decision: Keep both flags as configured.
 - Consequences: Partial Prefetching has no effect today. With Cache Components, request-time data such as cookies must be read inside a `<Suspense>` boundary or in client code; this matters for the theme cookie (ADR-018). `GET` Route Handlers follow the page caching model; RestLab's proxy is `POST` only.
 - Alternatives considered: Removing both flags to stay on the default model.
+- Note (2026-12-04): RestLab now has several pages with links between them (ADR-028), so Partial Prefetching applies to them. The decision stands.
 
 ## ADR-017: Optional body for DELETE; GET never sends a body
 
@@ -482,6 +484,7 @@ Template:
 - Decision: The playground asks before a template, a sample, or a new request replaces unsaved changes. Unsaved means that the form differs from what was last loaded or saved, or that its template was deleted. A line above the URL always says what the editor holds, and a short inline notice confirms each replacement. The execution state keeps the last response while the next request runs and after it is cancelled, marked as previous. Any other outcome replaces it, so a failure is never shown next to an older success.
 - Consequences: One more step when switching with unsaved changes. Locking a template does not count as losing it, because it is still stored. The question arrives before the passphrase of a locked template, and the second dialog waits until the first has returned focus. The last response stays mounted, which keeps the scroll position but shows the fade-in only once. A reload still discards the editor without asking.
 - Alternatives considered: Saving a draft automatically (request data may be stored only when the user saves a template, ADR-026); an undo action instead of a question (easy to miss, and gone after the next change); a toast library (inline feedback is enough, `UI_UX_GUIDELINES.md` §6); the browser's own warning on reload (its text cannot be changed, and it would also appear for trivial edits).
+- Note (2026-12-04): What the editor holds is now shown in the title strip of the request panel, not in a line above the URL (ADR-043).
 
 ## ADR-042: The browser asks before unsaved edits are left behind
 
@@ -501,10 +504,25 @@ Template:
 - Consequences: The tabs start 56 px down. Send stays in view with any number of rows. The strip is short, so long names are cut off. The final URL line moves the tabs down a little when it appears. "Save as new" takes one more click. The dialog for it opens only after the menu has closed, so that focus can return to the menu button.
 - Alternatives considered: Equal heights that follow the taller panel (both would still jump with every response); a tab for the strategy (a choice that decides whether a request can work should stay visible); always showing the final URL (it mostly repeated the URL).
 
+## ADR-044: Import curl commands from bash and cmd, copy for bash
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: M10. A `curl` command is text for a shell, so its quoting decides what it means. API documentation writes commands for bash. Browsers on Windows copy a request for bash or for cmd. curl has more than 250 options, and RestLab has a counterpart for a few of them.
+- Decision: Import recognizes bash and cmd by itself. Copy writes for bash only. Every HTTP option is sorted into used, skipped, left out with a note, or refused (`API_INTEGRATION.md` §2.6). The rule: an option that only changes the connection may be left out, and one that changes the request may not. An unknown option is refused, because it is not clear whether the next word is its value. The parser is written in-house in `src/domain/request/curl/`. A cURL menu in the title strip holds both actions, and a command pasted into the URL field is imported too. Importing keeps the selected strategy (ADR-005), never sends, and its result counts as not saved (ADR-041).
+- Consequences: No dependency. The option table follows curl 8.18, and a later option is refused until it is added. A copied command holds tokens as plain text, which the guide says. In a narrow pane the menu button has only its icon, and what the editor holds moves to its own row below 28rem instead of 24rem. Three differences between the copied command and RestLab remain:
+  - With `--request`, curl keeps PUT, PATCH, or DELETE after a 303 redirect, and RestLab changes it to GET.
+  - curl for Windows changes characters outside ASCII in a body, such as accented letters and emoji.
+  - Git Bash rewrites a body that starts with `/` into a Windows path.
+- Alternatives considered: Copying for cmd as well (its rules for `%`, quotes, and line breaks are fragile, and Git Bash comes with Git); PowerShell (versions 5.1 and 7 pass quotes to programs differently, so it would need two formats); importing whatever is understood and ignoring the rest (the request could be a different one without a word); a parser from npm (a dependency, while the choice of what to skip, leave out, or refuse would still be ours; none was evaluated).
+
 ## 5. Open Decisions Register
 
 This is the only list of open decisions. Other documents link here.
 
-None open.
+| Item  | Question                                                                                                                                                                                                                                                                         | Decide before |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| OD-13 | Where is the request history kept, and what does an entry hold? Only saved templates may be stored today (ADR-026). A history in memory needs no new storage rule, but is lost on reload. One that survives a reload needs a new decision, because requests can hold credentials | M12           |
+| OD-14 | Where are environment variables and their values kept, and can they be encrypted like templates (ADR-027)? Values are often credentials, and storing them also goes beyond ADR-026                                                                                               | M14           |
 
 Resolved: OD-9 (deployment target and rate limiting) by ADR-037 and OD-11 (coverage and accessibility checks) by ADR-038 on 2026-12-03; OD-8 (theme implementation) by ADR-033 on 2026-12-02; OD-3 (limit values), OD-4 (proxy request limits), and OD-5 (proxy content-type and origin checks) by ADR-031 on 2026-12-02; OD-2 (DNS rebinding transport) by ADR-030 on 2026-11-28; OD-12 ("Try it" hand-off) by ADR-029 on 2026-11-28; OD-1 (envelope and result field names) by the ADR-009 note on 2026-11-26; OD-10 (continuous integration) by ADR-022 on 2026-11-25; OD-6 (display threshold) by ADR-023 and OD-7 (binary display) by ADR-024 on 2026-11-27.

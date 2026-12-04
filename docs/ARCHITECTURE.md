@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Accepted · **Last reviewed:** 2026-12-03
+**Status:** Accepted · **Last reviewed:** 2026-12-04
 **Depends on:** `SYSTEM_DESIGN.md` (logical design), `TECH_STACK.md`, `REQUIREMENTS.md`, `UI_UX_GUIDELINES.md`
 
 ## 1. Purpose
@@ -100,6 +100,7 @@ features/
 
 domain/
   request/                  # request model, Zod schemas, URL building, validation
+    curl/                   # reading and writing curl commands (ADR-044)
   response/                 # normalized response model, decoding, parsing, classification
   errors/                   # outcome categories and failure codes
   templates/                # saved-template model, schemas, and error codes
@@ -125,6 +126,8 @@ The boundaries above are what matter. Tests sit next to the code they cover (`TE
 ### 6.1 `domain/request`
 
 Holds the single request model (URL, method, parameter rows, header rows, body, execution strategy) and its Zod schemas. The schemas are the shared source of truth: the form uses them through `@hookform/resolvers`, and the Route Handler re-validates incoming requests with the same schemas. Client-side validation is a convenience; server-side validation is the control (ADR-006). Also owns building the final URL from the base URL and enabled parameter rows (`API_INTEGRATION.md` §2.1), and checking and formatting a JSON body (`json-body.ts`), which keeps every value as typed.
+
+`curl/` turns a `curl` command into a request and back (ADR-044, `API_INTEGRATION.md` §2.6). `shell-words.ts` splits the text as bash or cmd would, `options.ts` is the table of options, `import-curl.ts` applies them, and `export-curl.ts` writes a command from a prepared request. An import returns the request without a strategy, with notes for the user, or a message.
 
 ### 6.2 `domain/response`
 
@@ -174,7 +177,7 @@ Contains all SSRF and resource controls from `API_INTEGRATION.md` §6. Isolated 
 
 ### 6.6 `features/playground`
 
-UI only. Consumes domain types and the executor contract. Owns the execution state machine (`hooks/use-execution.ts`) and layout. `response-view.ts` holds the pure helpers that decide how a response is shown, so the inspector in `components/response/` only renders. `playground.tsx` knows where the editor's content came from (a new request, a template, or a sample), and every replacement goes through its `confirmReplace`. `hooks/use-replace-confirmation.ts` answers only when the dialog is gone and has returned focus, so the unlock dialog can follow it. `hooks/use-leave-warning.ts` lets the browser ask while there are unsaved edits (ADR-042). The request and the response are each a `Panel` from `components/panel.tsx`, with slots for the title strip and a footer; from 1280 px all panels fill the window and scroll inside (ADR-043). `first-error-tab.ts` finds the tab to open after a refused Send. `components/split-pane.tsx` puts the editor and the response side by side with a draggable divider from 1280 px and stacks them below that, with CSS only, so neither loses state when the window changes (ADR-034).
+UI only. Consumes domain types and the executor contract. Owns the execution state machine (`hooks/use-execution.ts`) and layout. `response-view.ts` holds the pure helpers that decide how a response is shown, so the inspector in `components/response/` only renders. `playground.tsx` knows where the editor's content came from (a new request, a template, or a sample), and every replacement goes through its `confirmReplace`. `hooks/use-replace-confirmation.ts` answers only when the dialog is gone and has returned focus, so the unlock dialog can follow it. `hooks/use-leave-warning.ts` lets the browser ask while there are unsaved edits (ADR-042). The request and the response are each a `Panel` from `components/panel.tsx`, with slots for the title strip and a footer; from 1280 px all panels fill the window and scroll inside (ADR-043). `first-error-tab.ts` finds the tab to open after a refused Send or copy. `components/curl-menu.tsx`, `import-curl-dialog.tsx`, and `import-notes.tsx` are the interface for `curl` commands; the playground loads an import the same way as a template or a sample. `components/split-pane.tsx` puts the editor and the response side by side with a draggable divider from 1280 px and stacks them below that, with CSS only, so neither loses state when the window changes (ADR-034).
 
 ### 6.7 `domain/templates` and `features/templates`
 

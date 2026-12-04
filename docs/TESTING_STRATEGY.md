@@ -1,6 +1,6 @@
 # Testing Strategy
 
-**Status:** Accepted · **Last reviewed:** 2026-12-03
+**Status:** Accepted · **Last reviewed:** 2026-12-04
 **Depends on:** `TECH_STACK.md` §7, `ARCHITECTURE.md` §12, `REQUIREMENTS.md`, `API_INTEGRATION.md`
 
 ## 1. Purpose
@@ -22,7 +22,7 @@ This document defines what RestLab tests, with which tools, at which layer, and 
 | ----------------------- | ---------------------------------------- | ------------------------ |
 | Test runner, unit tests | Vitest                                   | Present (`test`)         |
 | Component tests         | React Testing Library in jsdom (ADR-019) | Present                  |
-| End-to-end              | Playwright                               | Future scope             |
+| End-to-end              | Playwright                               | Planned (M15)            |
 | Static checks           | TypeScript strict mode, ESLint           | Present (`strict: true`) |
 | Formatting check        | Prettier                                 | Present (`format:check`) |
 | IndexedDB in tests      | `fake-indexeddb` (ADR-026)               | Present                  |
@@ -41,6 +41,7 @@ Pure unit tests, no mocks needed.
 
 - Request schemas: valid and invalid URLs, schemes, credentials in URLs, header names, JSON bodies, body types per method (GET never sends a body; DELETE body optional), duplicate parameters.
 - URL building: parameter merging, encoding, disabled and empty-key rows skipped, preserved existing query strings.
+- cURL commands: words as bash and cmd split them; every group of options; notes and refusals, which never repeat a value; commands as Chrome, Firefox, and Postman write them; quoting of special and control characters; a copied command imports as the same request.
 - Response normalization and classification: JSON, text, image, empty, binary, missing content type, charset decoding.
 - Parsing: valid JSON, malformed JSON (raw body and metadata kept), empty body.
 - Error categories and failure codes: each maps to the correct category.
@@ -99,17 +100,18 @@ React Testing Library. Query by role and label, as users do, which doubles as an
 - Template storage (Node, `fake-indexeddb`): create, read, update, delete; records survive reopening; name collisions, the 50-template limit, and missing records are refused; damaged records are skipped and counted; no IndexedDB reports unavailable storage.
 - Template encryption (Node Web Crypto): round trip; the URL, headers, and body are absent from the stored record; a new salt per key and IV per encryption; wrong passphrase, altered ciphertext, and a ciphertext moved to another id are refused.
 - Unsaved edits: what the title strip says and its notice; the question before a template, a locked template, a sample, and a new request; both answers and Escape; no question without changes; focus afterwards; the browser's warning only while there are unsaved changes.
+- cURL: import through the dialog and the URL field, the question with both answers, the strategy kept, nothing sent, notes, refused commands, copying, a refused copy, and a blocked clipboard.
 - Last response: kept and marked while sending and after Cancel, replaced by a response or a failure.
 - Editing helpers: the keyboard shortcut from the body, the URL, and a button, and not from a dialog; counts on the tabs; Format JSON keeps values and explains invalid JSON.
 - Templates UI: save with and without encryption, the plain-text warning, load fills the editor and every field stays editable, unlock and wrong passphrase, lock, Modified marker, rename, delete with confirmation, storage errors shown.
 - Guide and directory pages: render their topics and entries; the directory search filters entries and categories, announces the count, and says when nothing matches; every link in a guide topic points to an existing page or directory sample; an unknown topic is not found; "Try it" fills the editor without sending; the empty response area links to both pages.
-- Theme: the head script for each combination of system setting and cookie; the select applies and stores a choice, follows the system setting, and never applies the other theme while hydrating. jsdom has no `matchMedia`, so `src/test/setup.ts` installs the one in `src/test/system-theme.ts`.
+- Theme: the head script for each combination of system setting and cookie; the menu applies and stores a choice, follows the system setting, and never applies the other theme while hydrating. jsdom has no `matchMedia`, so `src/test/setup.ts` installs the one in `src/test/system-theme.ts`.
 
 - Accessibility: `axe-core` finds no problems on the playground in its main states, the template dialogs, the guide, the directory, and the not-found page (`accessibility.test.tsx` in `features/playground` and `app`, ADR-038). The rules about color are off, because jsdom has no layout.
 
-### 4.5 End-to-end (future)
+### 4.5 End-to-end (planned)
 
-Playwright once the core flows are stable. Network is stubbed at the browser or server boundary, not live.
+Playwright, added in M15. Network is stubbed at the browser or server boundary, not live.
 
 Candidate flows: configure and send with each method; HTTP error handling; strategy selection; saving a template and loading it after a reload; "Try it" from the directory; theme persistence across reloads; responsive layouts at desktop, tablet, and mobile widths; keyboard-only operation.
 
@@ -126,6 +128,7 @@ Candidate flows: configure and send with each method; HTTP error handling; strat
 | FR-07 Application state     | Components                            |
 | FR-08 Theme                 | Components, manual                    |
 | FR-09 Guide and directory   | Domain, components, manual            |
+| FR-10 cURL                  | Domain, components, manual            |
 | NFR-04 Reliability          | Execution, components                 |
 | NFR-05 Security             | Server, components (safe rendering)   |
 | NFR-06 Accessibility        | Components, end-to-end, manual        |
@@ -158,6 +161,7 @@ Not all qualities are automated. These checks were done for the MVP on 2026-12-0
 - Resize and device check at desktop, tablet, and mobile widths.
 - Behavior against the real directory APIs, once each, to confirm every "Try it" sample still works. This is a manual check, not part of the automated suite.
 - Templates in a real browser: plain and encrypted templates survive a reload, encrypted ones ask for the passphrase again, and private browsing shows the unavailable message if storage is blocked.
+- cURL, after a change to its domain code: run copied commands in a real bash against a local server, and compare what arrives with the request. Do the same with sample commands and their import.
 - The proxy endpoint on a production build: an HTTPS request succeeds, `GET` is refused, and a client that disconnects ends the upstream call (logged as `CANCELLED`).
 
 ## 8. Definition of Done for a Milestone or Feature

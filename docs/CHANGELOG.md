@@ -26,6 +26,9 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - The browser asks before a reload, a closed tab, or another site discards unsaved edits.
 - ADR-042: the browser asks before unsaved edits are left behind.
 - ADR-043: panels fill the window, with a compact request panel.
+- cURL import: a `curl` command for bash or the Windows Command Prompt fills the editor, through a dialog or by pasting it into the URL field. Notes say what was left out, and a command that would become a different request is refused.
+- Copy as cURL: copies the request as a command for bash.
+- FR-10 and ADR-044, and a section on cURL commands in the guide.
 
 ### Changed
 
@@ -41,6 +44,9 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - Animations are switched off for people who prefer reduced motion.
 - Builds made on Vercel have no proxy, and no setting turns it on. `/api/execute` refuses every call, Backend proxy is a disabled option, and the description, failure hints, and guide say that it only works when you run RestLab yourself. Other builds are unchanged.
 - `API_INTEGRATION.md` §6.7 covers hosts other than Vercel, and the roadmap puts features and UI improvements before the public deployment.
+- What the editor holds moves to its own row of the title strip below a panel width of 28rem instead of 24rem, to make room for the cURL button.
+- `PROJECT_PLAN.md` covers the work after the MVP: the finished redesign as M9, and cURL import and export, response search and download, request history, an authentication helper, environment variables, and end-to-end tests with the public deployment as M10 to M15. The phases in `ROADMAP.md` follow the same order, and outdated statements in the other documents are corrected.
+- OD-13 (where the request history is kept) and OD-14 (where environment variables are kept) are open.
 
 ## [0.1.0] - 2026-12-03
 

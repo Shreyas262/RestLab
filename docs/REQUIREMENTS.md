@@ -1,6 +1,6 @@
 # RestLab — Requirements
 
-**Status:** Accepted · **Last reviewed:** 2026-12-03
+**Status:** Accepted · **Last reviewed:** 2026-12-04
 
 ## 1. Purpose
 
@@ -142,6 +142,16 @@ The application must help first-time users without getting in the way of experie
 - Each entry has a "Try it" action that opens the playground with a sample request. The sample is fully editable and can be saved as a template.
 - The guide is reachable from the main navigation and from the empty response area.
 
+### FR-10: cURL Import and Export
+
+Users must be able to bring a request in from a `curl` command, and copy a request as one (ADR-044).
+
+- Import a command written for bash or the Windows Command Prompt, through a dialog or by pasting it into the URL field.
+- Importing fills the editor, keeps the chosen execution strategy, and sends nothing. It asks before it replaces unsaved changes, and the result counts as not saved.
+- Say what was left out or changed. Refuse a command that RestLab would turn into a different request, and leave the editor unchanged.
+- Copy a valid request as a command for bash. Nothing in a value may run in the shell.
+- The mapping is in `API_INTEGRATION.md` §2.6.
+
 ## 3. Non-Functional Requirements
 
 ### NFR-01: Usability
@@ -205,7 +215,7 @@ No timing targets are set. These limits keep the interface responsive:
 
 ## 4. MVP Scope
 
-The initial MVP includes:
+The MVP includes:
 
 1. Request URL configuration.
 2. HTTP method selection.
@@ -228,38 +238,44 @@ The initial MVP includes:
 
 ## 5. Out of Scope for MVP
 
-The following are deferred:
+The MVP left these out. cURL import and export were added after it (FR-10, M10). Scheduled (`PROJECT_PLAN.md` §3):
 
-- Request history.
-- Predefined generic request presets (replaced by saved templates, ADR-026).
+- Response search and download (M11).
+- Request history (M12).
+- Authentication helper (M13).
+- Environment variables (M14).
+
+Not scheduled:
+
 - Template import, export, and sync between browsers.
 - Collections and folders.
-- Authentication management.
-- Environment variables.
-- cURL import/export.
-- Advanced response search and filtering.
+- Response filtering.
 - OpenAPI integration.
+
+Not planned:
+
+- Predefined generic request presets (replaced by saved templates, ADR-026).
 - User accounts.
 - Cloud synchronization.
 - Collaborative workspaces.
 
-These features may be introduced in later development phases.
+The requirements in §2 describe RestLab as it is today. Each scheduled feature adds or changes its requirement when its milestone starts.
 
 ## 6. External API Dependencies
 
-Initial development will use:
+Development started with:
 
 - JSONPlaceholder: https://jsonplaceholder.typicode.com/
 - DummyJSON: https://dummyjson.com/
 
-The public API directory (FR-09) adds further APIs, each checked against its current documentation.
+The public API directory (FR-09) lists these and further APIs, each checked against its current documentation.
 
 External API availability, response behavior, and browser access policies are outside RestLab's direct control.
 
 ## 7. Constraints and Assumptions
 
 - The application is browser-based.
-- The initial release does not require user authentication.
+- RestLab has no user accounts.
 - Request configurations are temporary unless the user saves them as templates.
 - External APIs may impose CORS restrictions. In browser-direct mode a CORS block cannot be told apart from an unreachable server.
 - Different APIs may require different request headers, payload structures, and authentication mechanisms.
@@ -292,4 +308,4 @@ Requirements may evolve as implementation reveals additional constraints.
 
 Changes affecting product scope, architecture, or significant functionality must be reviewed and documented before implementation.
 
-Future enhancements must not introduce unnecessary complexity into the initial MVP.
+New features must not introduce unnecessary complexity.

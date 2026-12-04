@@ -74,6 +74,32 @@ export function ParametersHeadersBody() {
         method can send a body, and for <Code>DELETE</Code> it&apos;s optional.
       </p>
 
+      <h2>cURL commands</h2>
+      <p>
+        API documentation often shows requests as <Code>curl</Code> commands,
+        and the network tab of your browser&apos;s developer tools can copy a
+        request as one. Paste such a command into the URL field, or choose
+        Import cURL in the cURL menu at the top of the request panel. It fills
+        the editor and sends nothing.
+      </p>
+      <Example label="A command to try">
+        {`curl https://httpbin.org/anything \\
+  -H 'Content-Type: application/json' \\
+  -d '{"title": "Hello"}'`}
+      </Example>
+      <p>
+        Commands for bash and for the Windows Command Prompt both work. If
+        RestLab has no setting for an option, it tells you what was left out. A
+        command that uploads a file or a form can&apos;t be imported.
+      </p>
+      <p>
+        Copy as cURL, in the same menu, copies your request as a command for
+        bash, as used on macOS and Linux and in Git Bash on Windows. The command
+        contains everything you entered, including keys and tokens, so be
+        careful where you paste it. Windows versions of <Code>curl</Code> can
+        change accented letters and emoji in a body.
+      </p>
+
       <h2>Next</h2>
       <p>
         Send the request, then see{" "}

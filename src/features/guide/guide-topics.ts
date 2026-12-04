@@ -11,7 +11,7 @@ export const GUIDE_TOPICS = [
     slug: "parameters-headers-body",
     title: "Parameters, headers, and body",
     summary:
-      "Add query parameters and headers, send a JSON or text body, and check the final URL.",
+      "Add query parameters and headers, send a JSON or text body, and import or copy cURL commands.",
   },
   {
     slug: "reading-responses",

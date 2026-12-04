@@ -1,6 +1,6 @@
 # UI/UX Guidelines
 
-**Status:** Accepted · **Last reviewed:** 2026-12-03
+**Status:** Accepted · **Last reviewed:** 2026-12-04
 
 ## 1. Design Direction
 
@@ -55,6 +55,7 @@ In the title strip:
 
 - What the editor holds (below, Unsaved edits).
 - Save button, with a menu for Save as new once a template is loaded (Saved templates).
+- cURL button, outlined, with a menu for Import cURL and Copy as cURL (cURL commands). It has only its icon when there is little room.
 - New request button, outlined. It reads "New" when there is little room.
 
 In the panel:
@@ -86,11 +87,18 @@ Support:
 
 ### Unsaved edits
 
-- **In the title strip.** "New request", or the name of the template or sample with its icon. Changes turn "New request" into "Not saved" and add "· Modified" to a name. A long name is cut off, never the state. Assistive technology also hears "Template:" or "Sample:". In a narrow pane this takes its own row. Template save errors appear at the top of the panel.
+- **In the title strip.** "New request", or the name of the template or sample with its icon. Changes turn "New request" into "Not saved" and add "· Modified" to a name. A long name is cut off, never the state. Assistive technology also hears "Template:" or "Sample:". In a narrow pane (below 28rem) this takes its own row. Template save errors appear at the top of the panel.
 - **Confirmation.** Loading a template or sample, or starting a new request, shows a small badge beside it, "Loaded" or "Cleared", also when the editor was empty. It is announced politely in full, such as "Template loaded into the editor", and goes away after 4 seconds.
 - **Question.** If there are unsaved changes, "Replace your unsaved edits?" comes first, with "Keep my edits" and "Replace". Escape keeps them. For a locked template it comes before the passphrase. Content whose template was deleted counts as unsaved.
 - **Focus.** After Replace for a new request, focus moves to the URL. Otherwise it returns to where it was.
 - **Leaving.** While the playground is open with unsaved changes, the browser asks before a reload, a closed tab, or another site. Moving between RestLab's pages keeps the editor and does not ask (ADR-042).
+
+### cURL commands
+
+- **Import.** Import cURL opens a dialog with a field for the command. A command pasted into the URL field is imported at once. Both ask first if there are unsaved changes, and "Keep my edits" leaves the command in the dialog. Nothing is sent, and "Send from" stays as it was. The title strip then says "Not saved", with the badge "Imported".
+- **Refused commands.** The reason appears under the field, which gets focus, until the next edit. After a paste into the URL field, the dialog opens with the command and the reason.
+- **Notes.** What was left out or changed is listed at the top of the request panel, under "Imported, with changes", until it is dismissed or the editor gets other content. The badge announces the notes as well.
+- **Copy.** Copy as cURL confirms with the badge "Copied". A request with errors is not copied: the errors appear as after a refused Send, with "Command not copied." If the browser does not allow copying, a message appears at the top of the request panel.
 
 ### Saved templates
 
@@ -186,7 +194,7 @@ Support desktop, tablet, and mobile.
 - Associate form fields with labels.
 - Maintain sufficient color contrast: 4.5:1 for text, also on muted and tinted backgrounds and on hover, and 3:1 for field borders and the focus outline. Colors that differ from the shadcn defaults for this are in `globals.css`.
 - Communicate loading and execution states accessibly.
-- Announce refused actions. After a failed Send, focus moves to the first problem and a hidden live region says "Request not sent." with its message. In the template dialogs and the rename field, errors are alerts, and focus goes to the field.
+- Announce refused actions. After a failed Send, focus moves to the first problem and a hidden live region says "Request not sent." with its message. Copy as cURL does the same with "Command not copied." In the template dialogs, the import dialog, and the rename field, errors are alerts, and focus goes to the field.
 - Do not rely on color alone to communicate status.
 
 ## 9. Developer Experience

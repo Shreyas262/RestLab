@@ -3,9 +3,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowUpFromLineIcon, PlusIcon } from "lucide-react";
 import { Suspense, useRef, useState, type KeyboardEvent } from "react";
-import { useForm, useFormState } from "react-hook-form";
+import { useForm, useFormState, type FieldErrors } from "react-hook-form";
 import { Panel } from "@/components/panel";
 import { Button } from "@/components/ui/button";
+import { toCurl } from "@/domain/request/curl/export-curl";
+import { importCurl } from "@/domain/request/curl/import-curl";
+import { prepareRequest } from "@/domain/request/prepare-request";
 import { requestSchema, type RequestConfig } from "@/domain/request/schema";
 import type { Executor } from "@/execution/contract/executor";
 import type { PublicApi } from "@/features/guide/public-apis";
@@ -18,12 +21,19 @@ import {
   useTemplates,
   type TemplateServices,
 } from "@/features/templates/hooks/use-templates";
+import { CurlMenu } from "./components/curl-menu";
 import {
   EditorSource,
   type EditorContent,
   type EditorNotice,
 } from "./components/editor-source";
 import { FinalUrlPreview } from "./components/final-url-preview";
+import {
+  ImportCurlDialog,
+  type CurlDraft,
+  type SuccessfulImport,
+} from "./components/import-curl-dialog";
+import { ImportNotes } from "./components/import-notes";
 import { ReplaceEditsDialog } from "./components/replace-edits-dialog";
 import { RequestBar } from "./components/request-bar";
 import { RequestTabs } from "./components/request-tabs";
@@ -73,16 +83,21 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
 
   const [activeTab, setActiveTab] = useState<RequestTab>("params");
   const [origin, setOrigin] = useState<EditorOrigin>({ kind: "new" });
-  // Its template was deleted, so the content is saved nowhere even if nobody edited it.
+  // Imported, or its template was deleted: the content is saved nowhere even if nobody edited it.
   const [onlyCopy, setOnlyCopy] = useState(false);
   const [notice, setNotice] = useState<EditorNotice | null>(null);
   const confirmation = useReplaceConfirmation();
-  const [saveError, setSaveError] = useState<string | null>(null);
-  // The attempt makes the same problem a new announcement after another Send.
-  const [refusedSend, setRefusedSend] = useState({ attempt: 0, problem: "" });
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [importNotes, setImportNotes] = useState<readonly string[]>([]);
+  const [curlDraft, setCurlDraft] = useState<CurlDraft | null>(null);
+  // The attempt makes the same problem a new announcement after another try.
+  const [refused, setRefused] = useState({
+    attempt: 0,
+    outcome: "",
+    problem: "",
+  });
   const stillRefused =
-    refusedSend.problem !== "" &&
-    refusedSend.problem === firstErrorMessage(errors);
+    refused.problem !== "" && refused.problem === firstErrorMessage(errors);
   // Changes whenever the editor gets other content, so a save that finishes later can tell.
   const editorContent = useRef(0);
   const unsaved = isDirty || onlyCopy;
@@ -96,15 +111,18 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
       ? origin
       : { kind: "new" };
 
+  function showErrors(errors: FieldErrors<RequestConfig>, outcome: string) {
+    setActiveTab((current) => tabToShowForErrors(errors, current));
+    setRefused(({ attempt }) => ({
+      attempt: attempt + 1,
+      outcome,
+      problem: firstErrorMessage(errors) ?? "",
+    }));
+  }
+
   const onSubmit = form.handleSubmit(
     (request) => send(request),
-    (errors) => {
-      setActiveTab((current) => tabToShowForErrors(errors, current));
-      setRefusedSend(({ attempt }) => ({
-        attempt: attempt + 1,
-        problem: firstErrorMessage(errors) ?? "",
-      }));
-    },
+    (errors) => showErrors(errors, "Request not sent."),
   );
 
   async function confirmReplace(consequence: string): Promise<boolean> {
@@ -124,7 +142,8 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
     setOrigin(from);
     setOnlyCopy(false);
     setNotice(message);
-    setSaveError(null);
+    setActionError(null);
+    setImportNotes([]);
     setActiveTab(request.body.type === "none" ? "params" : "body");
   }
 
@@ -148,6 +167,60 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
       { label: "Cleared", text: "Started a new request" },
     );
     form.setFocus("url");
+  }
+
+  async function loadImport({
+    request,
+    notes,
+  }: SuccessfulImport): Promise<boolean> {
+    const confirmed = await confirmReplace(
+      "Importing the command replaces them.",
+    );
+    if (!confirmed) return false;
+    loadRequest(
+      // A command does not say where it is sent from, so that stays as chosen (ADR-005).
+      { ...request, strategy: form.getValues("strategy") },
+      { kind: "new" },
+      {
+        label: "Imported",
+        text: ["Command imported into the editor.", ...notes].join(" "),
+      },
+    );
+    setOnlyCopy(true);
+    setImportNotes(notes);
+    return true;
+  }
+
+  function pasteCurl(command: string) {
+    const result = importCurl(command);
+    if (result.ok) void loadImport(result);
+    else setCurlDraft({ command, error: result.message });
+  }
+
+  /** Returns false when the request has errors. */
+  function copyAsCurl(): boolean {
+    setActionError(null);
+    const request = requestSchema.safeParse(form.getValues());
+    if (!request.success) return false;
+    const command = toCurl(prepareRequest(request.data));
+    if (command === null) {
+      setActionError(
+        "The body has a null character, which a command can't hold.",
+      );
+    } else {
+      void copyCommand(command);
+    }
+    return true;
+  }
+
+  async function copyCommand(command: string) {
+    try {
+      // Throws when the Clipboard API is missing, as on insecure origins.
+      await navigator.clipboard.writeText(command);
+      setNotice({ label: "Copied", text: "Copied as cURL" });
+    } catch {
+      setActionError("The browser did not allow copying the command.");
+    }
   }
 
   function detachTemplate(id: string, reason: "locked" | "deleted") {
@@ -224,7 +297,17 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
                     templates={templates}
                     loadedId={loaded?.id ?? null}
                     beginSave={beginSave}
-                    onError={setSaveError}
+                    onError={setActionError}
+                  />
+                  <CurlMenu
+                    onImport={() => setCurlDraft({ command: "", error: null })}
+                    onCopy={copyAsCurl}
+                    onCopyRefused={() =>
+                      void form.handleSubmit(
+                        () => {},
+                        (errors) => showErrors(errors, "Command not copied."),
+                      )()
+                    }
                   />
                   <Button
                     type="button"
@@ -259,25 +342,33 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
                 onSubmit={(event) => void onSubmit(event)}
                 className="flex flex-col gap-4 xl:min-h-0 xl:flex-1"
               >
-                {saveError && (
+                {actionError && (
                   <p role="alert" className="text-destructive">
-                    {saveError}
+                    {actionError}
                   </p>
                 )}
+                <ImportNotes
+                  notes={importNotes}
+                  onDismiss={() => {
+                    setImportNotes([]);
+                    form.setFocus("url");
+                  }}
+                />
                 <div className="flex flex-col gap-2">
                   <RequestBar
                     control={form.control}
                     register={form.register}
                     executing={state.status === "executing"}
                     onCancel={cancel}
+                    onPasteCurl={pasteCurl}
                   />
                   <FinalUrlPreview control={form.control} />
                 </div>
                 {/* Focus moves to the first problem, but Enter in that field leaves focus where it is and nothing is read. */}
                 <div aria-live="assertive" className="sr-only">
                   {stillRefused && (
-                    <p key={refusedSend.attempt}>
-                      Request not sent. {refusedSend.problem}
+                    <p key={refused.attempt}>
+                      {refused.outcome} {refused.problem}
                     </p>
                   )}
                 </div>
@@ -293,6 +384,11 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
           </div>
         }
         end={<ResponseInspector state={state} />}
+      />
+      <ImportCurlDialog
+        draft={curlDraft}
+        onClose={() => setCurlDraft(null)}
+        onImport={loadImport}
       />
       <ReplaceEditsDialog {...confirmation.dialog} />
     </div>
