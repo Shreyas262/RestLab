@@ -56,7 +56,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - The saved-templates panel is now the Templates tab of a panel that also has the History tab.
 - What the editor holds moves to its own row of the title strip below a panel width of 28rem instead of 24rem, to make room for the cURL button.
 - `PROJECT_PLAN.md` covers the work after the MVP: the finished redesign as M9, and cURL import and export, response search and download, request history, an authentication helper, environment variables, and end-to-end tests with the public deployment as M10 to M15. The phases in `ROADMAP.md` follow the same order, and outdated statements in the other documents are corrected.
-- OD-14 (where environment variables are kept) is open.
+- Environment variables (M14) are no longer planned, and OD-14 (where they are kept) is closed.
 
 ### Fixed
 

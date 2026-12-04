@@ -117,10 +117,7 @@ The exact MVP boundary is defined in `REQUIREMENTS.md` §4 and §5.
 
 ### Next Features
 
-Scheduled, in this order (`PROJECT_PLAN.md` §3):
-
-1. Authentication helper.
-2. Environment variables.
+Scheduled (`PROJECT_PLAN.md` §3): an authentication helper.
 
 Template import and export, collections and folders, and OpenAPI integration are possible later additions. They wait for an actual need (`ROADMAP.md` §5).
 

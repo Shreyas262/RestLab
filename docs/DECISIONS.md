@@ -560,8 +560,8 @@ Template:
 
 This is the only list of open decisions. Other documents link here.
 
-| Item  | Question                                                                                                                                                                           | Decide before |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| OD-14 | Where are environment variables and their values kept, and can they be encrypted like templates (ADR-027)? Values are often credentials, and storing them also goes beyond ADR-026 | M14           |
+No decision is open.
+
+Dropped: OD-14 (where environment variables are kept) on 2026-12-04, together with M14.
 
 Resolved: OD-13 (request history) by ADR-047 on 2026-12-04; OD-9 (deployment target and rate limiting) by ADR-037 and OD-11 (coverage and accessibility checks) by ADR-038 on 2026-12-03; OD-8 (theme implementation) by ADR-033 on 2026-12-02; OD-3 (limit values), OD-4 (proxy request limits), and OD-5 (proxy content-type and origin checks) by ADR-031 on 2026-12-02; OD-2 (DNS rebinding transport) by ADR-030 on 2026-11-28; OD-12 ("Try it" hand-off) by ADR-029 on 2026-11-28; OD-1 (envelope and result field names) by the ADR-009 note on 2026-11-26; OD-10 (continuous integration) by ADR-022 on 2026-11-25; OD-6 (display threshold) by ADR-023 and OD-7 (binary display) by ADR-024 on 2026-11-27.

@@ -254,7 +254,6 @@ The MVP includes:
 The MVP left these out. cURL import and export (FR-10, M10), response search and download (FR-05, M11), and request history (FR-11, M12) were added after it. Scheduled (`PROJECT_PLAN.md` §3):
 
 - Authentication helper (M13).
-- Environment variables (M14).
 
 Not scheduled:
 
@@ -265,6 +264,7 @@ Not scheduled:
 
 Not planned:
 
+- Environment variables (dropped, `PROJECT_PLAN.md` M14).
 - Predefined generic request presets (replaced by saved templates, ADR-026).
 - User accounts.
 - Cloud synchronization.

@@ -7,16 +7,16 @@
 
 This plan breaks the work into milestones. Each milestone has a goal, deliverables, acceptance criteria, and the open decisions it must close. Target dates are intentionally omitted. Detailed status is in `PROGRESS.md`.
 
-| Milestone                                   | Status               |
-| ------------------------------------------- | -------------------- |
-| M0 to M8: the MVP                           | Done on 2026-12-03   |
-| M9: Interface Redesign                      | Done on 2026-12-03   |
-| M10: cURL Import and Export                 | Done on 2026-12-04   |
-| M11: Response Search and Download           | Done on 2026-12-04   |
-| M12: Request History                        | Done on 2026-12-04   |
-| M13: Authentication Helper                  | Next                 |
-| M14: Environment Variables                  | Planned; needs OD-14 |
-| M15: End-to-End Tests and Public Deployment | Planned              |
+| Milestone                                   | Status                |
+| ------------------------------------------- | --------------------- |
+| M0 to M8: the MVP                           | Done on 2026-12-03    |
+| M9: Interface Redesign                      | Done on 2026-12-03    |
+| M10: cURL Import and Export                 | Done on 2026-12-04    |
+| M11: Response Search and Download           | Done on 2026-12-04    |
+| M12: Request History                        | Done on 2026-12-04    |
+| M13: Authentication Helper                  | Next                  |
+| M14: Environment Variables                  | Dropped on 2026-12-04 |
+| M15: End-to-End Tests and Public Deployment | Planned               |
 
 M0 to M8 and M10 to M12 are kept as they were planned, and M9 was recorded after it was done. Where a later decision changed something, `DECISIONS.md` applies.
 
@@ -27,7 +27,7 @@ M0 to M8 and M10 to M12 are kept as they were planned, and M9 was recorded after
 - Official documentation is checked before version-sensitive work. For Next.js, the version-matched docs in `node_modules/next/dist/docs/` come first.
 - Each new dependency is proposed with a reason and approved before it is installed.
 - Changes are left uncommitted. The project owner reviews and commits them. A suggested commit message and file list are provided at the end of each task, one logical change per commit.
-- M13 to M15 are outlines. Each starts with a detailed plan for approval, and adds or changes its requirement in `REQUIREMENTS.md` before any code.
+- M13 and M15 are outlines. Each starts with a detailed plan for approval, and adds or changes its requirement in `REQUIREMENTS.md` before any code.
 - A milestone is done only when its acceptance criteria and the Definition of Done in `TESTING_STRATEGY.md` §8 are met. At that point `PROGRESS.md` and `CHANGELOG.md` are updated.
 
 ## 3. Milestones
@@ -219,16 +219,7 @@ Optional: decide OD-10 and add a CI workflow that runs lint, typecheck, format c
 
 ### M14: Environment Variables
 
-**Goal.** Use one request against several environments without editing it.
-
-**Deliverables**
-
-- Close OD-14 first: where variables and their values are kept, and whether they can be encrypted.
-- Named environments with variables, and a way to choose the active one.
-- Substitution in the URL, parameters, headers, body, and authentication fields. It happens in the browser, before validation, so the proxy receives a finished request.
-- The final URL shows the substituted values.
-
-**Acceptance.** An undefined variable is a validation error next to its field, and nothing is sent. Templates keep the variable names, not the values.
+Dropped by the project owner on 2026-12-04, because there is no need for it. Nothing was built. M15 keeps its number.
 
 ### M15: End-to-End Tests and Public Deployment
 
@@ -255,29 +246,29 @@ flowchart LR
     M3 --> M6
     M6 --> M8
     M5 --> M8
-    M8 --> M9 --> M10 --> M11 --> M12 --> M13 --> M14 --> M15
+    M8 --> M9 --> M10 --> M11 --> M12 --> M13 --> M15
 ```
 
 M0 comes before everything. M5 and M6 can run in either order. M6 needs M3; M5 also needs M4, for the guide link in the empty response area. M7 follows M4 and should include the strategy selector if M6 is done by then.
 
-M10 to M15 run in the order the project owner chose on 2026-12-04. M10, M11, and M12 do not need each other. M13 changes the request model, so it also updates what M10 and M12 built. M14 comes after M13 so that variables work in the authentication fields.
+M10 to M15 run in the order the project owner chose on 2026-12-04. M10, M11, and M12 do not need each other. M13 changes the request model, so it also updates what M10 and M12 built.
 
 ## 5. Risks
 
-| Risk                                             | Mitigation                                                                                                             |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| SSRF protection incomplete or bypassable         | Test matrix (M6) and security review (M8) done. Before public exposure, the steps in `API_INTEGRATION.md` §6.7         |
-| DNS rebinding cannot be closed with native Fetch | Closed by ADR-030: `node:https` with a validating `lookup`, confirmed by the M6 spike                                  |
-| CORS limits browser-direct usefulness            | Clear UI hints; user-chosen proxy strategy; documented limits                                                          |
-| Public example APIs change or go down            | Directory samples are starting points with a "last checked" date; manual check; no live APIs in tests                  |
-| Secrets saved in browser storage                 | Per-template passphrase encryption (ADR-027), a plain-text warning, never sent to the server, reviewed in M8           |
-| Large responses freeze the UI                    | Size limit while reading (M2); display threshold and plain-text fallback (M4)                                          |
-| Theme flash or Cache Components friction         | Closed by ADR-033: a script in `<head>` applies the theme before the first paint, and pages stay prerendered           |
-| Version drift in Next.js, React, or Tailwind     | Check official documentation before version-sensitive work; record upgrades in `CHANGELOG.md`                          |
-| The request model changes after M10 and M12      | M13 includes the template migration and the updates to cURL and history                                                |
-| Credentials kept in more places                  | The history is in memory only (ADR-047). OD-14 is closed before any code; M13 includes a review of credential handling |
-| Scope creep in a first production-level project  | Follow the roadmap; record scope changes in `REQUIREMENTS.md` and `DECISIONS.md` before implementing them              |
+| Risk                                             | Mitigation                                                                                                     |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| SSRF protection incomplete or bypassable         | Test matrix (M6) and security review (M8) done. Before public exposure, the steps in `API_INTEGRATION.md` §6.7 |
+| DNS rebinding cannot be closed with native Fetch | Closed by ADR-030: `node:https` with a validating `lookup`, confirmed by the M6 spike                          |
+| CORS limits browser-direct usefulness            | Clear UI hints; user-chosen proxy strategy; documented limits                                                  |
+| Public example APIs change or go down            | Directory samples are starting points with a "last checked" date; manual check; no live APIs in tests          |
+| Secrets saved in browser storage                 | Per-template passphrase encryption (ADR-027), a plain-text warning, never sent to the server, reviewed in M8   |
+| Large responses freeze the UI                    | Size limit while reading (M2); display threshold and plain-text fallback (M4)                                  |
+| Theme flash or Cache Components friction         | Closed by ADR-033: a script in `<head>` applies the theme before the first paint, and pages stay prerendered   |
+| Version drift in Next.js, React, or Tailwind     | Check official documentation before version-sensitive work; record upgrades in `CHANGELOG.md`                  |
+| The request model changes after M10 and M12      | M13 includes the template migration and the updates to cURL and history                                        |
+| Credentials kept in more places                  | The history is in memory only (ADR-047). M13 includes a review of credential handling                          |
+| Scope creep in a first production-level project  | Follow the roadmap; record scope changes in `REQUIREMENTS.md` and `DECISIONS.md` before implementing them      |
 
 ## 6. Out of Plan
 
-Template import and export, collections and folders, and OpenAPI integration are not scheduled (`ROADMAP.md` §5). User accounts, cloud synchronization, and collaborative workspaces are not planned (`ROADMAP.md` §7).
+Template import and export, collections and folders, and OpenAPI integration are not scheduled (`ROADMAP.md` §5). Environment variables were dropped (M14). User accounts, cloud synchronization, and collaborative workspaces are not planned (`ROADMAP.md` §7).

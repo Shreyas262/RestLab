@@ -45,16 +45,15 @@ Everything listed under "MVP Scope" in `REQUIREMENTS.md`:
 
 In progress. The interface redesign (M9, ADR-040 to ADR-043), cURL import and export (M10, ADR-044), response search and download (M11, ADR-045 and ADR-046), and request history (M12, ADR-047) are done. The scheduled features follow in milestone order; the others wait for an actual need.
 
-| Enhancement                  | Milestone     | Notes                                                                                                             |
-| ---------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------- |
-| cURL import and export       | M10, done     | Paste a `curl` command to fill the editor, and copy a request as one                                              |
-| Response search and download | M11, done     | Particularly useful for large JSON                                                                                |
-| Request history              | M12, done     | In memory only, gone after a reload                                                                               |
-| Authentication support       | M13, next     | A helper for bearer, basic, and API key. Requires care with credential handling in the browser and proxy          |
-| Environment variables        | M14           | Substitution in URLs, parameters, headers, bodies, and authentication fields. Where they are kept is open (OD-14) |
-| Template import and export   | Not scheduled | A file format for moving templates between browsers; encrypted templates stay encrypted                           |
-| Collections and folders      | Not scheduled | Builds on saved templates                                                                                         |
-| OpenAPI integration          | Not scheduled | Largest of the group                                                                                              |
+| Enhancement                  | Milestone     | Notes                                                                                                    |
+| ---------------------------- | ------------- | -------------------------------------------------------------------------------------------------------- |
+| cURL import and export       | M10, done     | Paste a `curl` command to fill the editor, and copy a request as one                                     |
+| Response search and download | M11, done     | Particularly useful for large JSON                                                                       |
+| Request history              | M12, done     | In memory only, gone after a reload                                                                      |
+| Authentication support       | M13, next     | A helper for bearer, basic, and API key. Requires care with credential handling in the browser and proxy |
+| Template import and export   | Not scheduled | A file format for moving templates between browsers; encrypted templates stay encrypted                  |
+| Collections and folders      | Not scheduled | Builds on saved templates                                                                                |
+| OpenAPI integration          | Not scheduled | Largest of the group                                                                                     |
 
 ## 6. Phase 4: Hardening and Public Deployment
 

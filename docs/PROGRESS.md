@@ -22,7 +22,7 @@ RestLab is not deployed. The public deployment on Vercel comes after the planned
 | Document                                                   | Status                                   |
 | ---------------------------------------------------------- | ---------------------------------------- |
 | All specification documents, `ROADMAP`, and `PROJECT_PLAN` | Accepted, reviewed 2026-12-03 or later   |
-| `DECISIONS`                                                | ADR-001 to ADR-047; OD-14 open           |
+| `DECISIONS`                                                | ADR-001 to ADR-047; none open            |
 | `PROGRESS`, `CHANGELOG`                                    | Living documents                         |
 | Root `AGENTS.md`                                           | Present                                  |
 | `README.md`                                                | Features, limits, install guide, scripts |
@@ -56,6 +56,7 @@ RestLab is not deployed. The public deployment on Vercel comes after the planned
 
 ## 5. Recent Decisions
 
+- M14, environment variables, is dropped, because the project owner sees no need for it. OD-14 is closed with it, and M15 keeps its number (2026-12-04).
 - M12, request history: OD-13 is closed, and the history stays in memory (ADR-047). Checked in headless Edge on the production build, in both themes: every kind of outcome, loading, 50 entries after 52 sends, the history kept after visits to other pages and gone after a reload, no contrast problems, and no sideways overflow from 320 to 1920 px. A bug was confirmed in the browser and fixed: a request that was running when the user opened another page stayed "executing" until a reload, and Cancel did nothing (ADR-010 note). Next.js documents that it keeps only three pages, but the editor and the history were still there after five others (2026-12-04).
 - M11, response search and download (ADR-045, ADR-046). Checked in headless Edge on the production build against a local API: the find box in both themes without contrast problems, and no sideways overflow from 320 to 1920 px. With a 250 KB JSON body, 5 MB of text, and 4.4 MB of JSON on one line, a search shows its result within 0.3 seconds, with the pause in typing included, and the next match within 0.05 seconds. Downloaded JSON, ZIP, PNG, and 25 MB PDF files were identical to what the server sent. A PDF that took 20 seconds arrived, and a text body that slow timed out after 15. The check found two freezes of many seconds with large JSON, one of them without search and probably there since ADR-041. Both are fixed. Firefox and Safari were not tried (2026-12-04).
 - M10, cURL import and export (ADR-044). Compared with curl 8.18 and a local server: 24 bash commands and 3 cmd commands arrive as their import would send them, apart from the `Accept-Encoding` that `--compressed` adds. 12 copied commands run in Git Bash arrive as RestLab sends them, with two limits of curl and Git Bash on Windows that ADR-044 names. Checked in headless Edge on the production build, in both themes: menu, dialog, import, paste into the URL field, question, copy, and a refused copy; no contrast problems, and no sideways overflow from 320 to 1920 px. The clipboard was replaced by a stand-in, so a real copy and paste between programs was not tried. React Compiler skips a component without a word when it calls a function above its declaration; a test caught this in `playground.tsx` (2026-12-04).
@@ -113,4 +114,5 @@ No blockers. Known and left as they are:
 ## 7. Next Actions
 
 1. M13, authentication helper: a detailed plan for the project owner to approve.
-2. Then M14 and M15, in the order in `PROJECT_PLAN.md` §3. OD-14 must be decided before M14.
+2. Changes the project owner wants to discuss after M13.
+3. M15, end-to-end tests and public deployment.
