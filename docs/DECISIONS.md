@@ -79,6 +79,7 @@ Template:
 | 045 | Search the response body with the Custom Highlight API       | Accepted |
 | 046 | Download any body, with higher limits for PDF and ZIP        | Accepted |
 | 047 | Request history in memory only                               | Accepted |
+| 048 | Authentication as one field of the request                   | Accepted |
 
 ## 4. Records
 
@@ -331,6 +332,7 @@ Template:
 - Decision: Predefined presets are dropped. Users save their own requests as named templates, stored only in their browser in IndexedDB (database `restlab`, object store `templates`, key `id`). A record holds an id, a name (at most 100 characters, unique ignoring case and surrounding spaces), creation and update times, and either the request (`encrypted: false`) or its ciphertext (`encrypted: true`, ADR-027). The whole request is saved, including the strategy; loading a template restores it as the user's own earlier choice. Stored requests are checked for structure only (`requestShape`), so an unfinished request can be saved; Send validates as usual. Every record is validated with Zod when read. A record that fails is skipped, counted, and can still be deleted. At most 50 templates. Templates are never sent to the server. The model lives in `src/domain/templates/`, the IndexedDB adapter in `src/features/templates/`. Tests use the dev dependency `fake-indexeddb`.
 - Consequences: Request data is now stored, so ADR-018's statement that the theme cookie is the only stored value no longer holds. Templates are lost when the user clears site data, and there is no sync or export. Any script running on the RestLab origin can read unencrypted templates. A change to the record shape needs a database version bump and a migration.
 - Alternatives considered: `localStorage` (synchronous, small, strings only); server storage (needs accounts); no storage (keeps the old rule but leaves the use case unsolved).
+- Note (2026-12-04): A new field of the request gets a default when the template is read, without a database version bump (ADR-048).
 
 ## ADR-027: Optional passphrase encryption per template
 
@@ -399,6 +401,7 @@ Template:
 - Consequences: The exact rules are in `API_INTEGRATION.md` §6.3 to §6.5. Five redirects leave room for a move to HTTPS, a canonical host, and a trailing slash. A custom API key header follows a cross-origin redirect, as it does in a browser. The origin check depends on `Host`, so a deployment that rewrites it must revisit the check (OD-9). It does not stop callers outside a browser, which is what rate limiting is for. The proxy sends no default `User-Agent`, so an API that requires one refuses the request unless the user sets it.
 - Alternatives considered: 3 redirects (too few for common chains); returning redirects to the user without following them (differs from browser-direct); a configured allowed origin (needs a deployment target, OD-9); decoding embedded IPv4 addresses (more code for address forms that public APIs do not use).
 - Note (2026-12-02): The proxy now sends `User-Agent: RestLab` unless the user sets their own. Some APIs refuse a request without one, and browsers always send one, so the same request could work browser-direct and fail through the proxy. The value is fixed; the visitor's `User-Agent` is never forwarded.
+- Note (2026-12-04): An API key header named in the Auth tab is no longer sent to another origin (ADR-048). One that is only typed on the Headers tab still is.
 
 ## ADR-032: Run React Compiler in component tests
 
@@ -555,6 +558,22 @@ Template:
 - An entry sent while an encrypted template is loaded remembers that template, also after edits, and when it is loaded and sent again. Locking or deleting the template removes these entries, because its content would stay readable otherwise. A request that is still running at that moment is not added.
 - Consequences: No storage rule changes, and nothing is sent to the server. The history survives a visit to RestLab's other pages, as the editor does, and is separate in each browser tab. A request that was sent before it was saved as an encrypted template stays in the history until it is removed, and so does one whose content was typed or imported again after locking.
 - Alternatives considered: IndexedDB, plain or encrypted (stores requests the user did not choose to save); `sessionStorage` (survives a reload, but is plain text and `AGENTS.md` rules it out); keeping responses (up to 25 MB each); one entry for equal requests in a row (hides that the outcome changed); a second panel below the templates (half the height for each).
+
+## ADR-048: Authentication as one field of the request
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: M13. Users had to write `Authorization` headers by hand, and encode basic credentials themselves. The request model is shared by the editor, templates, the history, cURL, and the proxy, so a new field reaches all of them.
+- Decision:
+  - The request has an `auth` field: none, bearer, basic, or API key. Each type holds only its own fields. `prepareRequest` turns it into a header or a query parameter (`API_INTEGRATION.md` §2.7).
+  - A header or parameter that the user sets by hand wins, as with `Content-Type` and with `-H` in curl. The Auth tab says so.
+  - Switching the type clears the fields, so a secret that is no longer visible is not saved or sent.
+  - Secrets are masked, with a button to show them. The final URL masks an API key, and the history does not show it.
+  - Templates without the field are read as having no authentication. A database migration could not open the encrypted ones.
+  - The proxy does not send the API key header to another origin, as with `Authorization` and `Cookie`. It knows here that the header is a credential.
+  - A `curl` import fills the Auth tab when that sends exactly the same `Authorization` value. Otherwise the header stays a row.
+- Consequences: The proxy needs the field in every call, so a tab that was open before an update must be reloaded. Such a tab also drops the field when it saves a template. Browser-direct, an API key header follows a redirect to another origin, and the guide says so. Headers typed by hand stay visible, as before. React Hook Form gets the whole `auth` value as one controlled field, because it would keep the inputs of other types. With four tabs, the list of request tabs can need a second row on a phone.
+- Alternatives considered: A button that writes a header row (nothing new in the model, but the credentials would be visible, and basic ones could not be edited); the setting wins over a header set by hand (a typed header would disappear without a word); sending both (two values in one `Authorization` header are invalid); keeping the fields of every type, as the body does (an unseen token would be saved with a template); a database version bump (changes plain templates only); digest, OAuth, and other logins (need several requests, or the user's consent on another site).
 
 ## 5. Open Decisions Register
 

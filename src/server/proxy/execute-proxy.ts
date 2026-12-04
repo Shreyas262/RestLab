@@ -1,5 +1,6 @@
 import "server-only";
 import { createFailure } from "@/domain/errors/failure-codes";
+import { credentialOf } from "@/domain/request/auth";
 import { prepareRequest } from "@/domain/request/prepare-request";
 import type { RequestConfig } from "@/domain/request/schema";
 import { normalizeResponse } from "@/domain/response/normalize-response";
@@ -46,6 +47,7 @@ export async function executeProxy(
       },
       send,
       combined,
+      credentialHeader(request),
     );
     const bytes = await response.readBody();
     const durationMs = performance.now() - startedAt;
@@ -66,6 +68,12 @@ export async function executeProxy(
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Also when the user's own header of that name is sent, because that is a credential too. */
+function credentialHeader(request: RequestConfig): string | null {
+  const credential = credentialOf(request.auth);
+  return credential?.placement === "header" ? credential.name : null;
 }
 
 function codeOf(error: unknown, signal: AbortSignal) {

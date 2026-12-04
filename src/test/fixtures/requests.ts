@@ -7,6 +7,7 @@ export function makeRequest(
     url: "https://api.example.com/items",
     method: "GET",
     params: [],
+    auth: { type: "none" },
     headers: [],
     body: { type: "none", content: "" },
     strategy: "browser",

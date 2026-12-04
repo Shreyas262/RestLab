@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { makeRequest, row } from "@/test/fixtures/requests";
 import { prepareRequest } from "../prepare-request";
 import { requestSchema } from "../schema";
+import { toCurl } from "./export-curl";
 import { importCurl, looksLikeCurl } from "./import-curl";
 
 const URL = "https://api.example.com/items";
@@ -52,6 +53,7 @@ describe("importCurl: method, URL, and body (FR-10)", () => {
       url: `${URL}?q=a%20b&tag=x&tag=y`,
       method: "GET",
       params: [],
+      auth: { type: "none" },
       headers: [],
       body: { type: "none", content: "" },
     });
@@ -179,16 +181,54 @@ describe("importCurl: headers and credentials (FR-10)", () => {
       `Basic ${btoa("me:pw")}`,
     ],
     [`curl ${URL} -u me:pw --oauth2-bearer tok`, "Bearer tok"],
-    [`curl ${URL} -u me:pw -H 'authorization: Mine'`, "Mine"],
-  ])("makes one Authorization header from %j", (command, value) => {
+    [`curl ${URL} -u me:pw -H 'authorization: Bearer mine'`, "Bearer mine"],
+    [`curl ${URL} -H 'Authorization: Basic bWU6cHc='`, "Basic bWU6cHc="],
+  ])("fills the Auth tab, and no header row, from %j", (command, value) => {
     const request = requestOf(command);
     expect(request.url).toBe(URL);
-    expect(request.headers.map((header) => header.value)).toEqual([value]);
+    expect(request.headers).toEqual([]);
+    expect(prepareRequest(makeRequest(request)).headers).toEqual([
+      ["Authorization", value],
+    ]);
+  });
+
+  test.each([
+    [`curl ${URL} -u me:pw -H 'authorization: Mine'`, ["Mine"]],
+    [`curl ${URL} -H 'Authorization: bearer tok'`, ["bearer tok"]],
+    [`curl ${URL} -u :`, ["Basic Og=="]],
+    [
+      `curl ${URL} -H 'Authorization: Bearer a' -H 'Authorization: Bearer b'`,
+      ["Bearer a", "Bearer b"],
+    ],
+  ])(
+    "keeps the header rows that the Auth tab would change in %j",
+    (command, values) => {
+      const request = requestOf(command);
+      expect(request.auth).toEqual({ type: "none" });
+      expect(request.headers.map((header) => header.value)).toEqual(values);
+    },
+  );
+
+  test("does not take other headers or parameters for an API key", () => {
+    const request = requestOf(`curl '${URL}?api_key=k' -H 'X-API-Key: k'`);
+    expect(request.auth).toEqual({ type: "none" });
+    expect(request.headers).toEqual([row("X-API-Key", "k")]);
+  });
+
+  test("a copied command brings the Auth tab back", () => {
+    const auth = { type: "basic", username: "mé", password: "p'w" } as const;
+    const command = toCurl(prepareRequest(makeRequest({ auth }))) ?? "";
+    expect(command).toContain("--header 'Authorization: Basic ");
+    expect(requestOf(command)).toMatchObject({ auth, headers: [] });
   });
 
   test("a user name without a password is told, because curl would ask for it", () => {
     const { request, notes } = imported(`curl ${URL} -u me`);
-    expect(request.headers[0]?.value).toBe(`Basic ${btoa("me:")}`);
+    expect(request.auth).toEqual({
+      type: "basic",
+      username: "me",
+      password: "",
+    });
     expect(notes).toHaveLength(1);
   });
 });
@@ -216,9 +256,9 @@ describe("importCurl: notes (FR-10)", () => {
     ['"Authorization: Bearer `cat token`"', "$(…)"],
   ])("keeps the shell variable in %s as text", (header, named) => {
     const { request, notes } = imported(`curl ${URL} -H ${header}`);
-    expect(request.headers[0]?.value).toBe(
-      header.slice('"Authorization: '.length, -1),
-    );
+    expect(prepareRequest(makeRequest(request)).headers).toEqual([
+      ["Authorization", header.slice('"Authorization: '.length, -1)],
+    ]);
     expect(notes).toEqual([
       `RestLab doesn't fill in shell variables or commands. Replace ${named} with its value.`,
     ]);
@@ -402,8 +442,8 @@ describe("importCurl: commands as other tools write them (FR-10)", () => {
     const { request } = imported(`curl ${URL} --json '{"a":1}' -u me:pw`);
     const parsed = requestSchema.parse(makeRequest(request));
     expect(prepareRequest(parsed).headers.map(([name]) => name)).toEqual([
-      "Authorization",
       "Accept",
+      "Authorization",
       "Content-Type",
     ]);
   });

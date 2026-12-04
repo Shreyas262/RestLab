@@ -439,6 +439,7 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
                   control={form.control}
                   register={form.register}
                   setValue={form.setValue}
+                  clearErrors={form.clearErrors}
                   activeTab={activeTab}
                   onTabChange={setActiveTab}
                 />

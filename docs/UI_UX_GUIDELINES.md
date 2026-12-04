@@ -62,9 +62,10 @@ In the panel:
 
 - HTTP method selector and URL input.
 - Send button next to the URL, which becomes Cancel while a request is executing. Ctrl+Enter (or ⌘+Enter) sends from anywhere in the editor, but not from a dialog.
-- The final URL, as a slim line that appears only when it differs from the typed one, for example because of query parameters or encoding.
+- The final URL, as a slim line that appears only when it differs from the typed one, for example because of query parameters or encoding. An API key from the Auth tab is masked in it.
 - Execution strategy selector, labelled "Send from", in a strip at the bottom of the panel: Browser-direct (default, ADR-020) or Backend proxy. A short description next to it says what the selected strategy means. Where the proxy is off (ADR-039), Backend proxy is a disabled option, and the description says that it only works when you run RestLab yourself.
-- Tabs for Params, Headers, and Body, in a list on the left with the content beside it. In a pane whose content is narrower than 24rem, as on phones, the tabs stay on top, because the fields beside them would be too small. All four arrow keys move between them in both layouts. Params and Headers show how many rows will be sent.
+- Tabs for Params, Auth, Headers, and Body, in a list on the left with the content beside it. In a pane whose content is narrower than 24rem, as on phones, the tabs stay on top, because the fields beside them would be too small, and take a second row if they need it. All four arrow keys move between them in both layouts. Params and Headers show how many rows will be sent, and Auth shows 1 when it adds something.
+- On the Auth tab, a type and only the fields it needs. Tokens, passwords, and keys are masked, each with a Show button. A line below says which header or parameter is sent, or warns why it will not be: set by hand elsewhere, or dropped by the browser or the proxy. Switching the type clears the fields and their errors (ADR-048).
 - On the Body tab, the body type and a Format JSON button share one row, and the editor takes the rest of the panel. The button is there for a JSON body. It changes only white space. Invalid JSON shows its error under the field, which gets focus, until the next edit.
 
 Support:
@@ -108,7 +109,7 @@ Templates are the user's own saved requests (ADR-026). Behavior:
 - **Save.** Save sits in the title strip of the request panel and never sends the request. On a new request it opens a dialog that asks for a name and a storage choice. On a loaded template it updates the template at once (an encrypted one is re-encrypted with its unlocked key), and "Save as new" in the menu next to it opens the dialog.
 - **Storage choice** in the save dialog, with no default selected:
   - "Encrypt with a passphrase": passphrase and confirmation fields, at least 8 characters, and the note that a forgotten passphrase cannot be recovered and that the name stays readable.
-  - "Save without encryption": the warning "Saved in this browser as plain text. Anyone or anything with access to this browser profile can read it, including tokens in headers."
+  - "Save without encryption": the warning "Saved in this browser as plain text. Anyone or anything with access to this browser profile can read it, including tokens and passwords."
 - **List.** Most recently updated first. Each entry shows the name, then the method for plain templates or a lock icon with "Locked" or "Unlocked" for encrypted ones (their method is part of the ciphertext). The loaded template is marked with `aria-current` and "Loaded". Each entry has Lock (unlocked encrypted templates only), Rename, and Delete icon buttons with text labels for assistive technology.
 - **Load.** Selecting a plain or unlocked template fills the editor, after the question above if there are unsaved changes, and opens the Body tab if the request has a body, otherwise Params. A locked template asks for its passphrase first. A wrong passphrase shows "The passphrase is wrong, or the template data is damaged." next to the field. Loading never sends the request and does not clear the current response.
 - **Lock.** Lock forgets the key. A reload locks every template. Locking the loaded template detaches the editor from it: the editor keeps its content, and Save then creates a new template.

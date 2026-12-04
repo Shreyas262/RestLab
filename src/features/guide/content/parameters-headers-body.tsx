@@ -4,9 +4,9 @@ export function ParametersHeadersBody() {
   return (
     <>
       <p>
-        Below the URL, three tabs hold the rest of the request: Params, Headers,
-        and Body. When the address that will be requested differs from the one
-        you typed, a Final URL line appears under it.
+        Below the URL, four tabs hold the rest of the request: Params, Auth,
+        Headers, and Body. When the address that will be requested differs from
+        the one you typed, a Final URL line appears under it.
       </p>
 
       <h2>Query parameters</h2>
@@ -24,12 +24,44 @@ export function ParametersHeadersBody() {
         Final URL: https://dummyjson.com/products/search?q=phone%20case
       </Example>
 
+      <h2>Authentication</h2>
+      <p>
+        If an API needs a token, a password, or a key, choose the type on the
+        Auth tab. The API&apos;s documentation says which one it uses.
+      </p>
+      <ul>
+        <li>
+          Bearer token is sent as{" "}
+          <Code>Authorization: Bearer &lt;token&gt;</Code>. Enter only the
+          token.
+        </li>
+        <li>
+          Basic sends a user name and password, encoded but not encrypted, in
+          the <Code>Authorization</Code> header. Use it with <Code>https</Code>{" "}
+          URLs.
+        </li>
+        <li>
+          API key is sent in a header or a query parameter, under the name the
+          API asks for. Choose the header if the API accepts both, because
+          servers often write URLs to their logs.
+        </li>
+      </ul>
+      <p>
+        If you also set the same header or parameter yourself, yours is sent
+        instead, and the Auth tab says so. Switching to another type clears what
+        you entered.
+      </p>
+      <p>
+        When an API redirects to another site, the <Code>Authorization</Code>{" "}
+        header isn&apos;t sent there. Backend proxy also holds back an API key
+        header from the Auth tab. With Browser-direct, the browser sends it
+        along, and RestLab can&apos;t prevent that.
+      </p>
+
       <h2>Headers</h2>
       <p>
-        The Headers tab works the same way. Common headers are{" "}
-        <Code>Accept: application/json</Code>, to ask for JSON, and{" "}
-        <Code>Authorization: Bearer &lt;token&gt;</Code>, for APIs that need a
-        key.
+        The Headers tab works like the Params tab. A common header is{" "}
+        <Code>Accept: application/json</Code>, to ask for JSON.
       </p>
       <p>
         Browsers don&apos;t let web pages set some headers, such as{" "}

@@ -23,7 +23,7 @@ export function SavedTemplates() {
         <li>
           <strong>Save without encryption.</strong> The request is stored as
           plain text. Anyone or anything with access to this browser profile can
-          read it, including tokens in headers.
+          read it, including tokens and passwords.
         </li>
       </ul>
       <p>

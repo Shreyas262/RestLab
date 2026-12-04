@@ -20,8 +20,8 @@ export function FirstRequest() {
       <p>
         Then type the full address, including <Code>https://</Code>. Only{" "}
         <Code>http</Code> and <Code>https</Code> URLs are accepted, and a URL
-        can&apos;t contain a username or password. Send those in an{" "}
-        <Code>Authorization</Code> header instead.
+        can&apos;t contain a username or password. Enter those on the Auth tab
+        instead.
       </p>
       <Example label="A request to try">
         GET https://jsonplaceholder.typicode.com/posts/1

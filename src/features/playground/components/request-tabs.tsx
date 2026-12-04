@@ -1,6 +1,7 @@
 import {
   BracesIcon,
   CircleAlertIcon,
+  KeyRoundIcon,
   ListIcon,
   SlidersHorizontalIcon,
   type LucideIcon,
@@ -10,11 +11,13 @@ import {
   useFormState,
   useWatch,
   type Control,
+  type UseFormClearErrors,
   type UseFormRegister,
   type UseFormSetValue,
 } from "react-hook-form";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { credentialToSend } from "@/domain/request/auth";
 import type { KeyValueRow, RequestConfig } from "@/domain/request/schema";
 import {
   isRequestTab,
@@ -22,6 +25,7 @@ import {
   tabHasErrors,
   type RequestTab,
 } from "../first-error-tab";
+import { AuthTab } from "./auth-tab";
 import { BodyEditor } from "./body-editor";
 import { HeadersTab } from "./headers-tab";
 import { KeyValueRows } from "./key-value-rows";
@@ -29,6 +33,7 @@ import { KeyValueRows } from "./key-value-rows";
 const TABS: Readonly<Record<RequestTab, { label: string; icon: LucideIcon }>> =
   {
     params: { label: "Params", icon: SlidersHorizontalIcon },
+    auth: { label: "Auth", icon: KeyRoundIcon },
     headers: { label: "Headers", icon: ListIcon },
     body: { label: "Body", icon: BracesIcon },
   };
@@ -66,6 +71,7 @@ interface RequestTabsProps {
   control: Control<RequestConfig>;
   register: UseFormRegister<RequestConfig>;
   setValue: UseFormSetValue<RequestConfig>;
+  clearErrors: UseFormClearErrors<RequestConfig>;
   activeTab: RequestTab;
   onTabChange: (tab: RequestTab) => void;
 }
@@ -74,13 +80,18 @@ export function RequestTabs({
   control,
   register,
   setValue,
+  clearErrors,
   activeTab,
   onTabChange,
 }: RequestTabsProps) {
   const { errors } = useFormState({ control });
-  const [params, headers] = useWatch({ control, name: ["params", "headers"] });
+  const [url, params, headers, auth] = useWatch({
+    control,
+    name: ["url", "params", "headers", "auth"],
+  });
   const counts: Readonly<Record<RequestTab, number>> = {
     params: countInUse(params),
+    auth: credentialToSend({ url, params, headers, auth }) ? 1 : 0,
     headers: countInUse(headers, (key) => key.trim()),
     body: 0,
   };
@@ -99,7 +110,8 @@ export function RequestTabs({
         <TabsList
           aria-label="Request details"
           onKeyDown={moveSideways}
-          className="shrink-0 self-start group-data-vertical/tabs:h-8 group-data-vertical/tabs:flex-row @sm:min-w-32 @sm:group-data-vertical/tabs:h-fit @sm:group-data-vertical/tabs:flex-col"
+          // With counts and error marks, the tabs can need a second row on a phone.
+          className="shrink-0 flex-wrap justify-start self-start group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-row @sm:min-w-32 @sm:flex-nowrap @sm:group-data-vertical/tabs:flex-col"
         >
           {REQUEST_TABS.map((tab) => {
             const { label, icon: Icon } = TABS[tab];
@@ -107,7 +119,7 @@ export function RequestTabs({
               <TabsTrigger
                 key={tab}
                 value={tab}
-                className="px-2.5 group-data-vertical/tabs:w-auto @sm:h-8 @sm:flex-none @sm:group-data-vertical/tabs:w-full"
+                className="h-6.5 px-2.5 group-data-vertical/tabs:w-auto @sm:h-8 @sm:flex-none @sm:group-data-vertical/tabs:w-full"
               >
                 <Icon aria-hidden="true" className="hidden @sm:block" />
                 {label}
@@ -143,6 +155,9 @@ export function RequestTabs({
             control={control}
             register={register}
           />
+        </TabsContent>
+        <TabsContent value="auth" className={ROWS_CLASS}>
+          <AuthTab control={control} clearErrors={clearErrors} />
         </TabsContent>
         <TabsContent value="headers" className={ROWS_CLASS}>
           <HeadersTab control={control} register={register} />

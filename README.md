@@ -6,7 +6,7 @@ Status: MVP complete, not deployed. [Install it](#install) to run it on your own
 
 ## Features
 
-- **Requests.** GET, POST, PUT, PATCH, and DELETE, with query parameters, headers, and JSON or text bodies. Rows can be switched off without deleting them, and the final URL is shown whenever it differs from what you typed.
+- **Requests.** GET, POST, PUT, PATCH, and DELETE, with query parameters, headers, and JSON or text bodies. Authentication with a bearer token, a user name and password, or an API key. Rows can be switched off without deleting them, and the final URL is shown whenever it differs from what you typed.
 - **cURL.** Paste a `curl` command to fill the editor, and copy a request as a command for bash.
 - **Responses.** Status, timing, size, and headers, with formatted and highlighted JSON, plain text, and image previews. Search in the body, copy it, or download it, also when it is a PDF or ZIP file. HTTP errors such as 404 are shown as responses, separate from network failures.
 - **History.** The last 50 requests you sent, ready to load again until you reload or close the page.

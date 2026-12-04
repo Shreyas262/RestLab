@@ -45,6 +45,7 @@ Its focus is on simplifying API experimentation rather than replicating every ca
 - HTTP method selection.
 - URL configuration.
 - Query parameter management.
+- Authentication with a bearer token, a user name and password, or an API key.
 - Request header management.
 - Request body configuration.
 - Saved request templates, optionally encrypted with a passphrase.
@@ -117,7 +118,7 @@ The exact MVP boundary is defined in `REQUIREMENTS.md` §4 and §5.
 
 ### Next Features
 
-Scheduled (`PROJECT_PLAN.md` §3): an authentication helper.
+No feature is scheduled at the moment (`PROJECT_PLAN.md` §3).
 
 Template import and export, collections and folders, and OpenAPI integration are possible later additions. They wait for an actual need (`ROADMAP.md` §5).
 

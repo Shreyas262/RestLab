@@ -3,6 +3,8 @@ import {
   FAILURE_MESSAGES,
   type FailureCode,
 } from "@/domain/errors/failure-codes";
+import type { RequestAuth } from "@/domain/request/schema";
+import { executeInBrowser } from "@/execution/browser-executor";
 import { REQUEST_TIMEOUT_MS } from "@/execution/limits";
 import { makeRequest, row } from "@/test/fixtures/requests";
 import { executeProxy } from "./execute-proxy";
@@ -14,6 +16,7 @@ const never = new AbortController().signal;
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 function respond(overrides: Partial<UpstreamResponse> = {}): UpstreamResponse {
@@ -98,6 +101,57 @@ describe("executeProxy (FR-04, FR-06, NFR-05)", () => {
       },
       expect.any(AbortSignal),
     );
+  });
+
+  test.each<RequestAuth>([
+    { type: "bearer", token: "tok" },
+    { type: "basic", username: "ada", password: "pw" },
+    { type: "apiKey", placement: "header", name: "X-Key", value: "k" },
+    { type: "apiKey", placement: "query", name: "key", value: "k" },
+  ])(
+    "sends the same credentials as the browser for %j (FR-12)",
+    async (auth) => {
+      const fetchMock = vi.fn<typeof fetch>(async () => new Response("ok"));
+      vi.stubGlobal("fetch", fetchMock);
+      const send = vi.fn<SendHop>(async () => respond());
+
+      await executeInBrowser(makeRequest({ auth }), never);
+      await executeProxy(makeRequest({ auth }), never, send);
+
+      const [url, init] = fetchMock.mock.calls[0] ?? [];
+      expect(send.mock.calls[0]?.[0]).toMatchObject({
+        url: new URL(String(url)),
+        headers: init?.headers,
+      });
+      expect(`${String(url)} ${JSON.stringify(init?.headers)}`).toMatch(
+        /key=k|X-Key|Authorization/,
+      );
+    },
+  );
+
+  test("sends an API key from the Auth tab, but not to another origin", async () => {
+    const send = vi
+      .fn<SendHop>()
+      .mockResolvedValueOnce(
+        respond({
+          status: 302,
+          headers: [["location", "https://other.example.com/"]],
+        }),
+      )
+      .mockResolvedValueOnce(respond());
+    const auth = {
+      type: "apiKey",
+      placement: "header",
+      name: "X-API-Key",
+      value: "secret",
+    } as const;
+
+    await executeProxy(makeRequest({ auth }), never, send);
+
+    expect(send.mock.calls.map(([hop]) => hop.headers)).toEqual([
+      [["X-API-Key", "secret"]],
+      [],
+    ]);
   });
 
   test("accepts the longest final URL and refuses one character more", async () => {

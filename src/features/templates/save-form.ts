@@ -49,7 +49,7 @@ export const EMPTY_SAVE_FORM: SaveFormInput = {
 };
 
 export const PLAIN_TEXT_WARNING =
-  "Saved in this browser as plain text. Anyone or anything with access to this browser profile can read it, including tokens in headers.";
+  "Saved in this browser as plain text. Anyone or anything with access to this browser profile can read it, including tokens and passwords.";
 
 export const ENCRYPTION_NOTE =
   "A forgotten passphrase cannot be recovered. The template name stays readable.";

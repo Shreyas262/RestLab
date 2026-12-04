@@ -44,7 +44,7 @@ Each method must produce an appropriately configured HTTP request.
 
 Users must be able to save their own requests as templates and send them again later (ADR-026).
 
-- Save the current request (URL, method, parameters, headers, body, strategy) as a named template. Names are unique, ignoring case.
+- Save the current request (URL, method, parameters, authentication, headers, body, strategy) as a named template. Names are unique, ignoring case.
 - List saved templates and load one into the editor. Everything stays editable after loading.
 - Update a loaded template, save it as a new template, rename it, and delete it after a confirmation.
 - Show what the editor holds (a new request, a template, or a sample), and whether it has unsaved changes.
@@ -164,6 +164,19 @@ Users must be able to find a request again that they sent but did not save (ADR-
 - Keep the history in memory only, without responses. It is gone after a reload, is never stored or sent to the server, and the list says how long it is kept.
 - Locking or deleting an encrypted template removes the requests that were sent from it.
 
+### FR-12: Authentication
+
+Users must be able to set up common authentication without writing headers by hand (ADR-048).
+
+- Offer no authentication, a bearer token, basic authentication, and an API key in a header or a query parameter.
+- Both execution strategies and a copied `curl` command send the same credentials.
+- A header or parameter that the user sets by hand wins over the authentication setting, and the interface says so.
+- Switching the type clears what was entered for the last one.
+- Secrets are masked until the user shows them. The final URL and the history never show an API key from this setting.
+- Templates and the history keep the setting. Templates saved before it existed still load, also encrypted ones.
+- Credentials never appear in logs or error messages.
+- The rules are in `API_INTEGRATION.md` §2.7.
+
 ## 3. Non-Functional Requirements
 
 ### NFR-01: Usability
@@ -251,9 +264,7 @@ The MVP includes:
 
 ## 5. Out of Scope for MVP
 
-The MVP left these out. cURL import and export (FR-10, M10), response search and download (FR-05, M11), and request history (FR-11, M12) were added after it. Scheduled (`PROJECT_PLAN.md` §3):
-
-- Authentication helper (M13).
+The MVP left these out. cURL import and export (FR-10, M10), response search and download (FR-05, M11), request history (FR-11, M12), and authentication (FR-12, M13) were added after it. No further feature is scheduled (`PROJECT_PLAN.md` §3).
 
 Not scheduled:
 
@@ -270,7 +281,7 @@ Not planned:
 - Cloud synchronization.
 - Collaborative workspaces.
 
-The requirements in §2 describe RestLab as it is today. Each scheduled feature adds or changes its requirement when its milestone starts.
+The requirements in §2 describe RestLab as it is today. Each new feature adds or changes its requirement when its milestone starts.
 
 ## 6. External API Dependencies
 

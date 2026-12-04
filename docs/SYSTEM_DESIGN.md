@@ -58,6 +58,7 @@ The model must represent:
 - Request URL.
 - HTTP method.
 - Query parameters.
+- Authentication.
 - Request headers.
 - Request body.
 - Execution strategy.

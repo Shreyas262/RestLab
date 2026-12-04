@@ -35,6 +35,8 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - ADR-045 and ADR-046.
 - Request history: the last 50 sent requests with their outcome, to load into the editor again. It is kept in memory only, and locking an encrypted template removes what was sent from it.
 - FR-11 and ADR-047; OD-13 resolved.
+- Authentication: an Auth tab for a bearer token, a user name and password, or an API key in a header or query parameter. Secrets are masked, and templates saved before still load.
+- FR-12 and ADR-048, and a section on authentication in the guide.
 
 ### Changed
 
@@ -56,6 +58,9 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - The saved-templates panel is now the Templates tab of a panel that also has the History tab.
 - What the editor holds moves to its own row of the title strip below a panel width of 28rem instead of 24rem, to make room for the cURL button.
 - `PROJECT_PLAN.md` covers the work after the MVP: the finished redesign as M9, and cURL import and export, response search and download, request history, an authentication helper, environment variables, and end-to-end tests with the public deployment as M10 to M15. The phases in `ROADMAP.md` follow the same order, and outdated statements in the other documents are corrected.
+- A `curl` import puts bearer and basic credentials on the Auth tab instead of in a header row.
+- The proxy does not send an API key header from the Auth tab to another origin after a redirect.
+- On phones, the request tabs take a second row if they need it.
 - Environment variables (M14) are no longer planned, and OD-14 (where they are kept) is closed.
 
 ### Fixed

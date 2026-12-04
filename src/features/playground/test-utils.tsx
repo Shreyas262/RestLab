@@ -31,7 +31,7 @@ export function renderPlayground(
     strategy: () =>
       screen.getByRole<HTMLSelectElement>("combobox", { name: "Send from" }),
     send: () => screen.getByRole("button", { name: "Send" }),
-    tab: (name: "Params" | "Headers" | "Body") =>
+    tab: (name: "Params" | "Auth" | "Headers" | "Body") =>
       screen.getByRole("tab", { name: new RegExp(`^${name}`) }),
     /** Types a valid URL and sends. */
     async sendTo(url = "https://api.example.com/items") {

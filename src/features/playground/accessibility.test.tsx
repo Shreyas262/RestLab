@@ -75,6 +75,24 @@ describe("axe on the playground (NFR-06)", () => {
     },
   );
 
+  test.each(["bearer", "basic", "apiKey"])(
+    "with the Auth tab set to %s, before and after a refused Send",
+    async (type) => {
+      const { user, tab, url, send } = await renderReady();
+      await user.type(url(), "https://api.example.com");
+      await user.click(tab("Auth"));
+      await user.selectOptions(
+        screen.getByRole("combobox", { name: "Authentication type" }),
+        type,
+      );
+      expect(await findAccessibilityProblems()).toEqual([]);
+
+      await user.click(send());
+      await waitFor(() => expect(tab("Auth").textContent).toContain("errors"));
+      expect(await findAccessibilityProblems()).toEqual([]);
+    },
+  );
+
   test("after a refused Send", async () => {
     const { user, send } = await renderReady();
     await user.click(send());

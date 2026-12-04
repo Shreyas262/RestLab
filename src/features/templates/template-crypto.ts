@@ -1,11 +1,14 @@
-import { requestShape, type RequestConfig } from "@/domain/request/schema";
+import type { RequestConfig } from "@/domain/request/schema";
 import { base64ToBytes, bytesToBase64 } from "@/domain/response/base64";
 import {
   templateFailure,
   templateOk,
   type TemplateResult,
 } from "@/domain/templates/errors";
-import type { EncryptedTemplate } from "@/domain/templates/model";
+import {
+  storedRequestSchema,
+  type EncryptedTemplate,
+} from "@/domain/templates/model";
 
 /** OWASP Password Storage Cheat Sheet value for PBKDF2-HMAC-SHA256 (ADR-027). */
 export const PBKDF2_ITERATIONS = 600_000;
@@ -95,7 +98,7 @@ export async function decryptTemplate(
   } catch {
     return templateFailure("INVALID_TEMPLATE");
   }
-  const parsed = requestShape.safeParse(value);
+  const parsed = storedRequestSchema.safeParse(value);
   return parsed.success
     ? templateOk(parsed.data)
     : templateFailure("INVALID_TEMPLATE");

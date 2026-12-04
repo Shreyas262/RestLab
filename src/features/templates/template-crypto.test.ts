@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import type { RequestConfig } from "@/domain/request/schema";
 import { base64ToBytes, bytesToBase64 } from "@/domain/response/base64";
 import {
   encryptedTemplateSchema,
@@ -74,6 +75,30 @@ describe("template encryption (FR-03)", () => {
     expect(await decryptTemplate(template, key)).toEqual({
       ok: true,
       value: request,
+    });
+  });
+
+  test("decrypts a template saved before the Auth tab existed", async () => {
+    const { auth, ...old } = request;
+    const key = await createTemplateKey(PASSPHRASE, TEST_ITERATIONS);
+    const template = await encryptTemplate(fields, old as RequestConfig, key);
+    expect(await decryptTemplate(template, key)).toEqual({
+      ok: true,
+      value: { ...old, auth },
+    });
+  });
+
+  test("keeps credentials from the Auth tab out of the stored record", async () => {
+    const key = await createTemplateKey(PASSPHRASE, TEST_ITERATIONS);
+    const withAuth = makeRequest({
+      auth: { type: "basic", username: "ada", password: "secret-password" },
+    });
+    const template = await encryptTemplate(fields, withAuth, key);
+    const stored = JSON.stringify(template) + decodedCiphertext(template);
+    expect(stored).not.toMatch(/secret-password|basic/);
+    expect(await decryptTemplate(template, key)).toEqual({
+      ok: true,
+      value: withAuth,
     });
   });
 

@@ -89,7 +89,7 @@ export function StrategiesAndCors() {
         <li>
           A few headers that belong to the connection, such as <Code>Host</Code>{" "}
           and <Code>Accept-Encoding</Code>, aren&apos;t forwarded. RestLab warns
-          you about them on the Headers tab.
+          you about them on the Headers and Auth tabs.
         </li>
         <li>
           All visitors share a limit on how many requests it sends. Past the
@@ -98,8 +98,8 @@ export function StrategiesAndCors() {
         </li>
         <li>
           The whole request passes through the RestLab server, including any
-          token in its headers. The server doesn&apos;t store requests, and its
-          log records only the API&apos;s host name and the outcome. Use
+          token or password. The server doesn&apos;t store requests, and its log
+          records only the API&apos;s host name and the outcome. Use
           Browser-direct if you don&apos;t want a token to pass through it.
         </li>
       </ul>

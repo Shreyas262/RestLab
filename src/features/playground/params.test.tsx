@@ -126,6 +126,12 @@ describe("Request tabs keyboard use (NFR-06)", () => {
 
       tab("Params").focus();
       await user.keyboard(`{${next}}`);
+      expect(document.activeElement).toBe(tab("Auth"));
+      expect(
+        screen.getByRole("combobox", { name: "Authentication type" }),
+      ).toBeDefined();
+
+      await user.keyboard(`{${next}}`);
       expect(document.activeElement).toBe(tab("Headers"));
       expect(tab("Headers").getAttribute("aria-selected")).toBe("true");
       expect(screen.getByText("No headers added.")).toBeDefined();

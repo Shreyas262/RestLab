@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { requestShape } from "@/domain/request/schema";
+import { requestAuthSchema, requestShape } from "@/domain/request/schema";
 
 export const TEMPLATE_NAME_MAX_LENGTH = 100;
 export const MAX_TEMPLATES = 50;
@@ -36,6 +36,15 @@ const templateMetaShape = {
 };
 
 /**
+ * A request as templates hold it. One saved before the Auth tab existed has no
+ * `auth`. The default is set when reading, because a database migration could
+ * not change encrypted requests (ADR-048).
+ */
+export const storedRequestSchema = requestShape.extend({
+  auth: requestAuthSchema.default({ type: "none" }),
+});
+
+/**
  * Only the structure is checked, not `requestSchema`'s refinements, so a
  * half-finished request (for example a JSON body still being typed) can be
  * saved. Send validates it as usual (ADR-026).
@@ -43,7 +52,7 @@ const templateMetaShape = {
 export const plainTemplateSchema = z.object({
   ...templateMetaShape,
   encrypted: z.literal(false),
-  request: requestShape,
+  request: storedRequestSchema,
 });
 
 export const encryptionParamsSchema = z.object({

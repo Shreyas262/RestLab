@@ -22,12 +22,21 @@ const CREDENTIAL_HEADERS: ReadonlySet<string> = new Set([
   "proxy-authorization",
 ]);
 
-/** Sends the request and follows redirects as Fetch does, checking every destination first. */
+/**
+ * Sends the request and follows redirects as Fetch does, checking every
+ * destination first. `credentialHeader` is the header the user chose for an API
+ * key. Like `Authorization`, it does not go to another origin (ADR-048).
+ */
 export async function followRedirects(
   initial: UpstreamRequest,
   send: SendHop,
   signal: AbortSignal,
+  credentialHeader: string | null = null,
 ): Promise<UpstreamResponse> {
+  const credentialHeaders = new Set(CREDENTIAL_HEADERS);
+  if (credentialHeader !== null) {
+    credentialHeaders.add(credentialHeader.toLowerCase());
+  }
   let hop = initial;
 
   for (let redirects = 0; ; redirects += 1) {
@@ -41,7 +50,7 @@ export async function followRedirects(
     if (redirects === MAX_REDIRECTS) {
       throw new ProxyFailureError("TOO_MANY_REDIRECTS");
     }
-    hop = nextHop(hop, response.status, target);
+    hop = nextHop(hop, response.status, target, credentialHeaders);
   }
 }
 
@@ -74,6 +83,7 @@ function nextHop(
   hop: UpstreamRequest,
   status: number,
   target: URL,
+  credentialHeaders: ReadonlySet<string>,
 ): UpstreamRequest {
   const next = { ...hop, url: target };
 
@@ -87,7 +97,7 @@ function nextHop(
   }
 
   if (target.origin !== hop.url.origin) {
-    next.headers = without(next.headers, CREDENTIAL_HEADERS);
+    next.headers = without(next.headers, credentialHeaders);
   }
   return next;
 }

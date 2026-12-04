@@ -17,14 +17,20 @@ const bodyError: FieldErrors<RequestConfig> = {
 describe("firstErrorMessage (FR-06, NFR-06)", () => {
   const problem = (message: string) => ({ type: "custom", message });
 
-  test("goes through URL, headers, and body in that order", () => {
+  test("goes through URL, authentication, headers, and body in that order", () => {
     const body = { content: problem("body") };
     // Rows without an error are holes in the array.
     const headers = [undefined, { value: problem("value") }];
 
-    expect(firstErrorMessage({ url: problem("url"), headers, body })).toBe(
-      "url",
-    );
+    // Which fields have errors depends on the type, which FieldErrors can't express.
+    const auth = {
+      value: problem("key"),
+    } as FieldErrors<RequestConfig>["auth"];
+
+    expect(
+      firstErrorMessage({ url: problem("url"), auth, headers, body }),
+    ).toBe("url");
+    expect(firstErrorMessage({ auth, headers, body })).toBe("key");
     expect(firstErrorMessage({ headers, body })).toBe("value");
     expect(firstErrorMessage({ body })).toBe("body");
     expect(firstErrorMessage({})).toBeUndefined();

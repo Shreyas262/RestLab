@@ -58,7 +58,22 @@ describe("storedTemplateSchema (FR-03)", () => {
     expect(storedTemplateSchema.safeParse(draft).success).toBe(true);
   });
 
+  test("a template saved before the Auth tab existed has no authentication", () => {
+    const { auth, ...request } = makeRequest();
+    const old = { ...makePlainTemplate(), request };
+    expect(storedTemplateSchema.parse(old)).toEqual(
+      makePlainTemplate({ request: { ...request, auth } }),
+    );
+  });
+
   test.each([
+    [
+      "damaged authentication",
+      {
+        ...makePlainTemplate(),
+        request: { ...makeRequest(), auth: { type: "bearer" } },
+      },
+    ],
     ["a missing request", { ...makePlainTemplate(), request: undefined }],
     [
       "an unknown method",

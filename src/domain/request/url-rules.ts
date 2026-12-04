@@ -15,7 +15,7 @@ export function checkUrl(input: string): string | null {
     return "Only http and https URLs are supported.";
   }
   if (url.username !== "" || url.password !== "") {
-    return "URLs with a username or password are not supported. Use an Authorization header instead.";
+    return "URLs with a username or password are not supported. Use the Auth tab instead.";
   }
   return null;
 }

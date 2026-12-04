@@ -231,6 +231,25 @@ describe("followRedirects (NFR-05)", () => {
     expect(sentHop(send, 1).headers).toEqual([["X-Kept", "1"]]);
   });
 
+  test("drops the API key header of the Auth tab only on a redirect to another origin", async () => {
+    const send = sendInOrder(
+      respond(302, "/next"),
+      respond(302, "https://other.example.com/"),
+      respond(200),
+    );
+    const request = hop({
+      headers: [
+        ["x-api-key", "secret"],
+        ["X-Kept", "1"],
+      ],
+    });
+
+    await followRedirects(request, send, signal, "X-API-Key");
+
+    expect(sentHop(send, 1).headers).toEqual(request.headers);
+    expect(sentHop(send, 2).headers).toEqual([["X-Kept", "1"]]);
+  });
+
   test("does not restore credentials when a later hop returns to the first origin", async () => {
     const send = sendInOrder(
       respond(302, "https://other.example.com/"),

@@ -41,6 +41,7 @@ Pure unit tests, no mocks needed.
 
 - Request schemas: valid and invalid URLs, schemes, credentials in URLs, header names, JSON bodies, body types per method (GET never sends a body; DELETE body optional), duplicate parameters.
 - URL building: parameter merging, encoding, disabled and empty-key rows skipped, preserved existing query strings.
+- Authentication: what each type sends, with the examples of RFC 7617; a header or parameter set by hand wins; every refused setting, with a message that does not repeat it; which `Authorization` values can be read back.
 - cURL commands: words as bash and cmd split them; every group of options; notes and refusals, which never repeat a value; commands as Chrome, Firefox, and Postman write them; quoting of special and control characters; a copied command imports as the same request.
 - Response normalization and classification: JSON, text, image, empty, binary, missing content type, charset decoding.
 - Parsing: valid JSON, malformed JSON (raw body and metadata kept), empty body.
@@ -49,7 +50,7 @@ Pure unit tests, no mocks needed.
 - Display limit and base64 helpers. Long text is split without losing or parting a character.
 - Search: every match in order, case ignored, special characters taken literally, the limit of 1,000.
 - Body file: the name for each type, text as received, exact bytes, and no name from the server.
-- Templates: stored-template schemas accept plain and encrypted records, accept unfinished requests, and reject malformed records; name rules and sorting.
+- Templates: stored-template schemas accept plain and encrypted records, read records without authentication as having none, accept unfinished requests, and reject malformed records; name rules and sorting.
 - Public API directory: every "Try it" sample passes the request schema; search matches name, description, category, and base URL, ignores case and accents, and requires every word.
 
 ### 4.2 Execution (`src/execution`)
@@ -73,7 +74,8 @@ The highest-priority tests in the project. Written before the endpoint is reacha
   - credentials in URL, disallowed scheme, disallowed port
 - Hostnames resolving to a blocked address, and to a mix of allowed and blocked addresses.
 - DNS rebinding: a name that resolves to an allowed address at check time and a blocked one at connect time is refused.
-- Redirects: to a blocked destination, to an allowed one, exceeding the hop limit.
+- Redirects: to a blocked destination, to an allowed one, exceeding the hop limit. An API key header does not go to another origin.
+- Credentials: the proxy and the browser executor send the same for every type, and the log has none of them.
 - Timeout and oversized response handling.
 - Incoming checks: wrong content type, cross-site `Sec-Fetch-Site` or `Origin`, a call the proxy made itself, oversized request.
 - Header policy: nothing forwarded from the incoming request; hop-by-hop headers stripped; no header values in logs.
@@ -90,6 +92,7 @@ DNS resolution and the upstream transport are injected, and replaced by controll
 React Testing Library. Query by role and label, as users do, which doubles as an accessibility check.
 
 - Request editor: add, edit, remove, enable, and disable parameter and header rows; final URL shown only when it differs from the typed one; body disabled for GET with content kept; validation messages appear; Send becomes Cancel while executing.
+- Auth tab: each type is sent; switching the type leaves nothing behind; secrets are masked in the fields, the final URL, and the history; warnings; focus and messages after a refused Send; templates with and without encryption restore it.
 - Execution states: initial, executing, success, HTTP error, execution failure, cancelled, processing error each render distinctly and not by color alone.
 - Editing after a template or sample is loaded, or after Save: the edited request is sent. Edits, loads, and locks while a save is still running are kept.
 - Refused actions: focus goes to the field, its message is tied to it, and it is announced, for Send, the save and unlock dialogs, and renaming.
@@ -135,6 +138,7 @@ Candidate flows: configure and send with each method; HTTP error handling; strat
 | FR-09 Guide and directory   | Domain, components, manual            |
 | FR-10 cURL                  | Domain, components, manual            |
 | FR-11 History               | Features, components                  |
+| FR-12 Authentication        | Domain, server, components            |
 | NFR-04 Reliability          | Execution, components                 |
 | NFR-05 Security             | Server, components (safe rendering)   |
 | NFR-06 Accessibility        | Components, end-to-end, manual        |

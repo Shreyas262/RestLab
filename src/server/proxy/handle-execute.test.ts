@@ -407,6 +407,12 @@ describe("handleExecute (FR-04, FR-06, NFR-05)", () => {
             method: "POST",
             url: "https://api.example.com/secret-path?key=secret-query",
             params: [row("token", "secret-param")],
+            auth: {
+              type: "apiKey",
+              placement: "query",
+              name: "secret-name",
+              value: "secret-key",
+            },
             headers: [row("Authorization", "Bearer secret-header")],
             body: { type: "text", content: "secret-body" },
           }),

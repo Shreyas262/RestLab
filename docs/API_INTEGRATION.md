@@ -19,7 +19,7 @@ Both executors build the call from the same validated request model. Differences
 - Keys and values are percent-encoded with `encodeURIComponent` when the final URL is built, so a space becomes `%20`, not `+`. Half of a surrogate pair, which has no encoding, becomes U+FFFD. New parameters are appended after any existing query string, which is kept as written.
 - Only `http` and `https` are accepted. Any other scheme fails validation.
 - URLs containing credentials (`user:password@host`) fail validation in both strategies. Browser `fetch` rejects them, and the proxy must not forward them.
-- The editor shows the final URL, read-only, whenever it differs from the typed one, so the user can see exactly what will be called.
+- The editor shows the final URL, read-only, whenever it differs from the typed one, so the user can see exactly what will be called. An API key from the Auth tab is shown as `*****`.
 
 ### 2.2 Methods and bodies
 
@@ -66,16 +66,33 @@ User-triggered requests must never reuse cached responses.
 
 - The URL stays as written, with its query string. One without a scheme gets `http://`, as in curl.
 - The method is POST when there is a body, unless `-X` or `-G` says otherwise. A body on GET is kept in the editor with a note, because it is not sent (§2.2).
-- Credentials from `-u` or the URL become an `Authorization` header. A header given with `-H` wins over one made from another option.
+- Credentials from `-u`, `--oauth2-bearer`, or the URL become an `Authorization` header. A header given with `-H` wins over one made from another option. The header then moves to the Auth tab if that sends exactly the same value (§2.7). Otherwise, for example with another scheme, it stays a row. API keys are not guessed from other headers or parameters.
 - A body without a `Content-Type` gets `application/x-www-form-urlencoded`, as in curl. A JSON type with valid JSON gives a `json` body, everything else a `text` body. A `Content-Type` that RestLab derives itself (§2.3) gets no row.
 - CRLF in a body becomes LF, with a note, because a text field can't hold it.
 - Messages name options, never their values, which may be secrets.
 
-**Copying.** The command is for bash and holds the final URL, the enabled headers, and the body, as `prepareRequest` returns them. This includes headers that the browser or the proxy would drop.
+**Copying.** The command is for bash and holds the final URL, the enabled headers, the credentials from the Auth tab, and the body, as `prepareRequest` returns them. This includes headers that the browser or the proxy would drop.
 
 - Each value is in single quotes, or in `$'…'` when it has control characters.
 - `--location` is always there, because RestLab follows redirects. `--globoff` is added for a URL with brackets or braces, and `--request` only when curl would choose another method.
 - The body uses `--data-raw`, so a leading `@` is not read as a file name. A body with a null character can't be copied.
+
+### 2.7 Authentication
+
+The `auth` field of a request has a type, and only the fields of that type (ADR-048). `src/domain/request/auth.ts` turns it into one header or query parameter, and `prepareRequest` adds that, so both strategies and a copied `curl` command send the same.
+
+| Type     | Sends                                                                                     | Refused before sending                                                                        |
+| -------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `none`   | Nothing                                                                                   |                                                                                               |
+| `bearer` | `Authorization: Bearer <token>`                                                           | An empty token, and one with spaces or characters outside printable ASCII                     |
+| `basic`  | `Authorization: Basic <base64>` of `user:password` in UTF-8 (RFC 7617)                    | Both fields empty, and a colon in the user name                                               |
+| `apiKey` | A header, or a query parameter after the others and encoded like them, with a chosen name | An empty name or key. In a header also an invalid name, and a value that Fetch rejects (§2.3) |
+
+- Spaces around a token, an API key, and its name are dropped. In a user name or password they count.
+- **Set by hand.** An enabled header row with the same name, ignoring case, is sent instead. For a query parameter, an enabled row or a parameter in the URL with exactly the same name is sent instead. The Auth tab says so.
+- The Auth tab warns about an API key header that the browser or the proxy drops, as the Headers tab does.
+- **Redirects to another origin.** Browsers and the proxy drop `Authorization`. The proxy also drops the API key header (§6.4). Browsers send it along, which RestLab can't prevent. An API key in the URL only follows if the server puts it in `Location`.
+- Messages never repeat what was entered.
 
 ## 3. Execution and Timing
 
@@ -236,7 +253,7 @@ Goal: the proxy must not be an unrestricted network relay (`SYSTEM_DESIGN.md` §
    - Over HTTPS, the server name and certificate check use the URL's hostname.
 8. **Redirects.** Followed by RestLab, at most 5. The full validation runs again on every `Location` target. The rules follow Fetch (ADR-031):
    - A 301 or 302 after a POST, and a 303 after any method but GET, becomes a GET without the body and its `Content-*` headers. Every other redirect keeps the method and body.
-   - A redirect to another origin drops `Authorization` and `Cookie`, and later hops do not get them back. Other headers are kept, including custom API key headers.
+   - A redirect to another origin drops `Authorization`, `Cookie`, and the API key header named in the Auth tab, and later hops do not get them back. Other headers are kept, including an API key header that was only typed on the Headers tab.
    - Raw non-ASCII bytes in `Location` are percent-encoded as they are, so a UTF-8 path stays intact.
    - A redirect without a usable `Location` is returned as the response. Bodies of followed redirects are not read.
 9. **Limits.** Enforce the timeout (§3) and response-size limit (§4.4) in the proxy regardless of what the client sends. One timeout covers DNS, every redirect, and the body. A response with more than five content encodings is refused, and so is a switch to another protocol (`101`), both with `UPSTREAM_UNREACHABLE`.
@@ -251,7 +268,7 @@ Goal: the proxy must not be an unrestricted network relay (`SYSTEM_DESIGN.md` §
 - The transport adds only `Host`, `Connection`, `Accept-Encoding`, `Content-Length`, `User-Agent: RestLab`, and `RestLab-Proxy: 1`. The user's own `User-Agent` replaces the default, and the visitor's is never forwarded. It sends no default `Accept`.
 - Upstream `Set-Cookie` is returned only as data inside the envelope, so it has no effect on the RestLab origin.
 - The proxy stores nothing about requests. Saved templates live only in the user's browser (ADR-026) and are never sent to the server. The proxy sees a template's request only when the user sends it.
-- Users may type credentials into header values. The proxy treats them as sensitive in transit and never writes them to logs.
+- Users may put credentials on the Auth tab, in header values, and in the URL. The proxy treats them as sensitive in transit and never writes them to logs. Its one log line has the host and the outcome only (§6.4).
 
 ### 6.6 Private and local APIs
 

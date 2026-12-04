@@ -3,6 +3,7 @@ import {
   classifyMediaType,
   parseContentType,
 } from "../../response/content-type";
+import { authFromHeader } from "../auth";
 import { CONTENT_TYPE_FOR_BODY } from "../body-rules";
 import { encodeQueryText } from "../build-url";
 import { checkJsonBody } from "../json-body";
@@ -10,6 +11,7 @@ import {
   HTTP_METHODS,
   type HttpMethod,
   type KeyValueRow,
+  type RequestAuth,
   type RequestBody,
   type RequestConfig,
 } from "../schema";
@@ -311,12 +313,14 @@ function buildRequest(parts: CommandParts): {
     }
   }
 
+  const { auth, rest } = takeAuth(headers);
   return {
     request: {
       url: appendQuery(url, query),
       method,
       params: [],
-      headers: withoutDerivedType(headers, body),
+      auth,
+      headers: withoutDerivedType(rest, body),
       body,
     },
     notes,
@@ -386,6 +390,20 @@ function readHeaders(lines: readonly string[], notes: string[]) {
     }
   }
   return { headers, removed };
+}
+
+/** Moves an `Authorization` header to the Auth tab when that sends the same value (ADR-048). */
+function takeAuth(headers: KeyValueRow[]): {
+  auth: RequestAuth;
+  rest: KeyValueRow[];
+} {
+  const isAuthorization = (row: KeyValueRow) =>
+    row.key.toLowerCase() === "authorization";
+  const [row, ...others] = headers.filter(isAuthorization);
+  const auth = row && others.length === 0 ? authFromHeader(row.value) : null;
+  return auth === null
+    ? { auth: { type: "none" }, rest: headers }
+    : { auth, rest: headers.filter((header) => !isAuthorization(header)) };
 }
 
 function contentType(headers: readonly KeyValueRow[]): string | null {

@@ -1,7 +1,8 @@
-import type { FieldErrors } from "react-hook-form";
+import type { FieldError, FieldErrors } from "react-hook-form";
+import type { AuthField } from "@/domain/request/auth";
 import type { KeyValueRow, RequestConfig } from "@/domain/request/schema";
 
-export const REQUEST_TABS = ["params", "headers", "body"] as const;
+export const REQUEST_TABS = ["params", "auth", "headers", "body"] as const;
 export type RequestTab = (typeof REQUEST_TABS)[number];
 
 export function isRequestTab(value: string): value is RequestTab {
@@ -22,8 +23,16 @@ export function firstErrorMessage(
   const headerErrors = (errors.headers ?? []) as readonly (
     FieldErrors<KeyValueRow> | undefined
   )[];
+  // Their type depends on the authentication type, so TypeScript knows no field they all have.
+  const authErrors = (errors.auth ?? {}) as Partial<
+    Record<AuthField, FieldError>
+  >;
   return [
     errors.url,
+    authErrors.token,
+    authErrors.username,
+    authErrors.name,
+    authErrors.value,
     ...headerErrors.flatMap((row) => [row?.key, row?.value]),
     errors.body?.content,
   ].find((error) => error?.message)?.message;
