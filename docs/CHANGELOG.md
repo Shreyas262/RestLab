@@ -33,6 +33,8 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - Download of the response body, also of binary content such as PDF and ZIP files, which was thrown away before.
 - A hint with the limits when a response is too large.
 - ADR-045 and ADR-046.
+- Request history: the last 50 sent requests with their outcome, to load into the editor again. It is kept in memory only, and locking an encrypted template removes what was sent from it.
+- FR-11 and ADR-047; OD-13 resolved.
 
 ### Changed
 
@@ -51,12 +53,14 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - A PDF or ZIP file sent browser-direct may have 25 MB and take 30 seconds. The limits for everything else, and for the proxy, are unchanged.
 - `imageBase64` in the response model and the proxy envelope is now `bodyBase64`, and is also there for binary and undecodable bodies.
 - The icons on the response tabs need a wider panel than before, to make room for the new buttons.
+- The saved-templates panel is now the Templates tab of a panel that also has the History tab.
 - What the editor holds moves to its own row of the title strip below a panel width of 28rem instead of 24rem, to make room for the cURL button.
 - `PROJECT_PLAN.md` covers the work after the MVP: the finished redesign as M9, and cURL import and export, response search and download, request history, an authentication helper, environment variables, and end-to-end tests with the public deployment as M10 to M15. The phases in `ROADMAP.md` follow the same order, and outdated statements in the other documents are corrected.
-- OD-13 (where the request history is kept) and OD-14 (where environment variables are kept) are open.
+- OD-14 (where environment variables are kept) is open.
 
 ### Fixed
 
+- A request that was running when the user opened another RestLab page is cancelled. Before, the playground showed Cancel until a reload, and Cancel did nothing.
 - A JSON response of about 250 KB no longer freezes the page for many seconds when it replaces a smaller one.
 - Scrolling a large response on a single line is quick.
 

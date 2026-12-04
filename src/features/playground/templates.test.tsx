@@ -662,7 +662,7 @@ describe("Focus after a template dialog or button is gone (FR-03, NFR-06)", () =
     await expectFocusOn(item);
   });
 
-  test("a cancelled delete returns it to Delete, a confirmed one to the heading", async () => {
+  test("a cancelled delete returns it to Delete, a confirmed one to the Templates tab", async () => {
     const { user } = await savedThenReloaded("plain");
     await user.click(button("Delete Create user")());
     await screen.findByRole("alertdialog");
@@ -673,12 +673,10 @@ describe("Focus after a template dialog or button is gone (FR-03, NFR-06)", () =
     const dialog = await screen.findByRole("alertdialog");
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
     await screen.findByText(EMPTY_LIST);
-    await expectFocusOn(() =>
-      screen.getByRole("heading", { name: "Saved templates" }),
-    );
+    await expectFocusOn(() => screen.getByRole("tab", { name: "Templates" }));
   });
 
-  test("deleting damaged records moves it to the heading", async () => {
+  test("deleting damaged records moves it to the Templates tab", async () => {
     const services = fakeTemplateServices();
     await putDamagedRecord(services.factory);
     const { user } = renderPlayground(services);
@@ -688,9 +686,7 @@ describe("Focus after a template dialog or button is gone (FR-03, NFR-06)", () =
     );
 
     await screen.findByText(EMPTY_LIST);
-    await expectFocusOn(() =>
-      screen.getByRole("heading", { name: "Saved templates" }),
-    );
+    await expectFocusOn(() => screen.getByRole("tab", { name: "Templates" }));
   });
 });
 

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { useId, type ReactNode, type Ref } from "react";
+import { useId, type ReactNode } from "react";
 import {
   Card,
   CardContent,
@@ -10,9 +10,10 @@ import { cn } from "@/lib/utils";
 
 interface PanelProps {
   title: string;
-  icon: LucideIcon;
-  /** Lets the owner move focus to the heading. */
-  titleRef?: Ref<HTMLHeadingElement>;
+  /** Left out where the title is hidden. */
+  icon?: LucideIcon;
+  /** For a strip whose tabs already say what the panel holds. */
+  titleHidden?: boolean;
   /** Shown right after the title. */
   titleNote?: ReactNode;
   /** Shown at the end of the title strip. */
@@ -32,7 +33,7 @@ interface PanelProps {
 export function Panel({
   title,
   icon: Icon,
-  titleRef,
+  titleHidden = false,
   titleNote,
   actions,
   footer,
@@ -50,12 +51,12 @@ export function Panel({
             collapsed ? "lg:border-b" : "border-b [.border-b]:pb-2",
           )}
         >
-          <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
+          {Icon && (
+            <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
+          )}
           <h2
             id={headingId}
-            ref={titleRef}
-            tabIndex={titleRef ? -1 : undefined}
-            className="font-medium"
+            className={titleHidden ? "sr-only" : "font-medium"}
           >
             {title}
           </h2>

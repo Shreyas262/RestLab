@@ -78,6 +78,7 @@ Template:
 | 044 | Import curl commands from bash and cmd, copy for bash        | Accepted |
 | 045 | Search the response body with the Custom Highlight API       | Accepted |
 | 046 | Download any body, with higher limits for PDF and ZIP        | Accepted |
+| 047 | Request history in memory only                               | Accepted |
 
 ## 4. Records
 
@@ -174,6 +175,7 @@ Template:
 - Decision: Model execution as a small state machine (idle, executing, completed with a result) owned by one hook. Create an `AbortController` per execution. Disable Send while executing. Cancel and unmount abort the current execution.
 - Consequences: A cancelled or superseded request cannot update state. Timeouts and aborts map to the `TIMEOUT` and `CANCELLED` failure codes. The state shape is easy to test without rendering components.
 - Alternatives considered: Independent boolean flags for loading and error; disabling the button only.
+- Note (2026-12-04): Next.js hides a page instead of unmounting it when the user opens another one (ADR-016), and keeps its state. The request was aborted but the state stayed "executing", so the page showed Cancel until a reload, and Cancel did nothing. Leaving the page now settles the state as `CANCELLED`.
 - Note (2026-12-03): Extended by ADR-041. While executing and after Cancel, the state also holds the last response.
 - Note (2026-11-27): "Disable Send while executing" is implemented as one button that reads Cancel while executing (`UI_UX_GUIDELINES.md` §3), and the hook ignores any Send that arrives before the current execution settles. Cancel settles the state to `CANCELLED` at once, without waiting for the executor.
 
@@ -544,13 +546,22 @@ Template:
 - Consequences: A server cannot choose the name or type of the file, and no browser opens one as a page of RestLab. Text in another charset is converted, so a declaration inside the file, such as in XML, may no longer be right. A binary reply from the proxy grows by a third. The server's declared type decides the limit, which is safe because only the user's own browser pays for a wrong one. A 25 MB file needs about 7 Mbit/s to arrive in 30 seconds.
 - Alternatives considered: 25 MB through the proxy as well (an estimated 100 MB of memory for each call, with ten allowed at once); a higher limit for every type (a large text body would also have to be displayed); keeping the bytes of text too (twice the memory for a rare need); the server's file name (it could end in `.exe`).
 
+## ADR-047: Request history in memory only
+
+- Status: Accepted
+- Date: 2026-12-04
+- Context: OD-13, M12. Users want to find a request again that they sent but did not save. Requests can hold tokens and keys, and only templates that the user saves may be stored (ADR-026). The project owner decided that the history does not survive a reload.
+- Decision: The history lives in the state of the playground, in `src/features/history/`. It holds the last 50 sent requests, newest first. An entry is the whole request, the time, and the status or failure code, but not the response. Every Send is an entry, also when it failed or was cancelled. Templates and history share the sidebar as two tabs. Loading an entry works like loading a template. An unchanged request from the history does not count as unsaved while its entry exists.
+- An entry sent while an encrypted template is loaded remembers that template, also after edits, and when it is loaded and sent again. Locking or deleting the template removes these entries, because its content would stay readable otherwise. A request that is still running at that moment is not added.
+- Consequences: No storage rule changes, and nothing is sent to the server. The history survives a visit to RestLab's other pages, as the editor does, and is separate in each browser tab. A request that was sent before it was saved as an encrypted template stays in the history until it is removed, and so does one whose content was typed or imported again after locking.
+- Alternatives considered: IndexedDB, plain or encrypted (stores requests the user did not choose to save); `sessionStorage` (survives a reload, but is plain text and `AGENTS.md` rules it out); keeping responses (up to 25 MB each); one entry for equal requests in a row (hides that the outcome changed); a second panel below the templates (half the height for each).
+
 ## 5. Open Decisions Register
 
 This is the only list of open decisions. Other documents link here.
 
-| Item  | Question                                                                                                                                                                                                                                                                         | Decide before |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| OD-13 | Where is the request history kept, and what does an entry hold? Only saved templates may be stored today (ADR-026). A history in memory needs no new storage rule, but is lost on reload. One that survives a reload needs a new decision, because requests can hold credentials | M12           |
-| OD-14 | Where are environment variables and their values kept, and can they be encrypted like templates (ADR-027)? Values are often credentials, and storing them also goes beyond ADR-026                                                                                               | M14           |
+| Item  | Question                                                                                                                                                                           | Decide before |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| OD-14 | Where are environment variables and their values kept, and can they be encrypted like templates (ADR-027)? Values are often credentials, and storing them also goes beyond ADR-026 | M14           |
 
-Resolved: OD-9 (deployment target and rate limiting) by ADR-037 and OD-11 (coverage and accessibility checks) by ADR-038 on 2026-12-03; OD-8 (theme implementation) by ADR-033 on 2026-12-02; OD-3 (limit values), OD-4 (proxy request limits), and OD-5 (proxy content-type and origin checks) by ADR-031 on 2026-12-02; OD-2 (DNS rebinding transport) by ADR-030 on 2026-11-28; OD-12 ("Try it" hand-off) by ADR-029 on 2026-11-28; OD-1 (envelope and result field names) by the ADR-009 note on 2026-11-26; OD-10 (continuous integration) by ADR-022 on 2026-11-25; OD-6 (display threshold) by ADR-023 and OD-7 (binary display) by ADR-024 on 2026-11-27.
+Resolved: OD-13 (request history) by ADR-047 on 2026-12-04; OD-9 (deployment target and rate limiting) by ADR-037 and OD-11 (coverage and accessibility checks) by ADR-038 on 2026-12-03; OD-8 (theme implementation) by ADR-033 on 2026-12-02; OD-3 (limit values), OD-4 (proxy request limits), and OD-5 (proxy content-type and origin checks) by ADR-031 on 2026-12-02; OD-2 (DNS rebinding transport) by ADR-030 on 2026-11-28; OD-12 ("Try it" hand-off) by ADR-029 on 2026-11-28; OD-1 (envelope and result field names) by the ADR-009 note on 2026-11-26; OD-10 (continuous integration) by ADR-022 on 2026-11-25; OD-6 (display threshold) by ADR-023 and OD-7 (binary display) by ADR-024 on 2026-11-27.

@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import { Activity, type ReactNode } from "react";
 import { describe, expect, test, vi } from "vitest";
 import type { RequestConfig } from "@/domain/request/schema";
 import type { NormalizedResponse } from "@/domain/response/model";
@@ -214,6 +215,36 @@ describe("useExecution (FR-04, FR-07, NFR-04)", () => {
     act(() => result.current.cancel());
 
     expect(result.current.state).toEqual({ status: "idle" });
+  });
+
+  test("a request that another page interrupts is cancelled, and the next one can be sent", async () => {
+    const { executor, calls } = controllableExecutor();
+    // Next.js hides a page this way when the user opens another one, and keeps its state.
+    let mode: "visible" | "hidden" = "visible";
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <Activity mode={mode}>{children}</Activity>
+    );
+    const { result, rerender } = renderHook(() => useExecution(executor), {
+      wrapper,
+    });
+    act(() => {
+      void result.current.send(makeRequest());
+    });
+
+    mode = "hidden";
+    rerender();
+    expect(calls[0].signal.aborted).toBe(true);
+    mode = "visible";
+    rerender();
+
+    expect(result.current.state).toEqual({
+      status: "completed",
+      result: failureResult("CANCELLED", "browser"),
+    });
+    act(() => {
+      void result.current.send(makeRequest());
+    });
+    expect(calls).toHaveLength(2);
   });
 
   test("unmount aborts the executing request without a state update", async () => {

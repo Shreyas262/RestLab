@@ -5,9 +5,8 @@ export function SavedTemplates() {
     <>
       <p>
         A template is a request you saved: the URL, method, parameters, headers,
-        body, and where it is sent from. Templates are listed in the Saved
-        templates panel, next to the editor on a wide screen and above it on a
-        narrow one.
+        body, and where it is sent from. Templates are listed on the Templates
+        tab, next to the editor on a wide screen and above it on a narrow one.
       </p>
 
       <h2>Save a request</h2>
@@ -92,9 +91,22 @@ export function SavedTemplates() {
         if storage is unavailable.
       </p>
       <p>
-        RestLab keeps nothing else about your requests. There is no request
-        history, and request data is never stored in cookies or{" "}
-        <Code>localStorage</Code>.
+        RestLab stores nothing else about your requests, and never puts request
+        data in cookies or <Code>localStorage</Code>.
+      </p>
+
+      <h2>History</h2>
+      <p>
+        The History tab beside Templates lists the last 50 requests you sent,
+        with their outcome. Select one to load it into the editor again. The
+        history is kept only until you reload or close the page, so save a
+        request you want to keep.
+      </p>
+      <p>
+        An entry holds the whole request, including keys and tokens, but not the
+        response. Locking an encrypted template also removes what you sent from
+        it. Requests you sent before you saved the template stay until you
+        remove them or press Clear.
       </p>
 
       <h2>Related</h2>

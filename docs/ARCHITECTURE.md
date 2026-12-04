@@ -95,6 +95,7 @@ features/
     hooks/                  # execution state, the question before edits are replaced, the leave warning
     playground.tsx          # Client Component boundary
   templates/                # IndexedDB store, Web Crypto encryption, saved-templates UI
+  history/                  # the list of sent requests, in memory only (ADR-047)
   guide/                    # guide content, the public API directory data, and the site header
   theme/                    # theme script, theme menu, and preference cookie
 
@@ -192,6 +193,8 @@ UI only. Consumes domain types and the executor contract. Owns the execution sta
 - `hooks/use-templates.ts` opens the store after mount, holds the list and the keys of unlocked templates in state, and re-reads the list after every write. Its services (store opener, PBKDF2 iteration count) are injectable, like the executor.
 - `components/` renders the panel, the Save actions, and the dialogs. The playground owns the form: loading a template resets the form to its request, so React Hook Form's `isDirty` drives the "Modified" marker, and saving makes the saved request the form's baseline. The request is copied when the save starts. Edits made while it runs stay and count as modified, and if the editor got other content meanwhile, the finished save does not touch it. Every reset passes `keepFieldsRef`, because with React Compiler the inputs do not register again after a plain reset (ADR-032).
 
+`features/history` keeps the sent requests. `history.ts` holds the rules as pure functions: the limit, the order, and what locking an encrypted template removes. `use-history.ts` holds the list in state, and `components/history-list.tsx` renders it. The playground adds an entry when `useExecution` reports an outcome, and notes the encrypted template the request came from. `components/side-panel.tsx` in the playground puts templates and history behind two tabs.
+
 ### 6.8 `features/guide`
 
 The guide content and the public API directory data, rendered by Server Components under `app/` (ADR-028). Directory samples are `RequestConfig` data and are tested against `requestSchema`.
@@ -249,9 +252,10 @@ The theme and its preference cookie (ADR-018, ADR-033). It stores nothing else.
 
 - **Request configuration:** React Hook Form, validated by Zod. Parameter and header rows use field arrays.
 - **Execution state:** a small state machine owned by one hook: idle, executing, completed (holding an `ExecutionResult`) (ADR-010). While executing and after Cancel it also holds the last response as `previous` (ADR-041).
-- **Duplicate-submission control:** while executing, the Send button becomes Cancel, and the hook ignores any further Send until the current execution settles. Each execution holds its own `AbortController`; Cancel aborts it, and unmounting aborts it. A result from an aborted execution never updates state.
+- **Duplicate-submission control:** while executing, the Send button becomes Cancel, and the hook ignores any further Send until the current execution settles. Each execution holds its own `AbortController`; Cancel aborts it, and so does leaving the page. Next.js hides a page instead of unmounting it and keeps its state, so leaving also settles the state as cancelled. A result from an aborted execution never updates state.
 - **Theme:** the `dark` class on `<html>`, set before the first paint by a script in `<head>` and later by the theme menu, which also writes the preference cookie (ADR-033).
 - **Context:** only if the request editor and response inspector genuinely need shared state that props cannot reasonably carry. Do not introduce it up front.
+- **History:** the last 50 sent requests, in the state of the playground. It survives RestLab's other pages, as the editor does, and not a reload (ADR-047).
 - **Persistence:** saved templates only, in IndexedDB through `features/templates` (ADR-026). The editor's current request is not stored.
 
 ## 10. Response Rendering

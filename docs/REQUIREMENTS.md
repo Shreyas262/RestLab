@@ -128,7 +128,7 @@ The application must provide appropriate states for:
 - Cancelled request.
 - Response-processing failure.
 
-The request in the editor is temporary: it is lost on reload unless the user saves it as a template (FR-03). No request history is kept. The stored values are saved templates in IndexedDB (ADR-026) and the theme preference cookie (ADR-018).
+The request in the editor is temporary: it is lost on reload unless the user saves it as a template (FR-03). The request history is also lost on reload (FR-11). The stored values are saved templates in IndexedDB (ADR-026) and the theme preference cookie (ADR-018).
 
 ### FR-08: Theme
 
@@ -153,6 +153,16 @@ Users must be able to bring a request in from a `curl` command, and copy a reque
 - Say what was left out or changed. Refuse a command that RestLab would turn into a different request, and leave the editor unchanged.
 - Copy a valid request as a command for bash. Nothing in a value may run in the shell.
 - The mapping is in `API_INTEGRATION.md` §2.6.
+
+### FR-11: Request History
+
+Users must be able to find a request again that they sent but did not save (ADR-047).
+
+- List the last 50 sent requests, newest first, with method, URL, time, and status or failure. Failed and cancelled requests are included, and requests that were refused before sending are not.
+- Load an entry into the editor with everything the request held. This sends nothing, and asks before it replaces unsaved changes.
+- Remove one entry, or all of them.
+- Keep the history in memory only, without responses. It is gone after a reload, is never stored or sent to the server, and the list says how long it is kept.
+- Locking or deleting an encrypted template removes the requests that were sent from it.
 
 ## 3. Non-Functional Requirements
 
@@ -196,7 +206,7 @@ No timing targets are set. These limits keep the interface responsive:
 
 - Validate and handle user-provided URLs safely.
 - Avoid exposing sensitive information in error messages.
-- Store request information only when the user saves a template, only in the user's browser, and offer passphrase encryption (ADR-026, ADR-027). Never send stored templates to the server.
+- Store request information only when the user saves a template, only in the user's browser, and offer passphrase encryption (ADR-026, ADR-027). Never send stored templates to the server. Keep the request history in memory only (ADR-047).
 - Protect the backend proxy against Server-Side Request Forgery and abuse (`API_INTEGRATION.md` §6).
 - Prevent unsafe rendering of external response content.
 
@@ -241,9 +251,8 @@ The MVP includes:
 
 ## 5. Out of Scope for MVP
 
-The MVP left these out. cURL import and export (FR-10, M10) and response search and download (FR-05, M11) were added after it. Scheduled (`PROJECT_PLAN.md` §3):
+The MVP left these out. cURL import and export (FR-10, M10), response search and download (FR-05, M11), and request history (FR-11, M12) were added after it. Scheduled (`PROJECT_PLAN.md` §3):
 
-- Request history (M12).
 - Authentication helper (M13).
 - Environment variables (M14).
 

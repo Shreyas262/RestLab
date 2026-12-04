@@ -33,11 +33,11 @@ From 1280 px the panels for templates, request, and response all fill the height
 
 The header and every page share one maximum width, 100rem (`max-w-page`), so their edges line up. Running text keeps a narrower reading width.
 
-A saved-templates panel sits to the left of the request editor as a narrow sidebar (16rem), always open. It appears from 1024 px, so between 1024 and 1280 px it stands beside the stacked editor and response.
+A panel with the tabs Templates and History sits to the left of the request editor as a narrow sidebar (16rem), always open. The tabs stand in its title strip. It appears from 1024 px, so between 1024 and 1280 px it stands beside the stacked editor and response.
 
 ### Tablet and Mobile
 
-Use a stacked layout instead of the desktop split. The saved-templates panel becomes a collapsible section above the request editor, collapsed by default.
+Use a stacked layout instead of the desktop split. The panel for templates and history becomes a collapsible section above the request editor, collapsed by default. Choosing a tab opens it. The button beside the tabs counts the entries of the selected list.
 
 Ensure controls and response content remain usable without horizontal overflow.
 
@@ -88,9 +88,9 @@ Support:
 
 ### Unsaved edits
 
-- **In the title strip.** "New request", or the name of the template or sample with its icon. Changes turn "New request" into "Not saved" and add "· Modified" to a name. A long name is cut off, never the state. Assistive technology also hears "Template:" or "Sample:". In a narrow pane (below 28rem) this takes its own row. Template save errors appear at the top of the panel.
+- **In the title strip.** "New request", or the name of the template or sample with its icon. Changes turn "New request" into "Not saved" and add "· Modified" to a name. A long name is cut off, never the state. A request from the history reads "From history". Assistive technology also hears "Template:" or "Sample:". In a narrow pane (below 28rem) this takes its own row. Template save errors appear at the top of the panel.
 - **Confirmation.** Loading a template or sample, or starting a new request, shows a small badge beside it, "Loaded" or "Cleared", also when the editor was empty. It is announced politely in full, such as "Template loaded into the editor", and goes away after 4 seconds.
-- **Question.** If there are unsaved changes, "Replace your unsaved edits?" comes first, with "Keep my edits" and "Replace". Escape keeps them. For a locked template it comes before the passphrase. Content whose template was deleted counts as unsaved.
+- **Question.** If there are unsaved changes, "Replace your unsaved edits?" comes first, with "Keep my edits" and "Replace". Escape keeps them. For a locked template it comes before the passphrase. Content whose template was deleted counts as unsaved, and so does a request whose history entry is gone.
 - **Focus.** After Replace for a new request, focus moves to the URL. Otherwise it returns to where it was.
 - **Leaving.** While the playground is open with unsaved changes, the browser asks before a reload, a closed tab, or another site. Moving between RestLab's pages keeps the editor and does not ask (ADR-042).
 
@@ -113,9 +113,19 @@ Templates are the user's own saved requests (ADR-026). Behavior:
 - **Load.** Selecting a plain or unlocked template fills the editor, after the question above if there are unsaved changes, and opens the Body tab if the request has a body, otherwise Params. A locked template asks for its passphrase first. A wrong passphrase shows "The passphrase is wrong, or the template data is damaged." next to the field. Loading never sends the request and does not clear the current response.
 - **Lock.** Lock forgets the key. A reload locks every template. Locking the loaded template detaches the editor from it: the editor keeps its content, and Save then creates a new template.
 - **Rename and delete.** Rename edits the name in place. Delete asks for confirmation and names the template.
-- **Errors.** A taken name appears under the name field in the save dialog. Other storage messages (unavailable, page not on HTTPS, full, limit of 50, not found) appear in the templates panel or at the top of the request panel, near the action that caused them. Damaged records are counted, with a "Delete damaged records" action.
-- **Focus.** After a rename, focus returns to that entry's Rename button. After a delete, also of damaged records, it moves to the panel heading. After Lock, it moves to that template.
+- **Errors.** A taken name appears under the name field in the save dialog. Other storage messages (unavailable, page not on HTTPS, full, limit of 50, not found) appear in the Templates tab or at the top of the request panel, near the action that caused them. Damaged records are counted, with a "Delete damaged records" action.
+- **Focus.** After a rename, focus returns to that entry's Rename button. After a delete, also of damaged records, it moves to the Templates tab. After Lock, it moves to that template.
 - Dialogs trap focus, close on Escape, and return focus to the control that opened them.
+
+### History
+
+The requests sent since the page was loaded, newest first, at most 50 (ADR-047).
+
+- **Entry.** Method, status or "Failed", "Timed out", or "Cancelled", and the time, then the path with its query, then the host. A long path is cut off at the start, because its end tells requests to one API apart. The tooltip has the full URL and date. The status has the color from §5, and assistive technology also hears its words.
+- **Load.** Selecting an entry fills the editor, with "Send from", after the question above if there are unsaved changes. It sends nothing. The entry in the editor is marked as a loaded template is. Moving between unchanged entries does not ask.
+- **Remove.** Each entry has a Remove button, and "Clear" removes all. Neither asks, because the list is temporary anyway. Focus moves to the next entry's Remove button, or the one before, or the History tab.
+- **How long.** The list says "Kept until you reload or close this page."
+- **Height.** Below 1280 px, the list scrolls inside itself after 24rem, so the editor stays near.
 
 ## 4. Response Inspector
 
@@ -157,7 +167,7 @@ The inspector must handle empty bodies, parsing failures, and unsupported conten
 - Use monospaced typography for URLs, headers, JSON, and code-like content.
 - Maintain consistent spacing, sizing, borders, and visual hierarchy.
 - Avoid unnecessary decoration and excessive color. The interface is black, white, and grey; color marks only the response status, errors, JSON, and search matches (ADR-040, ADR-045).
-- Templates, request, and response are panels with a title strip, on a grey canvas. The playground's canvas has a faint dot grid; never put text straight on it.
+- Templates and history, request, and response are panels with a title strip, on a grey canvas. The playground's canvas has a faint dot grid; never put text straight on it.
 - Give actions, tabs, and empty states a Lucide icon next to their text. An icon without text needs an accessible name and a `title`.
 - The response status is a badge: green for 2xx, grey for 3xx, amber for 4xx, red for 5xx, each with its own icon and the words from §4.
 - Keep motion short. One rule in `globals.css` switches it off for people who prefer reduced motion.

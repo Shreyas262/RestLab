@@ -1,6 +1,6 @@
 # System Design
 
-**Status:** Accepted · **Last reviewed:** 2026-12-03
+**Status:** Accepted · **Last reviewed:** 2026-12-04
 
 ## 1. Purpose
 
@@ -319,16 +319,12 @@ flowchart TD
 
 ## 9. State and Persistence
 
-For the MVP:
-
 - The request in the editor exists only in the active session until the user saves it as a template.
 - Saved templates are stored in the user's browser in IndexedDB, as plain records or encrypted with a passphrase chosen per template (ADR-026, ADR-027). They are validated on every read and are never sent to the server.
 - An unlocked template's key lives in memory only, until reload or lock.
-- No request history.
+- The request history lives in memory only, without responses, and is gone after a reload (ADR-047).
 - The theme preference cookie is the only other stored value (ADR-018).
 - No account or cloud synchronization.
-
-Request history, if it comes later, can reuse the template storage rather than adding a second mechanism.
 
 ## 10. Design Principles
 

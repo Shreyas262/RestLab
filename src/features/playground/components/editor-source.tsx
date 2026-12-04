@@ -3,6 +3,7 @@ import {
   CheckIcon,
   FilePlusIcon,
   GlobeIcon,
+  HistoryIcon,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useEffectEvent } from "react";
@@ -20,12 +21,13 @@ export interface EditorNotice {
 
 /** What the editor holds. */
 export type EditorContent =
-  { kind: "new" } | { kind: "template" | "sample"; name: string };
+  { kind: "new" | "history" } | { kind: "template" | "sample"; name: string };
 
 const SOURCES: Readonly<
   Record<EditorContent["kind"], { label: string; icon: LucideIcon }>
 > = {
   new: { label: "New request", icon: FilePlusIcon },
+  history: { label: "From history", icon: HistoryIcon },
   template: { label: "Template:", icon: BookmarkIcon },
   sample: { label: "Sample:", icon: GlobeIcon },
 };
@@ -46,6 +48,7 @@ export function EditorSource({
   onNoticeEnd,
 }: EditorSourceProps) {
   const { label, icon: Icon } = SOURCES[content.kind];
+  const name = "name" in content ? content.name : null;
   const endNotice = useEffectEvent(onNoticeEnd);
 
   useEffect(() => {
@@ -69,14 +72,14 @@ export function EditorSource({
             // "Not saved" says enough, and the strip is short.
             content.kind === "new" && edited && "sr-only",
           )}
-          title={content.kind === "new" ? undefined : content.name}
+          title={name ?? undefined}
         >
-          {content.kind === "new" ? (
+          {name === null ? (
             label
           ) : (
             <>
               <span className="sr-only">{label} </span>
-              {content.name}
+              {name}
             </>
           )}
         </span>

@@ -12,6 +12,9 @@ import { prepareRequest } from "@/domain/request/prepare-request";
 import { requestSchema, type RequestConfig } from "@/domain/request/schema";
 import type { Executor } from "@/execution/contract/executor";
 import type { PublicApi } from "@/features/guide/public-apis";
+import { HistoryList } from "@/features/history/components/history-list";
+import { outcomeOf, type HistoryEntry } from "@/features/history/history";
+import { useHistory } from "@/features/history/use-history";
 import {
   TemplateSaveActions,
   type PendingSave,
@@ -38,6 +41,7 @@ import { ReplaceEditsDialog } from "./components/replace-edits-dialog";
 import { RequestBar } from "./components/request-bar";
 import { RequestTabs } from "./components/request-tabs";
 import { ResponseInspector } from "./components/response/response-inspector";
+import { SidePanel } from "./components/side-panel";
 import { SplitPane } from "./components/split-pane";
 import { StrategySelect } from "./components/strategy-select";
 import { DEFAULT_REQUEST } from "./default-request";
@@ -62,7 +66,8 @@ const KEEP_FIELDS = { keepFieldsRef: true } as const;
 type EditorOrigin =
   | { kind: "new" }
   | { kind: "template"; id: string }
-  | { kind: "sample"; name: string };
+  | { kind: "sample"; name: string }
+  | { kind: "history"; entry: HistoryEntry };
 
 interface PlaygroundProps {
   /** Injected by tests; the page uses the executor of the chosen strategy. */
@@ -74,6 +79,7 @@ interface PlaygroundProps {
 export function Playground({ executor, templateServices }: PlaygroundProps) {
   const { state, send, cancel } = useExecution(executor);
   const templates = useTemplates(templateServices);
+  const history = useHistory();
   const form = useForm<RequestConfig>({
     resolver: zodResolver(requestSchema),
     defaultValues: DEFAULT_REQUEST,
@@ -98,18 +104,27 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
   });
   const stillRefused =
     refused.problem !== "" && refused.problem === firstErrorMessage(errors);
+  const templatesTabRef = useRef<HTMLButtonElement>(null);
+  const historyTabRef = useRef<HTMLButtonElement>(null);
   // Changes whenever the editor gets other content, so a save that finishes later can tell.
   const editorContent = useRef(0);
-  const unsaved = isDirty || onlyCopy;
-  useLeaveWarning(unsaved);
   const loadedId = origin.kind === "template" ? origin.id : null;
   const loaded =
     templates.templates.find((template) => template.id === loadedId) ?? null;
+  const loadedEntry =
+    origin.kind === "history" &&
+    history.entries.some(({ id }) => id === origin.entry.id)
+      ? origin.entry
+      : null;
+  // An entry that left the history is kept nowhere else, like a deleted template.
+  const unsaved =
+    isDirty || onlyCopy || (origin.kind === "history" && loadedEntry === null);
+  useLeaveWarning(unsaved);
   const content: EditorContent = loaded
     ? { kind: "template", name: loaded.name }
     : origin.kind === "sample"
       ? origin
-      : { kind: "new" };
+      : { kind: loadedEntry ? "history" : "new" };
 
   function showErrors(errors: FieldErrors<RequestConfig>, outcome: string) {
     setActiveTab((current) => tabToShowForErrors(errors, current));
@@ -120,8 +135,26 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
     }));
   }
 
+  /** An entry sent again still comes from the encrypted template it was first sent from. */
+  function encryptedSource(): string | null {
+    if (origin.kind === "history") return origin.entry.encryptedTemplateId;
+    return loaded?.encrypted ? loaded.id : null;
+  }
+
+  function sendAndRecord(request: RequestConfig) {
+    const encryptedTemplateId = encryptedSource();
+    void send(request, (result, sentAt) =>
+      history.add({
+        request,
+        sentAt,
+        outcome: outcomeOf(result),
+        encryptedTemplateId,
+      }),
+    );
+  }
+
   const onSubmit = form.handleSubmit(
-    (request) => send(request),
+    (request) => sendAndRecord(request),
     (errors) => showErrors(errors, "Request not sent."),
   );
 
@@ -156,6 +189,18 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
       api.sample,
       { kind: "sample", name: api.name },
       { label: "Loaded", text: "Sample loaded into the editor" },
+    );
+  }
+
+  async function loadFromHistory(entry: HistoryEntry) {
+    const confirmed = await confirmReplace(
+      "Loading the request from the history replaces them.",
+    );
+    if (!confirmed) return;
+    loadRequest(
+      entry.request,
+      { kind: "history", entry },
+      { label: "Loaded", text: "Request loaded from the history" },
     );
   }
 
@@ -224,6 +269,7 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
   }
 
   function detachTemplate(id: string, reason: "locked" | "deleted") {
+    history.forgetTemplate(id);
     if (id !== loadedId) return;
     editorContent.current += 1;
     setOrigin({ kind: "new" });
@@ -261,20 +307,37 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
       <Suspense fallback={null}>
         <SampleLoader onLoad={(api) => void loadSample(api)} />
       </Suspense>
-      <TemplatesPanel
-        templates={templates}
-        loadedId={loadedId}
-        confirmLoad={(name) =>
-          confirmReplace(`Loading the template “${name}” replaces them.`)
+      <SidePanel
+        templateCount={templates.templates.length}
+        historyCount={history.entries.length}
+        templatesTabRef={templatesTabRef}
+        historyTabRef={historyTabRef}
+        templates={
+          <TemplatesPanel
+            templates={templates}
+            loadedId={loadedId}
+            confirmLoad={(name) =>
+              confirmReplace(`Loading the template “${name}” replaces them.`)
+            }
+            onLoad={({ id }, request) =>
+              loadRequest(
+                request,
+                { kind: "template", id },
+                { label: "Loaded", text: "Template loaded into the editor" },
+              )
+            }
+            onDetach={detachTemplate}
+            onFocusLost={() => templatesTabRef.current?.focus()}
+          />
         }
-        onLoad={({ id }, request) =>
-          loadRequest(
-            request,
-            { kind: "template", id },
-            { label: "Loaded", text: "Template loaded into the editor" },
-          )
+        history={
+          <HistoryList
+            history={history}
+            loadedId={loadedEntry?.id ?? null}
+            onLoad={(entry) => void loadFromHistory(entry)}
+            onEmptied={() => historyTabRef.current?.focus()}
+          />
         }
-        onDetach={detachTemplate}
       />
       <SplitPane
         label="Request editor width"

@@ -9,6 +9,7 @@ Status: MVP complete, not deployed. [Install it](#install) to run it on your own
 - **Requests.** GET, POST, PUT, PATCH, and DELETE, with query parameters, headers, and JSON or text bodies. Rows can be switched off without deleting them, and the final URL is shown whenever it differs from what you typed.
 - **cURL.** Paste a `curl` command to fill the editor, and copy a request as a command for bash.
 - **Responses.** Status, timing, size, and headers, with formatted and highlighted JSON, plain text, and image previews. Search in the body, copy it, or download it, also when it is a PDF or ZIP file. HTTP errors such as 404 are shown as responses, separate from network failures.
+- **History.** The last 50 requests you sent, ready to load again until you reload or close the page.
 - **Saved templates.** Requests are saved only in your browser, as plain text or encrypted with a passphrase. RestLab asks before unsaved edits are replaced.
 - **Guide and public API directory.** Short help pages, and 81 free APIs with a "Try it" link that fills in a sample request.
 - **Interface.** Light and dark themes, full keyboard use with Ctrl+Enter to send, and a layout that works from phones to wide screens.
@@ -27,7 +28,7 @@ You choose; RestLab never switches on its own. The proxy accepts URLs from users
 ## Limits
 
 - A request stops after 15 seconds, and a response after 5 MB. For a PDF or ZIP file sent browser-direct, the limits are 30 seconds and 25 MB.
-- There is no request history, sign-in, or sync between browsers. Clearing the browser's site data deletes saved templates.
+- The history is gone after a reload. There is no sign-in or sync between browsers. Clearing the browser's site data deletes saved templates.
 - The proxy is meant for your own computer. Read [`docs/API_INTEGRATION.md`](docs/API_INTEGRATION.md) §6.7 before you put it on a server that others can reach.
 
 ## Install

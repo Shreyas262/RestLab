@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { ExecutionStrategy, RequestConfig } from "@/domain/request/schema";
 import type { Executor } from "@/execution/contract/executor";
 import {
@@ -25,9 +25,14 @@ function shownResponse(state: ExecutionState): ResponseResult | undefined {
   return state.previous;
 }
 
+/** Called once with the outcome, also when the request is cancelled. */
+type OnSettled = (result: ExecutionResult, sentAt: number) => void;
+
 interface CurrentExecution {
   controller: AbortController;
   strategy: ExecutionStrategy;
+  sentAt: number;
+  onSettled?: OnSettled;
 }
 
 /**
@@ -39,19 +44,35 @@ export function useExecution(executor: Executor = executeRequest) {
   const [state, setState] = useState<ExecutionState>({ status: "idle" });
   const current = useRef<CurrentExecution | null>(null);
 
-  useEffect(() => {
-    return () => {
-      current.current?.controller.abort();
-      current.current = null;
-    };
-  }, []);
+  // Cancel settles immediately rather than waiting for the executor to notice the abort.
+  function cancel() {
+    const execution = current.current;
+    if (!execution) return;
 
-  async function send(request: RequestConfig) {
+    current.current = null;
+    execution.controller.abort();
+    const result = failureResult("CANCELLED", execution.strategy);
+    setState((before) => ({
+      status: "completed",
+      result,
+      previous: shownResponse(before),
+    }));
+    execution.onSettled?.(result, execution.sentAt);
+  }
+
+  // Next.js hides a page instead of unmounting it when the user opens another one, and
+  // keeps its state. Without settling, the page would wait for the aborted request forever.
+  const cancelOnLeave = useEffectEvent(cancel);
+  useEffect(() => () => cancelOnLeave(), []);
+
+  async function send(request: RequestConfig, onSettled?: OnSettled) {
     if (current.current) return;
 
     const execution: CurrentExecution = {
       controller: new AbortController(),
       strategy: request.strategy,
+      sentAt: Date.now(),
+      onSettled,
     };
     current.current = execution;
     setState((before) => ({
@@ -64,20 +85,7 @@ export function useExecution(executor: Executor = executeRequest) {
 
     current.current = null;
     setState({ status: "completed", result });
-  }
-
-  // Cancel settles immediately rather than waiting for the executor to notice the abort.
-  function cancel() {
-    const execution = current.current;
-    if (!execution) return;
-
-    current.current = null;
-    execution.controller.abort();
-    setState((before) => ({
-      status: "completed",
-      result: failureResult("CANCELLED", execution.strategy),
-      previous: shownResponse(before),
-    }));
+    onSettled?.(result, execution.sentAt);
   }
 
   return { state, send, cancel };

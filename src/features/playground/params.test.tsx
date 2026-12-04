@@ -148,7 +148,9 @@ describe("Request tabs keyboard use (NFR-06)", () => {
     tab("Params").focus();
     await user.tab();
     // The panel itself is focusable, per the WAI-ARIA tabs pattern.
-    expect(document.activeElement).toBe(screen.getByRole("tabpanel"));
+    expect(document.activeElement).toBe(
+      screen.getByRole("tabpanel", { name: "Params" }),
+    );
     await user.tab();
     expect(document.activeElement).toBe(
       screen.getByRole("checkbox", { name: "Enable parameter 1" }),

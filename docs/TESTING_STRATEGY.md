@@ -93,10 +93,11 @@ React Testing Library. Query by role and label, as users do, which doubles as an
 - Execution states: initial, executing, success, HTTP error, execution failure, cancelled, processing error each render distinctly and not by color alone.
 - Editing after a template or sample is loaded, or after Save: the edited request is sent. Edits, loads, and locks while a save is still running are kept.
 - Refused actions: focus goes to the field, its message is tied to it, and it is announced, for Send, the save and unlock dialogs, and renaming.
-- Focus after a dialog closes or a button disappears: back to the control that opened the dialog, to the template after Lock, and to the panel heading after a delete.
+- Focus after a dialog closes or a button disappears: back to the control that opened the dialog, to the template after Lock, and to the Templates tab after a delete.
 - Split layout: the divider follows the pointer from where it was grabbed, moves with the keyboard, keeps its limits, and resets on a double-click. Real dragging, the stacked layout, and overflow need a browser.
 - No permanent loading state after failure, timeout, or cancel.
-- A result from an aborted request does not overwrite newer state.
+- A result from an aborted request does not overwrite newer state. A request that another page interrupts is cancelled, and the next one can be sent.
+- History: what an entry says for each outcome, order and limit, loading with both answers to the question and the strategy restored, removing and clearing with focus, and what locking or deleting an encrypted template removes.
 - Response inspector: three tabs, keyboard operable; Body tab for JSON, JSON above the display limit, text, image, invalid image data, empty, binary, and unparseable; copy action gives feedback.
 - Search in the body: opening and closing with focus, marks across JSON tokens, the pause in typing, moving around the ends, counts, scrolling only when asked, another tab and a new response, and the frame in browsers without the Highlight API. jsdom has neither that API nor layout, so the tests supply them.
 - Download: the name and content for text, images, and binary bodies.
@@ -133,6 +134,7 @@ Candidate flows: configure and send with each method; HTTP error handling; strat
 | FR-08 Theme                 | Components, manual                    |
 | FR-09 Guide and directory   | Domain, components, manual            |
 | FR-10 cURL                  | Domain, components, manual            |
+| FR-11 History               | Features, components                  |
 | NFR-04 Reliability          | Execution, components                 |
 | NFR-05 Security             | Server, components (safe rendering)   |
 | NFR-06 Accessibility        | Components, end-to-end, manual        |
@@ -168,6 +170,7 @@ Not all qualities are automated. These checks were done for the MVP on 2026-12-0
 - Large bodies, after a change to how a body is shown: a 250 KB JSON body after a small one, 5 MB of text, and several megabytes on one line, each with a search for a common letter.
 - Downloads: a saved file is identical to what the server sent, also a PDF of 25 MB.
 - cURL, after a change to its domain code: run copied commands in a real bash against a local server, and compare what arrives with the request. Do the same with sample commands and their import.
+- Leaving the playground for another page while a request runs, and with a history, and coming back.
 - The proxy endpoint on a production build: an HTTPS request succeeds, `GET` is refused, and a client that disconnects ends the upstream call (logged as `CANCELLED`).
 
 ## 8. Definition of Done for a Milestone or Feature

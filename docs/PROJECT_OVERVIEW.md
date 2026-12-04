@@ -50,6 +50,7 @@ Its focus is on simplifying API experimentation rather than replicating every ca
 - Saved request templates, optionally encrypted with a passphrase.
 - Custom request configuration.
 - Import of `curl` commands, and copying a request as one.
+- A history of sent requests, until the page is reloaded.
 
 ### Request Execution
 
@@ -118,9 +119,8 @@ The exact MVP boundary is defined in `REQUIREMENTS.md` §4 and §5.
 
 Scheduled, in this order (`PROJECT_PLAN.md` §3):
 
-1. Request history.
-2. Authentication helper.
-3. Environment variables.
+1. Authentication helper.
+2. Environment variables.
 
 Template import and export, collections and folders, and OpenAPI integration are possible later additions. They wait for an actual need (`ROADMAP.md` §5).
 

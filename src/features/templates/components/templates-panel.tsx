@@ -1,7 +1,5 @@
 import {
-  BookmarkIcon,
   BookmarkPlusIcon,
-  ChevronDownIcon,
   LockIcon,
   LockOpenIcon,
   PencilIcon,
@@ -16,7 +14,6 @@ import {
   type Ref,
 } from "react";
 import { flushSync } from "react-dom";
-import { Panel } from "@/components/panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,25 +37,25 @@ interface TemplatesPanelProps {
   onLoad: (template: StoredTemplate, request: RequestConfig) => void;
   /** Called after a template is locked or deleted, so the editor stops treating it as loaded. */
   onDetach: (id: string, reason: "locked" | "deleted") => void;
+  /** Called when the button that had focus is gone. */
+  onFocusLost: () => void;
 }
 
+/** The content of the Templates tab. */
 export function TemplatesPanel({
   templates,
   loadedId,
   confirmLoad,
   onLoad,
   onDetach,
+  onFocusLost,
 }: TemplatesPanelProps) {
-  const id = useId();
-  const contentId = `${id}-content`;
-  const [open, setOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [unlocking, setUnlocking] = useState<StoredTemplate | null>(null);
   const [deleting, setDeleting] = useState<StoredTemplate | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   // Where focus goes after an inline rename closes, since the input it was in is gone.
   const [focusRenameOf, setFocusRenameOf] = useState<string | null>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const { status, error, damaged } = templates;
   const list = templates.templates;
 
@@ -78,8 +75,7 @@ export function TemplatesPanel({
     const result = await templates.remove(template.id);
     if (result.ok) {
       onDetach(template.id, "deleted");
-      // The item and its Delete button are gone, so focus moves to the panel heading.
-      headingRef.current?.focus();
+      onFocusLost();
     } else {
       setActionError(result.error.message);
     }
@@ -88,37 +84,14 @@ export function TemplatesPanel({
   async function removeDamaged() {
     setActionError(null);
     const result = await templates.removeDamaged();
-    // The button is gone once nothing is damaged, so focus moves to the panel heading.
-    if (result.ok) headingRef.current?.focus();
+    // The button is gone once nothing is damaged.
+    if (result.ok) onFocusLost();
     else setActionError(result.error.message);
   }
 
   return (
-    <Panel
-      title="Saved templates"
-      icon={BookmarkIcon}
-      titleRef={headingRef}
-      actions={
-        // Collapsible on small screens only; the sidebar is always open on wide ones.
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="lg:hidden"
-          aria-expanded={open}
-          aria-controls={contentId}
-          onClick={() => setOpen((current) => !current)}
-        >
-          {open ? "Hide" : `Show (${list.length})`}
-          <ChevronDownIcon
-            aria-hidden="true"
-            className={cn("transition-transform", open && "rotate-180")}
-          />
-        </Button>
-      }
-      collapsed={!open}
-    >
-      <div id={contentId} className="flex flex-col gap-3">
+    <>
+      <div className="flex flex-col gap-3">
         {status === "loading" && (
           <p className="text-muted-foreground">Loading templates…</p>
         )}
@@ -223,7 +196,7 @@ export function TemplatesPanel({
           if (deleting) void confirmDelete(deleting);
         }}
       />
-    </Panel>
+    </>
   );
 }
 
