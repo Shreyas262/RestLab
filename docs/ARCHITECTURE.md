@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Accepted · **Last reviewed:** 2026-12-04
+**Status:** Accepted · **Last reviewed:** 2026-12-07
 **Depends on:** `SYSTEM_DESIGN.md` (logical design), `TECH_STACK.md`, `REQUIREMENTS.md`, `UI_UX_GUIDELINES.md`
 
 ## 1. Purpose
@@ -80,6 +80,9 @@ app/
   apis/page.tsx             # Server Component; the public API directory (ADR-028)
   guide/page.tsx            # Server Component; guide table of contents (ADR-028)
   guide/[topic]/page.tsx    # Server Component; one guide topic, prerendered with generateStaticParams
+  privacy/page.tsx          # planned (M19): Server Component; what RestLab stores (ADR-054)
+  faq/page.tsx              # planned (M19): Server Component; questions and troubleshooting
+  run-it-yourself/page.tsx  # planned (M19): Server Component; running RestLab with the proxy
   not-found.tsx             # Server Component; 404 page in the chosen theme
   globals.css
   api/execute/route.ts      # Route Handler: proxy entry point (POST only)
@@ -96,7 +99,7 @@ features/
     playground.tsx          # Client Component boundary
   templates/                # IndexedDB store, Web Crypto encryption, saved-templates UI
   history/                  # the list of sent requests, in memory only (ADR-047)
-  guide/                    # guide content, the public API directory data, and the site header
+  guide/                    # guide content, the public API directory data, the site header, and (planned, M19) the footer and information pages
   theme/                    # theme script, theme menu, and preference cookie
 
 domain/
@@ -205,6 +208,9 @@ The guide content and the public API directory data, rendered by Server Componen
 - `components/public-api-directory.tsx` renders the directory heading and introduction on the server. `public-api-search.tsx` is a Client Component with the search field, the category links, and the entries (`public-api-entry.tsx`); it filters with `searchPublicApis` from `search-public-apis.ts`, and with an empty query renders the full list, so the prerendered page is complete. `components/site-header.tsx` renders the header on every page; its `nav-link.tsx` is a Client Component because marking the current page needs `usePathname`. These two are the only Client Components in `features/guide` (ADR-028 note). The header also renders the theme menu from `features/theme`.
 - `repository.ts` holds the address of the GitHub repository and of the install guide.
 - `guide-topics.ts` lists the topics in reading order. `content/` holds each topic as plain TSX (no MDX dependency); `components/guide-article.tsx` renders a topic with the topic list and previous and next links, and `guide-index.tsx` the table of contents. `app/guide/[topic]/page.tsx` prerenders every topic and calls `notFound()` for an unknown one.
+- Planned (M17, ADR-052): `guide-topics.ts` lists both groups, "Using RestLab" and "Concepts", and `guide-sources.ts` holds the sources of each concept as data (title, publisher, URL, date checked), which a test checks. Concept pages live in `content/concepts/`. `guide-index.tsx` renders the hub, and `guide-article.tsx` the grouped topic list, the list of sections, and the sources.
+- Planned (M18, ADR-053): `public-api-search.tsx` gets the filter bar with category and key chips, and filtering stays a pure function in `search-public-apis.ts`. The directory stays one Client Component, prerendered with the full list.
+- Planned (M19, ADR-054): `components/site-footer.tsx` renders the footer on every page from the root layout, as a Server Component. The FAQ, privacy, and install pages are plain TSX in `content/pages/`. `repository.ts` keeps the GitHub address, and links to the install guide point to `/run-it-yourself`.
 - `features/playground/sample-loader.tsx` reads the `sample` parameter inside a Suspense boundary and loads the sample through the same path as a template, then removes the parameter (ADR-029).
 
 ### 6.9 `features/theme`

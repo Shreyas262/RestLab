@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** Accepted · **Last reviewed:** 2026-12-04
+**Status:** Accepted · **Last reviewed:** 2026-12-07
 **Depends on:** `PROJECT_OVERVIEW.md`, `REQUIREMENTS.md`
 
 ## 1. Purpose
@@ -43,7 +43,7 @@ Everything listed under "MVP Scope" in `REQUIREMENTS.md`:
 
 ## 5. Phase 3: Interface and Features
 
-In progress. The interface redesign (M9, ADR-040 to ADR-043), cURL import and export (M10, ADR-044), response search and download (M11, ADR-045 and ADR-046), request history (M12, ADR-047), and authentication (M13, ADR-048) are done. The others wait for an actual need.
+In progress. The interface redesign (M9, ADR-040 to ADR-043), cURL import and export (M10, ADR-044), response search and download (M11, ADR-045 and ADR-046), request history (M12, ADR-047), and authentication (M13, ADR-048) are done. Improvements from the project owner's review of the interface come next (M16 to M19, ADR-049 to ADR-054). The others wait for an actual need.
 
 | Enhancement                  | Milestone     | Notes                                                                                   |
 | ---------------------------- | ------------- | --------------------------------------------------------------------------------------- |
@@ -51,13 +51,17 @@ In progress. The interface redesign (M9, ADR-040 to ADR-043), cURL import and ex
 | Response search and download | M11, done     | Particularly useful for large JSON                                                      |
 | Request history              | M12, done     | In memory only, gone after a reload                                                     |
 | Authentication support       | M13, done     | Bearer token, basic, and API key                                                        |
+| Request and response fixes   | M16           | Common headers, no template without a URL, and Clear for the response                   |
+| Guide revamp                 | M17           | Concept pages with cited sources                                                        |
+| Directory usability          | M18           | Filters and leaner entries                                                              |
+| Footer and information pages | M19           | Privacy, FAQ, and running RestLab yourself                                              |
 | Template import and export   | Not scheduled | A file format for moving templates between browsers; encrypted templates stay encrypted |
 | Collections and folders      | Not scheduled | Builds on saved templates                                                               |
 | OpenAPI integration          | Not scheduled | Largest of the group                                                                    |
 
 ## 6. Phase 4: Hardening and Public Deployment
 
-After the scheduled features (M15 in `PROJECT_PLAN.md`).
+After the scheduled features, M16 to M19 (M15 in `PROJECT_PLAN.md`).
 
 Raise confidence before sharing the tool more widely.
 

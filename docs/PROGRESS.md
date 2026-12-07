@@ -1,7 +1,7 @@
 # Progress
 
-**Last updated:** 2026-12-04
-**Current milestone:** None in progress. M0 to M13 are done, and M14 is dropped. M15 is left
+**Last updated:** 2026-12-07
+**Current milestone:** None in progress. M0 to M13 are done, and M14 is dropped. M16 to M19 are planned next, then M15
 
 This file is the current-status snapshot. Update it at the end of every milestone, and whenever a task changes the status below. Plans live in `PROJECT_PLAN.md`; history lives in `CHANGELOG.md`; open decisions live in `DECISIONS.md` §5.
 
@@ -15,17 +15,19 @@ The MVP (M0 to M8), the interface redesign (M9), cURL import and export (M10), r
 
 Since the MVP (version 0.1.0), unreleased and listed in `CHANGELOG.md`: no proxy on Vercel and an install guide (ADR-039), the new look (ADR-040), protection of unsaved edits (ADR-041, ADR-042), panels that fill the window with a compact request panel (ADR-043), cURL import and export (ADR-044), search in and download of the response body (ADR-045, ADR-046), the request history (ADR-047), and authentication (ADR-048).
 
-RestLab is not deployed. The public deployment on Vercel comes after the planned features (M15) and will be browser-direct only (ADR-039). The README explains how to run RestLab, with the proxy, on your own computer.
+Planned next, from the project owner's review of the interface on 2026-12-07: common headers, no template without a URL, and Clear for the response (M16); a guide with concept pages and cited sources (M17); directory filters (M18); and a footer with privacy, FAQ, and install pages (M19). ADR-049 to ADR-054 are proposed for them.
+
+RestLab is not deployed. The public deployment on Vercel comes after the planned features (M15, after M19) and will be browser-direct only (ADR-039). The README explains how to run RestLab, with the proxy, on your own computer.
 
 ## 2. Documentation Status
 
-| Document                                                   | Status                                   |
-| ---------------------------------------------------------- | ---------------------------------------- |
-| All specification documents, `ROADMAP`, and `PROJECT_PLAN` | Accepted, reviewed 2026-12-03 or later   |
-| `DECISIONS`                                                | ADR-001 to ADR-048; none open            |
-| `PROGRESS`, `CHANGELOG`                                    | Living documents                         |
-| Root `AGENTS.md`                                           | Present                                  |
-| `README.md`                                                | Features, limits, install guide, scripts |
+| Document                                                   | Status                                                              |
+| ---------------------------------------------------------- | ------------------------------------------------------------------- |
+| All specification documents, `ROADMAP`, and `PROJECT_PLAN` | Accepted, reviewed 2026-12-03 or later                              |
+| `DECISIONS`                                                | ADR-001 to ADR-048 accepted; ADR-049 to ADR-054 proposed; none open |
+| `PROGRESS`, `CHANGELOG`                                    | Living documents                                                    |
+| Root `AGENTS.md`                                           | Present                                                             |
+| `README.md`                                                | Features, limits, install guide, scripts                            |
 
 ## 3. Implementation Status
 
@@ -56,6 +58,7 @@ RestLab is not deployed. The public deployment on Vercel comes after the planned
 
 ## 5. Recent Decisions
 
+- M16 to M19 are planned from the project owner's review of the interface, before M15, which keeps its number and comes last. ADR-049 (common headers in the Add header menu), ADR-050 (a template needs a URL), ADR-051 (clear the response after a question), ADR-052 (a guide in two parts, with cited sources), ADR-053 (directory filters and leaner entries), and ADR-054 (a site footer and the privacy, FAQ, and install pages) are proposed. The requirements and interface guidelines mark what is planned. The project owner suggested the footer, and chose the menu over suggestions while typing, a blank URL as the only reason to refuse a save, and these three pages out of six candidates (2026-12-07).
 - M13, authentication: an Auth tab for a bearer token, basic, or an API key (ADR-048). Checked in headless Edge on the production build against a local API: every type arrives as configured, templates from before the change send no credentials, an encrypted template restores its token, and a refused Send moves to the problem. Both themes, the error state, and the guide have no problems in axe. With four tabs, the list was cut off at 320 px; it now takes a second row, and fits from 320 to 1920 px, also with counts and error marks. A request with a made-up key went through the proxy to postman-echo.com, and the log had only the host. curl 8 sends the same `Authorization` values as the import. Edge sent an API key header along to another origin, as expected, and dropped `Authorization`. Whether a browser offers to save a masked token was not tried, because headless Edge may not show that (2026-12-04).
 - M14, environment variables, is dropped, because the project owner sees no need for it. OD-14 is closed with it, and M15 keeps its number (2026-12-04).
 - M12, request history: OD-13 is closed, and the history stays in memory (ADR-047). Checked in headless Edge on the production build, in both themes: every kind of outcome, loading, 50 entries after 52 sends, the history kept after visits to other pages and gone after a reload, no contrast problems, and no sideways overflow from 320 to 1920 px. A bug was confirmed in the browser and fixed: a request that was running when the user opened another page stayed "executing" until a reload, and Cancel did nothing (ADR-010 note). Next.js documents that it keeps only three pages, but the editor and the history were still there after five others (2026-12-04).
@@ -114,5 +117,7 @@ No blockers. Known and left as they are:
 
 ## 7. Next Actions
 
-1. Changes the project owner wants to discuss.
-2. M15, end-to-end tests and public deployment.
+1. The project owner reviews ADR-049 to ADR-054, which then become accepted.
+2. M16, request and response panel fixes, one task at a time.
+3. M17 to M19, each starting with a plan of its content.
+4. M15, end-to-end tests and public deployment.

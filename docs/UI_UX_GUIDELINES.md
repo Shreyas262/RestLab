@@ -1,6 +1,6 @@
 # UI/UX Guidelines
 
-**Status:** Accepted · **Last reviewed:** 2026-12-04
+**Status:** Accepted · **Last reviewed:** 2026-12-07
 
 ## 1. Design Direction
 
@@ -47,6 +47,8 @@ The request bar follows the width of its pane, not of the window: method, URL, a
 
 A slim header on every page holds the RestLab name with its mark, and links to the Playground, the Guide, and the Public APIs directory (§11). The current page is marked with `aria-current="page"`. The current page is a filled black (or white) item. A link to the GitHub repository and the theme button sit at the end of the header (§5). The header stays in view while scrolling from 640 px; below that it takes two rows and scrolls away. An unknown address shows a short "Page not found" page with links to the three main pages.
 
+_(Planned, M19.)_ A footer closes every page, within the same maximum width as the header. It has the RestLab name with a one-line description, the links Guide, Public APIs, FAQ, Privacy, and Run RestLab yourself, and a GitHub link that opens in a new tab. Its links wrap into columns on narrow screens. On the playground it sits below the panels, which still fill the window from 1280 px, so it is reached by scrolling. Further pages are linked from the footer, not the header, which keeps its three links (ADR-054).
+
 ## 3. Request Editor
 
 The request editor should contain:
@@ -66,6 +68,7 @@ In the panel:
 - Execution strategy selector, labelled "Send from", in a strip at the bottom of the panel: Browser-direct (default, ADR-020) or Backend proxy. A short description next to it says what the selected strategy means. Where the proxy is off (ADR-039), Backend proxy is a disabled option, and the description says that it only works when you run RestLab yourself.
 - Tabs for Params, Auth, Headers, and Body, in a list on the left with the content beside it. In a pane whose content is narrower than 24rem, as on phones, the tabs stay on top, because the fields beside them would be too small, and take a second row if they need it. All four arrow keys move between them in both layouts. Params and Headers show how many rows will be sent, and Auth shows 1 when it adds something.
 - On the Auth tab, a type and only the fields it needs. Tokens, passwords, and keys are masked, each with a Show button. A line below says which header or parameter is sent, or warns why it will not be: set by hand elsewhere, or dropped by the browser or the proxy. Switching the type clears the fields and their errors (ADR-048).
+- _(Planned, M16.)_ On the Headers tab, "Add header" opens a menu (ADR-049). "Custom header" comes first and adds an empty row, as the button does today. Below it are common headers, each with a short description: `Accept`, `Accept-Language`, `Content-Type`, `Cache-Control`, `If-None-Match`, and `If-Modified-Since`. Choosing one adds a row with the name filled in and focus on the value. A usual value is filled in and selected, so typing replaces it; otherwise an example is the placeholder. The `Content-Type` description says that it replaces the type from the Body tab. The last item, "Authorization: use the Auth tab", opens the Auth tab. The arrow keys move through the menu, and Escape closes it and returns focus to the button.
 - On the Body tab, the body type and a Format JSON button share one row, and the editor takes the rest of the panel. The button is there for a JSON body. It changes only white space. Invalid JSON shows its error under the field, which gets focus, until the next edit.
 
 Support:
@@ -107,6 +110,7 @@ Support:
 Templates are the user's own saved requests (ADR-026). Behavior:
 
 - **Save.** Save sits in the title strip of the request panel and never sends the request. On a new request it opens a dialog that asks for a name and a storage choice. On a loaded template it updates the template at once (an encrypted one is re-encrypted with its unlocked key), and "Save as new" in the menu next to it opens the dialog.
+- _(Planned, M16.)_ **Without a URL.** Save, Save as new, and the update of a loaded template are refused while the URL is blank. "Enter a URL to save the template." appears under the URL field, which gets focus, and "Template not saved." is announced with it (§8). The dialog does not open. The message goes away once a URL is typed. Anything else may still be unfinished (ADR-050).
 - **Storage choice** in the save dialog, with no default selected:
   - "Encrypt with a passphrase": passphrase and confirmation fields, at least 8 characters, and the note that a forgotten passphrase cannot be recovered and that the name stays readable.
   - "Save without encryption": the warning "Saved in this browser as plain text. Anyone or anything with access to this browser profile can read it, including tokens and passwords."
@@ -133,6 +137,8 @@ The requests sent since the page was loaded, newest first, at most 50 (ADR-047).
 Above the tabs, a short status line states the outcome in words (for example "Success: 200 OK · 12 ms · 1.2 KB", "HTTP error: 404 Not Found · …", "Request failed: … (TIMEOUT)", "Request cancelled."). Only this line, with a processing error or a strategy hint (§3) when there is one, is a live region, so a large body is never read aloud.
 
 While a request runs, a spinner and "Sending request…" stand next to the panel title. The last response stays in place, in greyscale so it stays readable, with a "Previous response" badge in the title strip, so the page does not jump and the scroll position is kept. The new outcome replaces it, also when it is a failure. After Cancel it stays, in color again, below "Request cancelled." Without an earlier response a placeholder is shown (ADR-041).
+
+_(Planned, M16.)_ **Clear.** While the panel shows a response or a failure, a "Clear" button with an eraser icon stands in its title strip. It is disabled while a request runs. It asks "Clear the response?" with "It isn't kept anywhere, so you'll have to send the request again to see it.", and the answers "Keep it" and "Clear". Escape keeps it. After Clear the panel shows the empty state, "Response cleared." is announced, and focus moves to the first sample request. The editor and the history stay as they are (ADR-051).
 
 Before the first Send, the prompt and the sample requests stand in the middle of the panel. The body, like the Overview, fills the panel, and the buttons for it sit beside the tabs, or below them in a narrow pane.
 
@@ -215,7 +221,7 @@ Support desktop, tablet, and mobile.
 - Associate form fields with labels.
 - Maintain sufficient color contrast: 4.5:1 for text, also on muted and tinted backgrounds and on hover, and 3:1 for field borders and the focus outline. Colors that differ from the shadcn defaults for this are in `globals.css`.
 - Communicate loading and execution states accessibly.
-- Announce refused actions. After a failed Send, focus moves to the first problem and a hidden live region says "Request not sent." with its message. Copy as cURL does the same with "Command not copied." In the template dialogs, the import dialog, and the rename field, errors are alerts, and focus goes to the field.
+- Announce refused actions. After a failed Send, focus moves to the first problem and a hidden live region says "Request not sent." with its message. Copy as cURL does the same with "Command not copied.", and Save without a URL with "Template not saved." (planned, M16). In the template dialogs, the import dialog, and the rename field, errors are alerts, and focus goes to the field.
 - Do not rely on color alone to communicate status.
 
 ## 9. Developer Experience
@@ -245,4 +251,7 @@ Help for first-time users lives on its own pages, so the playground stays unclut
 - **Guide** (`/guide`). Short pages at `/guide/<topic>`, each with one topic: sending a first request; parameters, headers, and body; reading the Overview, Body, and Metadata tabs; execution strategies and CORS; saved templates, storage, and encryption limits. Plain prose with short examples, a table of contents at `/guide`, and links between topics. Each topic page has the topic list beside the article on wide screens (above it on narrow ones), with the current topic marked by `aria-current="page"`, and previous and next links at the end. The guide describes the product as built, so it changes with the product.
 - **Public APIs directory** (`/apis`). One entry per API: name, what it offers, base URL, whether it needs a key, whether it works browser-direct, when it was last checked, and the sample request (method and final URL). Entries are grouped by category, with a list of in-page category links at the top. A search field labelled "Search APIs" sits above the category links. It filters as the user types, matching the name, description, category, and base URL; case and accents are ignored, and every word must match. Categories without matches are hidden, together with their links. A status line gives the count ("81 APIs", "12 of 81 APIs match.") or "No APIs match “…”." and is the only live region. The query is not kept in the URL. Each entry has a "Try it" link that opens the playground with the sample request in the editor, and a documentation link that opens in a new tab. The sample is not sent automatically (ADR-029).
 - **Entry point.** Before the first Send, the empty response area shows "New here? Read the guide or try a public API," linking to both pages. Above it, four sample requests from the directory fill the editor when clicked and send nothing (ADR-029). The line sits below the status line, outside its live region, so the links are not announced.
+- **Guide in two parts** _(Planned, M17.)_ `/guide` becomes a hub with two groups, "Using RestLab" (the topics above) and "Concepts", each with a short introduction and its topics as cards. Concepts, in reading order: How HTTP works; URLs and query strings; HTTP methods; Status codes; Headers; JSON and media types; REST; Authentication; CORS and the same-origin policy; Redirects and caching; cURL. Topics stay at `/guide/<topic>`. The topic list beside an article shows both groups, and previous and next links stay within the group. Each page starts with a list of its sections. A concept page has an "In RestLab" section, with a "Try it" link where a directory sample fits, and ends with "Sources": each source with its title, publisher, and the date it was last checked, primary specifications first and MDN after them. External links open in a new tab and say so to assistive technology (ADR-052).
+- **Directory filters** _(Planned, M18.)_ A filter bar holds the search field, a toggle chip for each category, and a "No key needed" chip. The category chips filter instead of jumping to a heading; any number can be on, and none means all. Each chip shows its count for the current search and filters. The bar stays in view below the header from 640 px. The status line names the filters that are on, and "Clear filters" appears when anything is set and in the empty result. An entry shows its name, the sample's method as a badge with its path, the description, the base URL, a "Key optional" badge where that applies, "Try it", and the documentation link. Browser-direct support and the check date are said once in the introduction; an entry shows its own date only when it differs (ADR-053).
+- **Information pages** _(Planned, M19.)_ `/privacy`, `/faq`, and `/run-it-yourself`, linked from the footer (§2). Plain prose with the same reading width as the guide. The FAQ lists its questions first, and every answer stays visible, so find-in-page reaches it. Each answer links to the guide topic it comes from (ADR-054).
 - The pages follow the same theme, typography, and accessibility rules as the playground.

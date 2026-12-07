@@ -62,6 +62,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - The proxy does not send an API key header from the Auth tab to another origin after a redirect.
 - On phones, the request tabs take a second row if they need it.
 - Environment variables (M14) are no longer planned, and OD-14 (where they are kept) is closed.
+- `PROJECT_PLAN.md` adds M16 to M19 before M15: common headers, no template without a URL, and Clear for the response; a guide with concept pages and cited sources; directory filters; and a footer with privacy, FAQ, and install pages. ADR-049 to ADR-054 are proposed for them, and the requirements, interface guidelines, design, architecture, testing strategy, and roadmap mark what is planned.
 
 ### Fixed
 

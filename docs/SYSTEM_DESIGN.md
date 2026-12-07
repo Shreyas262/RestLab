@@ -1,6 +1,6 @@
 # System Design
 
-**Status:** Accepted · **Last reviewed:** 2026-12-04
+**Status:** Accepted · **Last reviewed:** 2026-12-07
 
 ## 1. Purpose
 
@@ -121,6 +121,7 @@ The lifecycle should:
 - Provide clear loading feedback.
 - Prevent accidental duplicate submissions while a request is executing.
 - Allow the user to cancel an executing request, and stop waiting after a timeout.
+- Allow the user to clear a finished result, after a confirmation, which returns to the initial state. Only a completed request can be cleared, never one that is executing (ADR-051, planned for M16).
 - Preserve the distinction between HTTP responses and transport failures.
 - Return a consistent execution result to the presentation layer.
 

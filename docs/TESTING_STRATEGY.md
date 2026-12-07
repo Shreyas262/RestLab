@@ -1,6 +1,6 @@
 # Testing Strategy
 
-**Status:** Accepted · **Last reviewed:** 2026-12-04
+**Status:** Accepted · **Last reviewed:** 2026-12-07
 **Depends on:** `TECH_STACK.md` §7, `ARCHITECTURE.md` §12, `REQUIREMENTS.md`, `API_INTEGRATION.md`
 
 ## 1. Purpose
@@ -113,6 +113,10 @@ React Testing Library. Query by role and label, as users do, which doubles as an
 - Editing helpers: the keyboard shortcut from the body, the URL, and a button, and not from a dialog; counts on the tabs; Format JSON keeps values and explains invalid JSON.
 - Templates UI: save with and without encryption, the plain-text warning, load fills the editor and every field stays editable, unlock and wrong passphrase, lock, Modified marker, rename, delete with confirmation, storage errors shown.
 - Guide and directory pages: render their topics and entries; the directory search filters entries and categories, announces the count, and says when nothing matches; every link in a guide topic points to an existing page or directory sample; an unknown topic is not found; "Try it" fills the editor without sending; the empty response area links to both pages.
+- Planned (M16): the Add header menu adds a custom row and each common header with its value and focus, opens the Auth tab, and offers no header that the browser refuses or the proxy drops (ADR-049); Save, Save as new, and an update are refused without a URL, with the message, focus, and announcement, the store refuses too, and an old template without a URL still loads (ADR-050); Clear asks, keeps the response on "Keep it" and Escape, returns to the empty state on "Clear" with the announcement and focus, is disabled while executing, and leaves the editor and history alone (ADR-051).
+- Planned (M17): both guide groups and every topic render; previous and next stay within a group; every concept has at least one primary source and every source link uses HTTPS; "Try it" links in concept pages point to existing samples (ADR-052).
+- Planned (M18): category and key filters combine with the search; chip counts; the status line names the filters; Clear filters; the full list is rendered without JavaScript state; every entry is browser-direct, as the introduction says (ADR-053).
+- Planned (M19): the footer is on every page, with working links; the information pages render, and every internal link points to an existing page (ADR-054).
 - Theme: the head script for each combination of system setting and cookie; the menu applies and stores a choice, follows the system setting, and never applies the other theme while hydrating. jsdom has no `matchMedia`, so `src/test/setup.ts` installs the one in `src/test/system-theme.ts`.
 
 - Accessibility: `axe-core` finds no problems on the playground in its main states, the template dialogs, the guide, the directory, and the not-found page (`accessibility.test.tsx` in `features/playground` and `app`, ADR-038). The rules about color are off, because jsdom has no layout.
@@ -139,6 +143,7 @@ Candidate flows: configure and send with each method; HTTP error handling; strat
 | FR-10 cURL                  | Domain, components, manual            |
 | FR-11 History               | Features, components                  |
 | FR-12 Authentication        | Domain, server, components            |
+| FR-13 Information pages     | Components, manual                    |
 | NFR-04 Reliability          | Execution, components                 |
 | NFR-05 Security             | Server, components (safe rendering)   |
 | NFR-06 Accessibility        | Components, end-to-end, manual        |
@@ -170,6 +175,8 @@ Not all qualities are automated. These checks were done for the MVP on 2026-12-0
 - No flash of the wrong theme on reload.
 - Resize and device check at desktop, tablet, and mobile widths.
 - Behavior against the real directory APIs, once each, to confirm every "Try it" sample still works. This is a manual check, not part of the automated suite.
+- Every source link in the guide's concept pages still opens the cited document, and its date is updated (ADR-052, from M17).
+- The privacy page still matches what RestLab stores, and the install page matches `README.md` (ADR-054, from M19).
 - Templates in a real browser: plain and encrypted templates survive a reload, encrypted ones ask for the passphrase again, and private browsing shows the unavailable message if storage is blocked.
 - Large bodies, after a change to how a body is shown: a 250 KB JSON body after a small one, 5 MB of text, and several megabytes on one line, each with a search for a common letter.
 - Downloads: a saved file is identical to what the server sent, also a PDF of 25 MB.

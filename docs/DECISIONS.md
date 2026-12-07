@@ -80,6 +80,12 @@ Template:
 | 046 | Download any body, with higher limits for PDF and ZIP        | Accepted |
 | 047 | Request history in memory only                               | Accepted |
 | 048 | Authentication as one field of the request                   | Accepted |
+| 049 | Common headers in the Add header menu                        | Proposed |
+| 050 | A template needs a URL                                       | Proposed |
+| 051 | Clear the response after a question                          | Proposed |
+| 052 | A guide in two parts, with cited sources                     | Proposed |
+| 053 | Directory filters and leaner entries                         | Proposed |
+| 054 | A site footer and three information pages                    | Proposed |
 
 ## 4. Records
 
@@ -574,6 +580,94 @@ Template:
   - A `curl` import fills the Auth tab when that sends exactly the same `Authorization` value. Otherwise the header stays a row.
 - Consequences: The proxy needs the field in every call, so a tab that was open before an update must be reloaded. Such a tab also drops the field when it saves a template. Browser-direct, an API key header follows a redirect to another origin, and the guide says so. Headers typed by hand stay visible, as before. React Hook Form gets the whole `auth` value as one controlled field, because it would keep the inputs of other types. With four tabs, the list of request tabs can need a second row on a phone.
 - Alternatives considered: A button that writes a header row (nothing new in the model, but the credentials would be visible, and basic ones could not be edited); the setting wins over a header set by hand (a typed header would disappear without a word); sending both (two values in one `Authorization` header are invalid); keeping the fields of every type, as the body does (an unseen token would be saved with a template); a database version bump (changes plain templates only); digest, OAuth, and other logins (need several requests, or the user's consent on another site).
+
+## ADR-049: Common headers in the Add header menu
+
+- Status: Proposed
+- Date: 2026-12-07
+- Context: M16. Every header name is typed by hand, so common ones are misspelled or forgotten. The project owner asked for a list of headers to choose from, with a custom header still possible.
+- Decision:
+  - On the Headers tab, "Add header" opens a menu, built with the `dropdown-menu` that is already installed. Its first item, "Custom header", adds an empty row with focus on the name, as the button does today.
+  - Below it, common headers, each with a short description: `Accept`, `Accept-Language`, `Content-Type`, `Cache-Control`, `If-None-Match`, and `If-Modified-Since`. Choosing one adds an enabled row with the name filled in. Where there is a usual value (`Accept: application/json`, `Content-Type: application/json`, `Cache-Control: no-cache`), it is filled in and selected, so typing replaces it. Otherwise the value stays empty, with an example as its placeholder. Focus moves to the value.
+  - The list is data in `features/playground`. It holds no header that the browser refuses or that the proxy drops (one list each, shared with the warnings), and a test checks this.
+  - `Authorization` is not in the list. A last item, "Authorization: use the Auth tab", opens the Auth tab.
+  - A name that is already in a row is still offered, because a header may repeat.
+  - The Params tab keeps its plain "Add parameter" button.
+- Consequences: A custom header takes one more key press: Enter opens the menu, and Enter again chooses "Custom header". The tests that add a header row change with the button. The `Content-Type` item replaces the type derived from the body, as any header set by hand does, and its description says so.
+- Alternatives considered: A `<datalist>` on the name field (looks different in each browser, ignores the dark theme, and has no room for descriptions); a combobox (needs new packages for the popover and the filtering); a second button for common headers beside Add header (two buttons for nearly the same thing); including `Authorization` (two places for one credential, which ADR-048 settled).
+
+## ADR-050: A template needs a URL
+
+- Status: Proposed
+- Date: 2026-12-07
+- Context: M16. Save stores whatever the editor holds (ADR-026), so a template can be completely empty, and nothing says that it is useless.
+- Decision:
+  - Save, Save as new, and the update of a loaded template are refused while the URL is blank or holds only spaces. Nothing else is checked: a URL that Send would refuse, or invalid JSON, still saves, so unfinished work can be kept as ADR-026 intended.
+  - A refused save works like a refused Send: "Enter a URL to save the template." appears under the URL field, focus moves there, and a hidden live region says "Template not saved." with that message. The save dialog does not open. The message goes away when a URL is typed.
+  - The rule is a function in `domain/templates`. The save actions use it, and the template store refuses such a request too, so no other path can save one.
+  - Reading is unchanged. A template saved earlier without a URL still loads, and can be renamed or deleted. Saving it again needs a URL.
+- Consequences: Amends ADR-026, which gets a note when this is accepted. The Save button stays enabled, because a disabled button cannot say why it does nothing.
+- Alternatives considered: Disabling Save without a URL (no explanation, and the button cannot be focused); requiring a URL that passes Send's checks (unfinished work could not be saved); a warning that still saves (empty templates would still be created).
+
+## ADR-051: Clear the response after a question
+
+- Status: Proposed
+- Date: 2026-12-07
+- Context: M16. Once a request has run, the response panel never returns to its empty state, which also holds the sample requests and the link to the guide. The project owner asked for a way to clear it, with a confirmation.
+- Decision:
+  - A "Clear" button with a Lucide icon sits in the title strip of the response panel while it shows a response or a failure. It is disabled while a request runs, which can be cancelled instead.
+  - It asks "Clear the response?", saying that the response is not kept anywhere, so the request has to be sent again to see it. The answers are "Keep it" and "Clear". Escape keeps it.
+  - Clear returns the execution state to idle (`SYSTEM_DESIGN.md` §4). The panel shows the empty state again, with the sample requests, and "Response cleared." is announced. Focus moves to the first sample request, because the button is gone. The find box closes.
+  - The editor and the history are not changed. History entries hold no response (ADR-047).
+- Consequences: One more transition in the execution state, only from a completed request. The previous response that ADR-041 keeps while sending is gone after a Clear, as intended.
+- Alternatives considered: Clearing without a question (a response cannot be brought back, and the project owner asked for one); clearing the response with New request (a user may want to compare a new request with the last response); also clearing the history (it has its own Clear button).
+
+## ADR-052: A guide in two parts, with cited sources
+
+- Status: Proposed
+- Date: 2026-12-07
+- Context: M17. The guide explains how to use RestLab, but not the concepts it is built on: HTTP, URLs, methods, status codes, headers, JSON, REST, authentication, CORS, redirects, caching, and cURL. People learning about APIs need these, with references they can trust.
+- Decision:
+  - `/guide` becomes a hub with two groups: "Using RestLab", the five topics that exist today, and "Concepts", one page per concept. Each group has a short introduction and its topics as cards.
+  - Every topic stays at `/guide/<topic>`, so existing links keep working. Slugs are unique across both groups.
+  - The Concepts topics, in reading order: How HTTP works; URLs and query strings; HTTP methods; Status codes; Headers; JSON and media types; REST; Authentication; CORS and the same-origin policy; Redirects and caching; cURL.
+  - A topic page has the list of topics beside it on wide screens, grouped as on the hub, and a list of its own sections at the top. Previous and next links stay within the group.
+  - A concept page has an "In RestLab" section that ties the concept to the feature, with a "Try it" link to a directory sample where one fits, and ends with "Sources".
+  - Sources are primary documents first: IETF RFCs at rfc-editor.org, WHATWG standards, IANA registries, Fielding's dissertation for REST, and the curl documentation. MDN follows as a companion that is easier to read. Each source has a title, its publisher, a URL, and the date it was last checked. Sources are data in `features/guide`. A test checks that every concept has at least one primary source, and that every link uses HTTPS.
+  - The pages explain concepts in RestLab's own words and do not copy text from the sources. Where a concept page and a how-to page meet, as with CORS, each links to the other instead of repeating it.
+  - The content stays plain TSX in Server Components, without MDX and without client JavaScript.
+- Consequences: Much more text to keep correct. The standards change rarely, but the "In RestLab" sections change with the product. Every source link is checked by hand, like the directory, before a release (`TESTING_STRATEGY.md` §7).
+- Alternatives considered: A separate `/learn` section in the header (a fourth item crowds the header on phones); links to MDN without pages of our own (no connection to RestLab, and readers leave the app); MDX (a new dependency for content that works as TSX); one long page per group (hard to link to one concept).
+
+## ADR-053: Directory filters and leaner entries
+
+- Status: Proposed
+- Date: 2026-12-07
+- Context: M18. The category links on `/apis` only jump down the page, and the search is the only filter. Two rows of every entry say the same thing for all 81 entries: "Browser-direct: Yes", and the date they were all checked.
+- Decision:
+  - Below the introduction, a filter bar holds the search field, a toggle chip for each category, and a "No key needed" chip. Category chips filter instead of jumping. Any number can be on, and none means all. Each chip shows how many entries match the search and the other filters. The chips are toggle buttons with `aria-pressed`.
+  - The status line stays the only live region. It gives the count and names the filters that are on. "Clear filters" appears when any filter or search is set, and in the empty result.
+  - The bar stays in view below the header while scrolling, from 640 px, where the header does too. Below that it scrolls away.
+  - Entries stay grouped under their category headings. An entry shows its name, the sample's method as a badge with its path, the description, the base URL, a "Key optional" badge only where a key is optional, then "Try it" and the documentation link.
+  - The introduction says that every entry works browser-direct and when the entries were checked. An entry shows its own check date only when it differs. The data keeps `browserDirect`, and a test checks that it is true for every entry, because the page says so.
+  - Filters are not kept in the URL, as the search is not (ADR-028 note).
+- Consequences: The page still has one Client Component and stays prerendered with the full list. FR-09 changes: the page states browser-direct support for all entries at once.
+- Alternatives considered: Filters in the URL (could be shared, but need `useSearchParams`, a Suspense boundary, and an address update on each change); a table (wraps badly on phones); a category select (one at a time, and the choices are hidden).
+
+## ADR-054: A site footer and three information pages
+
+- Status: Proposed
+- Date: 2026-12-07
+- Context: M19. Some questions have no page yet: what RestLab stores, why a request fails, and how to run RestLab with the proxy. The header keeps three links so it fits on phones, so the project owner suggested a footer for further pages.
+- Decision:
+  - A footer on every page, rendered by the root layout, within `max-w-page`. It holds the RestLab name with a one-line description, the links Guide, Public APIs, FAQ, Privacy, and Run RestLab yourself, and a GitHub link that opens in a new tab. Later pages go into the footer, not the header.
+  - On the playground the footer sits below the panels, so the panels still fill the window from 1280 px (ADR-043), and the footer is reached by scrolling.
+  - `/privacy`: what RestLab stores and where. Saved templates are kept in IndexedDB, plain or encrypted as the user chose; the theme is a cookie; the history and the editor are kept in memory only. Nothing is sent to RestLab's server except calls to the proxy, which passes them on, stores nothing, and logs the host but no header values or bodies. The public site has no proxy (ADR-039). There is no analytics or tracking. The APIs a user calls receive what the user sends.
+  - `/faq`: questions grouped by theme, each a heading with a short answer and a link to the guide topic: failures from CORS, timeouts, and size limits; blocked destinations; an HTTPS page calling an `http` URL; a forgotten passphrase; where templates are kept; why the history is gone after a reload; and the keyboard shortcuts. A list of the questions comes first. Nothing is collapsed, so the browser's find-in-page reaches every answer.
+  - `/run-it-yourself`: why the public site has no proxy, then the steps from the install guide in `README.md`. The two are kept the same. Links that point to the install guide on GitHub today point to this page instead.
+  - The pages are Server Components, prerendered, with content as plain TSX in `features/guide`, like the guide.
+- Consequences: The header does not change. The privacy page must change whenever what RestLab stores changes, and the `AGENTS.md` storage rule says what that is. The install steps exist in two places.
+- Alternatives considered: More links in the header (does not fit on phones); one long About page (hard to link to one answer); the README only, for installing (leaves the app for GitHub); an About page now (can be added to the footer later).
 
 ## 5. Open Decisions Register
 

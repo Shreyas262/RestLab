@@ -1,6 +1,6 @@
 # Project Plan
 
-**Status:** Accepted · **Last reviewed:** 2026-12-04
+**Status:** Accepted · **Last reviewed:** 2026-12-07
 **Depends on:** `ROADMAP.md`, `ARCHITECTURE.md`, `TESTING_STRATEGY.md`, `DECISIONS.md`
 
 ## 1. Purpose
@@ -16,9 +16,15 @@ This plan breaks the work into milestones. Each milestone has a goal, deliverabl
 | M12: Request History                        | Done on 2026-12-04    |
 | M13: Authentication Helper                  | Done on 2026-12-04    |
 | M14: Environment Variables                  | Dropped on 2026-12-04 |
-| M15: End-to-End Tests and Public Deployment | Planned               |
+| M15: End-to-End Tests and Public Deployment | Planned, after M19    |
+| M16: Request and Response Panel Fixes       | Planned               |
+| M17: Guide Revamp                           | Planned               |
+| M18: Directory Usability                    | Planned               |
+| M19: Footer and Information Pages           | Planned               |
 
 M0 to M8 and M10 to M13 are kept as they were planned, and M9 was recorded after it was done. Where a later decision changed something, `DECISIONS.md` applies.
+
+M16 to M19 were added on 2026-12-07 from the project owner's review of the interface. They run before M15, which keeps its number and comes last: first end-to-end tests, then the public deployment.
 
 ## 2. Working Method
 
@@ -27,7 +33,7 @@ M0 to M8 and M10 to M13 are kept as they were planned, and M9 was recorded after
 - Official documentation is checked before version-sensitive work. For Next.js, the version-matched docs in `node_modules/next/dist/docs/` come first.
 - Each new dependency is proposed with a reason and approved before it is installed.
 - Changes are left uncommitted. The project owner reviews and commits them. A suggested commit message and file list are provided at the end of each task, one logical change per commit.
-- M15 is an outline. It starts with a detailed plan for approval.
+- M15 is an outline. It starts with a detailed plan for approval. So do M17 and M19, for their content.
 - A milestone is done only when its acceptance criteria and the Definition of Done in `TESTING_STRATEGY.md` §8 are met. At that point `PROGRESS.md` and `CHANGELOG.md` are updated.
 
 ## 3. Milestones
@@ -223,6 +229,8 @@ Dropped by the project owner on 2026-12-04, because there is no need for it. Not
 
 ### M15: End-to-End Tests and Public Deployment
 
+Runs after M19 (§4).
+
 **Goal.** Raise confidence, then share RestLab publicly.
 
 **Deliverables**
@@ -233,6 +241,56 @@ Dropped by the project owner on 2026-12-04, because there is no need for it. Not
 - A new version in `CHANGELOG.md`.
 
 **Acceptance.** The end-to-end tests pass in continuous integration. The manual checks in `TESTING_STRATEGY.md` §7 are repeated on the deployed site, except those that need the proxy. There, `POST /api/execute` answers with `PROXY_UNAVAILABLE`.
+
+### M16: Request and Response Panel Fixes
+
+**Goal.** Fewer typed headers, no empty templates, and a way back to the empty response panel.
+
+Three tasks, one commit each:
+
+1. **Common headers** (ADR-049). "Add header" opens a menu with "Custom header" and six common headers, and points to the Auth tab for `Authorization`. The list shares the browser's and the proxy's header lists, so it offers nothing that would be dropped.
+2. **A template needs a URL** (ADR-050). Save, Save as new, and updates are refused while the URL is blank, at the URL field, as a refused Send is. The store refuses too. ADR-026 gets a note.
+3. **Clear response** (ADR-051). A Clear button in the response panel's title strip, a question, and a way back to the idle state in `useExecution`.
+
+**Acceptance.** A custom header is added as before, through the menu. A template cannot be saved without a URL, by any path, and the user learns why at the URL field. An old template without a URL still loads. Clear returns the panel to the empty state only after "Clear", and never while a request runs. No contrast problems in either theme, and no sideways overflow from 320 to 1920 px.
+
+### M17: Guide Revamp
+
+**Goal.** A guide that teaches the concepts RestLab is built on, and cites where they come from.
+
+**Deliverables**
+
+1. **Structure** (ADR-052). The hub at `/guide` with the groups "Using RestLab" and "Concepts", the grouped topic list, the list of sections on each page, and the sources as data with their test. The five existing topics move into the first group without changing their addresses.
+2. **Concept pages**, in three batches, each with a plan of its content and sources for approval first:
+   - How HTTP works; URLs and query strings; HTTP methods; Status codes.
+   - Headers; JSON and media types; REST; Authentication.
+   - CORS and the same-origin policy; Redirects and caching; cURL.
+3. **Sources.** Candidates, confirmed and dated when the page is written: RFC 9110 (HTTP Semantics), RFC 9111 (HTTP Caching), RFC 9112 (HTTP/1.1), RFC 3986 (URI), the WHATWG URL and Fetch Standards, RFC 5789 (PATCH), the IANA registries of status codes, field names, and media types, RFC 8259 (JSON), RFC 6838 (media types), Fielding's dissertation, chapter 5 (REST), RFC 6750 (bearer tokens), RFC 7617 (basic authentication), the curl manual and "Everything curl", and MDN for each topic. Checking them reaches external sites, which is asked for before each batch.
+
+**Acceptance.** Every concept page has an "In RestLab" section and at least one primary source with a date. Existing guide links still work. The guide still has no client JavaScript of its own. The guide describes the product as built.
+
+### M18: Directory Usability
+
+**Goal.** Find a fitting API quickly, on any screen.
+
+**Deliverables** (ADR-053)
+
+- A filter bar with the search, a chip for each category, and a "No key needed" chip, with counts, that stays in view from 640 px.
+- "Clear filters", and a status line that names the filters.
+- Leaner entries: a method badge with the sample's path, a "Key optional" badge where that applies, and the browser-direct note and check date said once in the introduction.
+
+**Acceptance.** Filters and search combine, and the counts match what is shown. The prerendered page holds the full list. Keyboard and screen reader use as on the current page. No sideways overflow from 320 to 1920 px.
+
+### M19: Footer and Information Pages
+
+**Goal.** Answer common questions without crowding the header.
+
+**Deliverables** (ADR-054)
+
+1. **Footer** on every page, from the root layout, with the links to the guide, the directory, the information pages, and GitHub.
+2. **Privacy** (`/privacy`), **FAQ** with the keyboard shortcuts (`/faq`), and **Run RestLab yourself** (`/run-it-yourself`). The content of each is planned for approval first. Links to the install guide on GitHub point to the new page.
+
+**Acceptance.** The footer is on every page, also the not-found page, and the playground's panels still fill the window from 1280 px. The privacy page matches the storage rules in `AGENTS.md`. The install page matches `README.md`. Every internal link points to an existing page.
 
 ## 4. Dependencies Between Milestones
 
@@ -246,12 +304,14 @@ flowchart LR
     M3 --> M6
     M6 --> M8
     M5 --> M8
-    M8 --> M9 --> M10 --> M11 --> M12 --> M13 --> M15
+    M8 --> M9 --> M10 --> M11 --> M12 --> M13 --> M16 --> M17 --> M18 --> M19 --> M15
 ```
 
 M0 comes before everything. M5 and M6 can run in either order. M6 needs M3; M5 also needs M4, for the guide link in the empty response area. M7 follows M4 and should include the strategy selector if M6 is done by then.
 
 M10 to M15 run in the order the project owner chose on 2026-12-04. M10, M11, and M12 do not need each other. M13 changes the request model, so it also updates what M10 and M12 built.
+
+M16 to M19 follow the order of the project owner's review on 2026-12-07, and do not need each other. M19's FAQ links to the concept pages of M17. M15 comes last, so its end-to-end tests cover what M16 to M19 add.
 
 ## 5. Risks
 
@@ -267,6 +327,8 @@ M10 to M15 run in the order the project owner chose on 2026-12-04. M10, M11, and
 | Version drift in Next.js, React, or Tailwind     | Check official documentation before version-sensitive work; record upgrades in `CHANGELOG.md`                  |
 | The request model changes after M10 and M12      | M13 includes the template migration and the updates to cURL and history                                        |
 | Credentials kept in more places                  | The history is in memory only (ADR-047). M13 includes a review of credential handling                          |
+| Guide content is wrong or goes out of date       | Primary sources with a check date (ADR-052), "In RestLab" sections checked with each change to the product     |
+| Information pages drift from the product         | The privacy and install pages are in the manual checks before a release (`TESTING_STRATEGY.md` §7)             |
 | Scope creep in a first production-level project  | Follow the roadmap; record scope changes in `REQUIREMENTS.md` and `DECISIONS.md` before implementing them      |
 
 ## 6. Out of Plan

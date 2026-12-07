@@ -1,6 +1,6 @@
 # RestLab — Requirements
 
-**Status:** Accepted · **Last reviewed:** 2026-12-04
+**Status:** Accepted · **Last reviewed:** 2026-12-07
 
 ## 1. Purpose
 
@@ -22,6 +22,7 @@ Requirements:
 - Add, edit, remove, enable, and disable query parameters.
 - Configure request headers.
 - Add, edit, remove, enable, and disable request headers.
+- Choose a common header from a list, which fills in its name and a usual value, or add a custom header (ADR-049). _(Planned, M16.)_
 - Configure request bodies for supported methods.
 - Support no body, JSON, and plain-text request bodies.
 - Validate required request configuration before execution.
@@ -51,6 +52,7 @@ Users must be able to save their own requests as templates and send them again l
 - Ask before a template, a sample, or a new request replaces unsaved changes (ADR-041).
 - Have the browser ask before the playground is left or reloaded with unsaved changes (ADR-042).
 - Let the user clear the editor and start a new request.
+- Refuse to save a template, also as an update or as a new one, while the URL is blank, and say so at the URL field. Everything else may still be unfinished (ADR-050). _(Planned, M16.)_
 - When saving, let the user choose between encrypting the template with a passphrase and saving it without encryption. Saving without encryption shows a warning that the data is stored as plain text (ADR-027).
 - An encrypted template asks for its passphrase before it loads. It stays unlocked until the page reloads or the user locks it. A forgotten passphrase cannot be recovered.
 - Templates are stored only in the user's browser. They are never sent to the server, and there is no account or sync.
@@ -97,6 +99,7 @@ The application must provide structured response information.
 - Allow users to copy response content.
 - Search formatted JSON and text, with a count and a way to move between matches (ADR-045).
 - Download the body as a file, also when its type cannot be displayed (ADR-046).
+- Clear the response after a confirmation, which brings back the empty panel with the sample requests (ADR-051). _(Planned, M16.)_
 
 The complete response information and response body must be distinguishable in the interface.
 
@@ -139,7 +142,9 @@ The application must offer light and dark themes with a visible toggle. The defa
 The application must help first-time users without getting in the way of experienced ones (ADR-028).
 
 - Guide pages that explain how to use RestLab: sending a first request, parameters, headers, and body, reading the response tabs, execution strategies and CORS, and saved templates with their storage and encryption limits.
+- Guide pages that explain the concepts RestLab is built on: HTTP, URLs and query strings, methods, status codes, headers, JSON and media types, REST, authentication, CORS and the same-origin policy, redirects and caching, and cURL. Each ties the concept to RestLab and cites its sources, primary specifications first, each with the date it was last checked (ADR-052). _(Planned, M17.)_
 - A directory of free public APIs. Each entry states what the API offers, its base URL, whether it needs a key, whether it works browser-direct, and the date it was last checked.
+- The directory can be searched, and filtered by category and by whether a key is needed. Where every entry works browser-direct and was checked on the same date, the page says so once instead of on each entry (ADR-053). _(Planned, M18.)_
 - Entries are not restricted to JSONPlaceholder or DummyJSON.
 - Each entry has a "Try it" action that opens the playground with a sample request. The sample is fully editable and can be saved as a template.
 - The guide is reachable from the main navigation and from the empty response area.
@@ -176,6 +181,15 @@ Users must be able to set up common authentication without writing headers by ha
 - Templates and the history keep the setting. Templates saved before it existed still load, also encrypted ones.
 - Credentials never appear in logs or error messages.
 - The rules are in `API_INTEGRATION.md` §2.7.
+
+### FR-13: Footer and Information Pages
+
+_(Planned, M19.)_ The application must answer common questions outside the playground (ADR-054).
+
+- A footer on every page links to the guide, the directory, the FAQ, the privacy page, the page on running RestLab yourself, and the GitHub repository.
+- A privacy page says what RestLab stores, where, and for how long, and what reaches a server.
+- An FAQ page answers common problems and questions, lists the keyboard shortcuts, and links to the guide.
+- A page explains why the public site has no proxy and how to run RestLab with it.
 
 ## 3. Non-Functional Requirements
 
@@ -264,7 +278,7 @@ The MVP includes:
 
 ## 5. Out of Scope for MVP
 
-The MVP left these out. cURL import and export (FR-10, M10), response search and download (FR-05, M11), request history (FR-11, M12), and authentication (FR-12, M13) were added after it. No further feature is scheduled (`PROJECT_PLAN.md` §3).
+The MVP left these out. cURL import and export (FR-10, M10), response search and download (FR-05, M11), request history (FR-11, M12), and authentication (FR-12, M13) were added after it. Improvements to the request and response panels (M16), the guide (M17), and the directory (M18), and a footer with information pages (FR-13, M19) are scheduled (`PROJECT_PLAN.md` §3).
 
 Not scheduled:
 
@@ -281,7 +295,7 @@ Not planned:
 - Cloud synchronization.
 - Collaborative workspaces.
 
-The requirements in §2 describe RestLab as it is today. Each new feature adds or changes its requirement when its milestone starts.
+The requirements in §2 describe RestLab as it is today, except those marked _(Planned, Mnn.)_, which are accepted but not built yet. The mark is removed when the milestone is done. Each new feature adds or changes its requirement when its milestone is planned.
 
 ## 6. External API Dependencies
 
