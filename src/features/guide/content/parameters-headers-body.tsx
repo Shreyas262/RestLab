@@ -60,8 +60,12 @@ export function ParametersHeadersBody() {
 
       <h2>Headers</h2>
       <p>
-        The Headers tab works like the Params tab. A common header is{" "}
-        <Code>Accept: application/json</Code>, to ask for JSON.
+        The Headers tab works like the Params tab, but Add header opens a menu.
+        Custom header adds an empty row. Below it are common headers, each with
+        a short description. Choosing one fills in its name, and a usual value
+        where there is one, such as <Code>Accept: application/json</Code> to ask
+        for JSON. Type to replace the value. For an <Code>Authorization</Code>{" "}
+        header, use the Auth tab, which the last item of the menu opens.
       </p>
       <p>
         Browsers don&apos;t let web pages set some headers, such as{" "}

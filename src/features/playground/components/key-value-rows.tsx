@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import type { RequestConfig } from "@/domain/request/schema";
+import { AddRowMenu, type AddMenuSection, type AddRow } from "./add-row-menu";
 
 interface KeyValueRowsProps {
   name: "params" | "headers";
@@ -20,6 +21,10 @@ interface KeyValueRowsProps {
   register: UseFormRegister<RequestConfig>;
   /** Non-blocking messages by row index. */
   warnings?: ReadonlyMap<number, string>;
+  /** Placeholders for the value field by row index, instead of "Value". */
+  valuePlaceholders?: ReadonlyMap<number, string>;
+  /** Turns the Add button into a menu of rows to choose from. */
+  addMenu?: readonly AddMenuSection[];
 }
 
 export function KeyValueRows({
@@ -28,13 +33,23 @@ export function KeyValueRows({
   control,
   register,
   warnings,
+  valuePlaceholders,
+  addMenu,
 }: KeyValueRowsProps) {
   const id = useId();
   const addButton = useRef<HTMLButtonElement>(null);
+  // The field array focuses a new row after it renders, so the selection has to wait for that focus.
+  const selectOnFocus = useRef<string | null>(null);
   const { fields, append, remove } = useFieldArray({ control, name });
   const { errors } = useFormState({ control, name });
   const rowErrors = errors[name];
   const label = noun.charAt(0).toUpperCase() + noun.slice(1);
+
+  const add: AddRow = (row, focus) => {
+    const focusName = `${name}.${fields.length}.${focus}` as const;
+    selectOnFocus.current = row[focus] === "" ? null : focusName;
+    append({ ...row, enabled: true }, { focusName });
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -86,12 +101,18 @@ export function KeyValueRows({
                   />
                   <Input
                     aria-label={`${label} ${n} value`}
-                    placeholder="Value"
+                    placeholder={valuePlaceholders?.get(index) ?? "Value"}
                     autoComplete="off"
                     spellCheck={false}
                     className="font-mono"
                     aria-invalid={valueError ? true : undefined}
                     aria-describedby={valueError ? valueMessageId : undefined}
+                    onFocus={(event) => {
+                      if (selectOnFocus.current !== event.currentTarget.name)
+                        return;
+                      selectOnFocus.current = null;
+                      event.currentTarget.select();
+                    }}
                     {...register(`${name}.${index}.value`)}
                   />
                   <Button
@@ -128,22 +149,26 @@ export function KeyValueRows({
           })}
         </ul>
       )}
-      <Button
-        ref={addButton}
-        type="button"
-        variant="outline"
-        size="sm"
-        className="self-start"
-        onClick={() =>
-          append(
-            { key: "", value: "", enabled: true },
-            { focusName: `${name}.${fields.length}.key` },
-          )
-        }
-      >
-        <PlusIcon aria-hidden="true" />
-        Add {noun}
-      </Button>
+      {addMenu ? (
+        <AddRowMenu
+          label={`Add ${noun}`}
+          sections={addMenu}
+          buttonRef={addButton}
+          onAdd={add}
+        />
+      ) : (
+        <Button
+          ref={addButton}
+          type="button"
+          variant="outline"
+          size="sm"
+          className="self-start"
+          onClick={() => add({ key: "", value: "" }, "key")}
+        >
+          <PlusIcon aria-hidden="true" />
+          Add {noun}
+        </Button>
+      )}
     </div>
   );
 }

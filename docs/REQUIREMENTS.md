@@ -22,7 +22,7 @@ Requirements:
 - Add, edit, remove, enable, and disable query parameters.
 - Configure request headers.
 - Add, edit, remove, enable, and disable request headers.
-- Choose a common header from a list, which fills in its name and a usual value, or add a custom header (ADR-049). _(Planned, M16.)_
+- Choose a common header from a list, which fills in its name and a usual value, or add a custom header (ADR-049).
 - Configure request bodies for supported methods.
 - Support no body, JSON, and plain-text request bodies.
 - Validate required request configuration before execution.

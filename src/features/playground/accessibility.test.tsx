@@ -60,7 +60,7 @@ describe("axe on the playground (NFR-06)", () => {
   test.each(["Params", "Headers", "Body"] as const)(
     "with the %s tab in use",
     async (name) => {
-      const { user, tab, method } = await renderReady();
+      const { user, tab, method, addHeader } = await renderReady();
       await user.selectOptions(method(), "POST");
       await user.click(tab(name));
       if (name === "Body") {
@@ -68,12 +68,31 @@ describe("axe on the playground (NFR-06)", () => {
           screen.getByRole("combobox", { name: "Body type" }),
           "json",
         );
+      } else if (name === "Headers") {
+        await addHeader();
       } else {
         await user.click(screen.getByRole("button", { name: /^Add/ }));
       }
       expect(await findAccessibilityProblems()).toEqual([]);
     },
   );
+
+  test("with the Add header menu open", async () => {
+    const { user, tab } = await renderReady();
+    await user.click(tab("Headers"));
+    await user.click(screen.getByRole("button", { name: "Add header" }));
+    await screen.findByRole("menu");
+    // Radix puts an open menu at the end of the body, outside the landmarks, as with the theme menu (ADR-040).
+    const problems = (await findAccessibilityProblems()).filter(
+      (problem) =>
+        !(
+          problem.startsWith("region:") &&
+          // axe shortens the element, so only the start of the wrapper's tag is certain.
+          problem.includes("(<div data-radix-popper-co")
+        ),
+    );
+    expect(problems).toEqual([]);
+  });
 
   test.each(["bearer", "basic", "apiKey"])(
     "with the Auth tab set to %s, before and after a refused Send",

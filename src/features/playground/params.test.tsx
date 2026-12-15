@@ -185,15 +185,19 @@ describe("Counts on the Params and Headers tabs (FR-01, NFR-06)", () => {
     ["Params", "parameter"],
     ["Headers", "header"],
   ] as const)("%s counts the rows that will be sent", async (name, noun) => {
-    const { user, tab } = renderPlayground();
+    const { user, tab, addHeader } = renderPlayground();
+    const addRow = () =>
+      name === "Headers"
+        ? addHeader()
+        : user.click(screen.getByRole("button", { name: `Add ${noun}` }));
     await user.click(tab(name));
     expect(tab(name).textContent).toBe(name);
 
-    await user.click(screen.getByRole("button", { name: `Add ${noun}` }));
+    await addRow();
     expect(tab(name).textContent).toBe(name);
 
     await user.keyboard("a");
-    await user.click(screen.getByRole("button", { name: `Add ${noun}` }));
+    await addRow();
     await user.keyboard("b");
     expect(tab(name).textContent).toBe(`${name}2 (2 in use)`);
 

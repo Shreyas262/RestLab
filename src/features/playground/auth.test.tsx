@@ -165,9 +165,9 @@ describe("Secrets in the Auth tab (FR-12, NFR-05)", () => {
 
 describe("A credential that will not be sent (FR-12)", () => {
   test("says that the header row is sent instead", async () => {
-    const { user, tab, choose } = await renderReady();
+    const { user, tab, choose, addHeader } = await renderReady();
     await user.click(tab("Headers"));
-    await user.click(screen.getByRole("button", { name: "Add header" }));
+    await addHeader();
     await user.keyboard("authorization");
     await choose("bearer");
     await user.type(field("Token"), "tok");

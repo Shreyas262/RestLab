@@ -40,6 +40,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 
 ### Changed
 
+- Add header on the Headers tab opens a menu: Custom header adds an empty row as before, and six common headers come with their name and a usual value or an example. The last item opens the Auth tab (ADR-049).
 - Request and response start at the same size and fill the window from 1280 px. Long content scrolls inside its panel (ADR-043).
 - The request panel is more compact: Send next to the URL, Save and New request as buttons in the title strip, Save as new in a menu, the strategy selector in a footer, and the final URL only when it differs from the typed one.
 - The copy button sits beside the response tabs, and the body fills the panel.
@@ -62,7 +63,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - The proxy does not send an API key header from the Auth tab to another origin after a redirect.
 - On phones, the request tabs take a second row if they need it.
 - Environment variables (M14) are no longer planned, and OD-14 (where they are kept) is closed.
-- `PROJECT_PLAN.md` adds M16 to M19 before M15: common headers, no template without a URL, and Clear for the response; a guide with concept pages and cited sources; directory filters; and a footer with privacy, FAQ, and install pages. ADR-049 to ADR-054 are proposed for them, and the requirements, interface guidelines, design, architecture, testing strategy, and roadmap mark what is planned.
+- `PROJECT_PLAN.md` adds M16 to M19 before M15: common headers, no template without a URL, and Clear for the response; a guide with concept pages and cited sources; directory filters; and a footer with privacy, FAQ, and install pages. ADR-049 to ADR-054 are accepted for them, and the requirements, interface guidelines, design, architecture, testing strategy, and roadmap mark what is planned.
 
 ### Fixed
 

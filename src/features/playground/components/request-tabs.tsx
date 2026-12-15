@@ -6,7 +6,7 @@ import {
   SlidersHorizontalIcon,
   type LucideIcon,
 } from "lucide-react";
-import type { KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent } from "react";
 import {
   useFormState,
   useWatch,
@@ -84,6 +84,7 @@ export function RequestTabs({
   activeTab,
   onTabChange,
 }: RequestTabsProps) {
+  const authTab = useRef<HTMLButtonElement>(null);
   const { errors } = useFormState({ control });
   const [url, params, headers, auth] = useWatch({
     control,
@@ -118,6 +119,7 @@ export function RequestTabs({
             return (
               <TabsTrigger
                 key={tab}
+                ref={tab === "auth" ? authTab : undefined}
                 value={tab}
                 className="h-6.5 px-2.5 group-data-vertical/tabs:w-auto @sm:h-8 @sm:flex-none @sm:group-data-vertical/tabs:w-full"
               >
@@ -160,7 +162,14 @@ export function RequestTabs({
           <AuthTab control={control} clearErrors={clearErrors} />
         </TabsContent>
         <TabsContent value="headers" className={ROWS_CLASS}>
-          <HeadersTab control={control} register={register} />
+          <HeadersTab
+            control={control}
+            register={register}
+            onOpenAuth={() => {
+              onTabChange("auth");
+              authTab.current?.focus();
+            }}
+          />
         </TabsContent>
         <TabsContent
           value="body"

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { controllableExecutor } from "@/test/fake-executor";
 import { fakeTemplateServices } from "@/test/template-services";
@@ -33,6 +33,19 @@ export function renderPlayground(
     send: () => screen.getByRole("button", { name: "Send" }),
     tab: (name: "Params" | "Auth" | "Headers" | "Body") =>
       screen.getByRole("tab", { name: new RegExp(`^${name}`) }),
+    /** Adds an empty header row through the Add header menu, and waits until its name has focus. */
+    async addHeader() {
+      await user.click(screen.getByRole("button", { name: "Add header" }));
+      await user.click(
+        await screen.findByRole("menuitem", { name: "Custom header" }),
+      );
+      await waitFor(() => {
+        const focused = document.activeElement?.getAttribute("aria-label");
+        if (!/^Header \d+ name$/.test(focused ?? "")) {
+          throw new Error("The new header row's name does not have focus.");
+        }
+      });
+    },
     /** Types a valid URL and sends. */
     async sendTo(url = "https://api.example.com/items") {
       await user.type(screen.getByRole("textbox", { name: "URL" }), url);

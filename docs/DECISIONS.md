@@ -80,12 +80,12 @@ Template:
 | 046 | Download any body, with higher limits for PDF and ZIP        | Accepted |
 | 047 | Request history in memory only                               | Accepted |
 | 048 | Authentication as one field of the request                   | Accepted |
-| 049 | Common headers in the Add header menu                        | Proposed |
-| 050 | A template needs a URL                                       | Proposed |
-| 051 | Clear the response after a question                          | Proposed |
-| 052 | A guide in two parts, with cited sources                     | Proposed |
-| 053 | Directory filters and leaner entries                         | Proposed |
-| 054 | A site footer and three information pages                    | Proposed |
+| 049 | Common headers in the Add header menu                        | Accepted |
+| 050 | A template needs a URL                                       | Accepted |
+| 051 | Clear the response after a question                          | Accepted |
+| 052 | A guide in two parts, with cited sources                     | Accepted |
+| 053 | Directory filters and leaner entries                         | Accepted |
+| 054 | A site footer and three information pages                    | Accepted |
 
 ## 4. Records
 
@@ -339,6 +339,7 @@ Template:
 - Consequences: Request data is now stored, so ADR-018's statement that the theme cookie is the only stored value no longer holds. Templates are lost when the user clears site data, and there is no sync or export. Any script running on the RestLab origin can read unencrypted templates. A change to the record shape needs a database version bump and a migration.
 - Alternatives considered: `localStorage` (synchronous, small, strings only); server storage (needs accounts); no storage (keeps the old rule but leaves the use case unsolved).
 - Note (2026-12-04): A new field of the request gets a default when the template is read, without a database version bump (ADR-048).
+- Note (2026-12-07): A template needs a URL. Saving is refused while it is blank; everything else may still be unfinished (ADR-050).
 
 ## ADR-027: Optional passphrase encryption per template
 
@@ -366,6 +367,7 @@ Template:
 - Alternatives considered: A preset picker in the editor (the original M5); examples only as links in the empty response area.
 - Note (2026-11-28): OD-12 is resolved by ADR-029. The directory page is `/apis`.
 - Note (2026-11-28): The directory has a search field. Filtering 81 entries as the user types needs a Client Component, so the entry list moved into `public-api-search.tsx`; the page itself stays a Server Component and is still fully prerendered, with the full list in the HTML. The query is not kept in the URL, which would need `useSearchParams` with a Suspense boundary and an address update on each keystroke.
+- Note (2026-12-07): The guide gets a second group of concept pages with cited sources (ADR-052), and the directory gets filters and leaner entries (ADR-053).
 
 ## ADR-029: "Try it" hands the sample to the playground through a search parameter
 
@@ -583,7 +585,7 @@ Template:
 
 ## ADR-049: Common headers in the Add header menu
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-07
 - Context: M16. Every header name is typed by hand, so common ones are misspelled or forgotten. The project owner asked for a list of headers to choose from, with a custom header still possible.
 - Decision:
@@ -598,7 +600,7 @@ Template:
 
 ## ADR-050: A template needs a URL
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-07
 - Context: M16. Save stores whatever the editor holds (ADR-026), so a template can be completely empty, and nothing says that it is useless.
 - Decision:
@@ -606,12 +608,12 @@ Template:
   - A refused save works like a refused Send: "Enter a URL to save the template." appears under the URL field, focus moves there, and a hidden live region says "Template not saved." with that message. The save dialog does not open. The message goes away when a URL is typed.
   - The rule is a function in `domain/templates`. The save actions use it, and the template store refuses such a request too, so no other path can save one.
   - Reading is unchanged. A template saved earlier without a URL still loads, and can be renamed or deleted. Saving it again needs a URL.
-- Consequences: Amends ADR-026, which gets a note when this is accepted. The Save button stays enabled, because a disabled button cannot say why it does nothing.
+- Consequences: Amends ADR-026. The Save button stays enabled, because a disabled button cannot say why it does nothing.
 - Alternatives considered: Disabling Save without a URL (no explanation, and the button cannot be focused); requiring a URL that passes Send's checks (unfinished work could not be saved); a warning that still saves (empty templates would still be created).
 
 ## ADR-051: Clear the response after a question
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-07
 - Context: M16. Once a request has run, the response panel never returns to its empty state, which also holds the sample requests and the link to the guide. The project owner asked for a way to clear it, with a confirmation.
 - Decision:
@@ -624,7 +626,7 @@ Template:
 
 ## ADR-052: A guide in two parts, with cited sources
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-07
 - Context: M17. The guide explains how to use RestLab, but not the concepts it is built on: HTTP, URLs, methods, status codes, headers, JSON, REST, authentication, CORS, redirects, caching, and cURL. People learning about APIs need these, with references they can trust.
 - Decision:
@@ -641,7 +643,7 @@ Template:
 
 ## ADR-053: Directory filters and leaner entries
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-07
 - Context: M18. The category links on `/apis` only jump down the page, and the search is the only filter. Two rows of every entry say the same thing for all 81 entries: "Browser-direct: Yes", and the date they were all checked.
 - Decision:
@@ -656,7 +658,7 @@ Template:
 
 ## ADR-054: A site footer and three information pages
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-07
 - Context: M19. Some questions have no page yet: what RestLab stores, why a request fails, and how to run RestLab with the proxy. The header keeps three links so it fits on phones, so the project owner suggested a footer for further pages.
 - Decision:
