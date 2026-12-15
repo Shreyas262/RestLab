@@ -11,9 +11,10 @@ import { executeRequest } from "@/execution/execute-request";
 /**
  * `previous` is the last response, which stays on the page while the next request
  * runs and after it is cancelled. Any other outcome replaces it (ADR-041).
+ * `cleared` marks the idle state that a Clear returned to (ADR-051).
  */
 export type ExecutionState =
-  | { status: "idle" }
+  | { status: "idle"; cleared?: true }
   | { status: "executing"; previous?: ResponseResult }
   | { status: "completed"; result: ExecutionResult; previous?: ResponseResult };
 
@@ -88,5 +89,15 @@ export function useExecution(executor: Executor = executeRequest) {
     onSettled?.(result, execution.sentAt);
   }
 
-  return { state, send, cancel };
+  /** Forgets a finished outcome. A running request is never cleared; it can be cancelled (ADR-051). */
+  function clear() {
+    if (current.current) return;
+    setState((before) =>
+      before.status === "completed"
+        ? { status: "idle", cleared: true }
+        : before,
+    );
+  }
+
+  return { state, send, cancel, clear };
 }

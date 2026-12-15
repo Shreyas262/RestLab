@@ -7,13 +7,15 @@ import { makeResponse } from "@/test/fixtures/responses";
 import type { ExecutionState } from "../../hooks/use-execution";
 import { ResponseInspector } from "./response-inspector";
 
+const noop = () => {};
+
 const completed = (
   result: Extract<ExecutionState, { status: "completed" }>["result"],
 ): ExecutionState => ({ status: "completed", result });
 
 describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
   test("shows a prompt before anything is sent, without tabs", () => {
-    render(<ResponseInspector state={{ status: "idle" }} />);
+    render(<ResponseInspector onClear={noop} state={{ status: "idle" }} />);
 
     expect(screen.getByRole("status").textContent).toBe(
       "Send a request to see the response.",
@@ -22,7 +24,7 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
   });
 
   test("links the guide and the public API directory before anything is sent", () => {
-    render(<ResponseInspector state={{ status: "idle" }} />);
+    render(<ResponseInspector onClear={noop} state={{ status: "idle" }} />);
 
     expect(
       screen.getByRole("link", { name: "Read the guide" }).getAttribute("href"),
@@ -36,7 +38,7 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
   });
 
   test("offers sample requests that only fill the editor", () => {
-    render(<ResponseInspector state={{ status: "idle" }} />);
+    render(<ResponseInspector onClear={noop} state={{ status: "idle" }} />);
 
     const samples = within(
       screen.getByRole("list", { name: "Sample requests" }),
@@ -50,7 +52,9 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
   });
 
   test("announces that a request is executing", () => {
-    render(<ResponseInspector state={{ status: "executing" }} />);
+    render(
+      <ResponseInspector onClear={noop} state={{ status: "executing" }} />,
+    );
 
     expect(screen.getByRole("status").textContent).toBe("Sending request…");
     expect(screen.queryByRole("link", { name: "Read the guide" })).toBeNull();
@@ -63,7 +67,12 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
       durationMs: 12.4,
       sizeBytes: 42,
     });
-    render(<ResponseInspector state={completed(responseResult(response))} />);
+    render(
+      <ResponseInspector
+        onClear={noop}
+        state={completed(responseResult(response))}
+      />,
+    );
 
     expect(screen.getByRole("status").textContent).toBe(
       "Success: 200 OK · 12 ms · 42 bytes",
@@ -74,7 +83,10 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
 
   test("selects the Body tab by default", () => {
     render(
-      <ResponseInspector state={completed(responseResult(makeResponse()))} />,
+      <ResponseInspector
+        onClear={noop}
+        state={completed(responseResult(makeResponse()))}
+      />,
     );
 
     expect(
@@ -84,7 +96,12 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
 
   test("labels a 4xx or 5xx response as an HTTP error, in words", () => {
     const response = makeResponse({ status: 503, statusText: "" });
-    render(<ResponseInspector state={completed(responseResult(response))} />);
+    render(
+      <ResponseInspector
+        onClear={noop}
+        state={completed(responseResult(response))}
+      />,
+    );
 
     expect(screen.getByRole("status").textContent).toContain("HTTP error: 503");
   });
@@ -96,7 +113,12 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
       rawBody: "{",
       processingError: error,
     });
-    render(<ResponseInspector state={completed(responseResult(response))} />);
+    render(
+      <ResponseInspector
+        onClear={noop}
+        state={completed(responseResult(response))}
+      />,
+    );
 
     expect(screen.getByRole("status").textContent).toContain(
       `Processing error: ${error.message}`,
@@ -106,6 +128,7 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
   test("shows an execution failure with its message and code, without tabs", () => {
     render(
       <ResponseInspector
+        onClear={noop}
         state={completed(failureResult("TIMEOUT", "browser"))}
       />,
     );
@@ -119,6 +142,7 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
   test("announces a hint with the failure and links to the guide outside the live region", () => {
     render(
       <ResponseInspector
+        onClear={noop}
         state={completed(failureResult("DESTINATION_BLOCKED", "proxy"))}
       />,
     );
@@ -136,6 +160,7 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
   test("shows no hint or guide link for a failure that has none", () => {
     render(
       <ResponseInspector
+        onClear={noop}
         state={completed(failureResult("TIMEOUT", "proxy"))}
       />,
     );
@@ -146,6 +171,7 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
   test("shows cancellation neutrally, not as a failure", () => {
     render(
       <ResponseInspector
+        onClear={noop}
         state={completed(failureResult("CANCELLED", "browser"))}
       />,
     );
@@ -159,7 +185,12 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
       rawBody: "a long body",
       sizeBytes: 11,
     });
-    render(<ResponseInspector state={completed(responseResult(response))} />);
+    render(
+      <ResponseInspector
+        onClear={noop}
+        state={completed(responseResult(response))}
+      />,
+    );
 
     expect(screen.getByRole("status").textContent).not.toContain("a long body");
     expect(screen.getByLabelText("Response body").textContent).toBe(
@@ -170,13 +201,19 @@ describe("ResponseInspector (FR-05, FR-07, FR-09)", () => {
   test("keeps the selected tab when a new response arrives", async () => {
     const user = userEvent.setup();
     const { rerender } = render(
-      <ResponseInspector state={completed(responseResult(makeResponse()))} />,
+      <ResponseInspector
+        onClear={noop}
+        state={completed(responseResult(makeResponse()))}
+      />,
     );
 
     await user.click(screen.getByRole("tab", { name: "Metadata" }));
-    rerender(<ResponseInspector state={{ status: "executing" }} />);
+    rerender(
+      <ResponseInspector onClear={noop} state={{ status: "executing" }} />,
+    );
     rerender(
       <ResponseInspector
+        onClear={noop}
         state={completed(responseResult(makeResponse({ status: 201 })))}
       />,
     );

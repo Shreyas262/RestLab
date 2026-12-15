@@ -1,5 +1,6 @@
 import { ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
+import type { Ref } from "react";
 import { Badge } from "@/components/ui/badge";
 import { findPublicApi, sampleHref } from "@/features/guide/public-apis";
 
@@ -10,16 +11,22 @@ const SAMPLES = [
   { id: "httpbin", label: "Send a JSON body" },
 ] as const;
 
+interface SampleLinksProps {
+  /** Set on the first link, which gets focus after the response is cleared. */
+  firstLinkRef?: Ref<HTMLAnchorElement>;
+}
+
 /** Requests to start from. Each link fills the editor and sends nothing (ADR-029). */
-export function SampleLinks() {
+export function SampleLinks({ firstLinkRef }: SampleLinksProps) {
   return (
     <ul aria-label="Sample requests" className="grid gap-2 @md:grid-cols-2">
-      {SAMPLES.map(({ id, label }) => {
+      {SAMPLES.map(({ id, label }, index) => {
         const api = findPublicApi(id);
         if (!api) return null;
         return (
           <li key={id}>
             <Link
+              ref={index === 0 ? firstLinkRef : undefined}
               href={sampleHref(id)}
               className="group flex h-full items-center gap-3 rounded-lg border bg-background px-3 py-2.5 transition-all hover:-translate-y-0.5 hover:border-foreground/40 hover:shadow-sm"
             >

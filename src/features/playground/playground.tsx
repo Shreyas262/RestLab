@@ -82,7 +82,7 @@ interface PlaygroundProps {
 }
 
 export function Playground({ executor, templateServices }: PlaygroundProps) {
-  const { state, send, cancel } = useExecution(executor);
+  const { state, send, cancel, clear } = useExecution(executor);
   const templates = useTemplates(templateServices);
   const history = useHistory();
   const form = useForm<RequestConfig>({
@@ -478,7 +478,7 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
             </Panel>
           </div>
         }
-        end={<ResponseInspector state={state} />}
+        end={<ResponseInspector state={state} onClear={clear} />}
       />
       <ImportCurlDialog
         draft={curlDraft}

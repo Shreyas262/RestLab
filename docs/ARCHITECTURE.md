@@ -260,7 +260,7 @@ The theme and its preference cookie (ADR-018, ADR-033). It stores nothing else.
 ## 9. State Management
 
 - **Request configuration:** React Hook Form, validated by Zod. Parameter and header rows use field arrays.
-- **Execution state:** a small state machine owned by one hook: idle, executing, completed (holding an `ExecutionResult`) (ADR-010). While executing and after Cancel it also holds the last response as `previous` (ADR-041).
+- **Execution state:** a small state machine owned by one hook: idle, executing, completed (holding an `ExecutionResult`) (ADR-010). While executing and after Cancel it also holds the last response as `previous` (ADR-041). `clear` returns a completed state to idle, marked `cleared`, and does nothing while a request runs (ADR-051).
 - **Duplicate-submission control:** while executing, the Send button becomes Cancel, and the hook ignores any further Send until the current execution settles. Each execution holds its own `AbortController`; Cancel aborts it, and so does leaving the page. Next.js hides a page instead of unmounting it and keeps its state, so leaving also settles the state as cancelled. A result from an aborted execution never updates state.
 - **Theme:** the `dark` class on `<html>`, set before the first paint by a script in `<head>` and later by the theme menu, which also writes the preference cookie (ADR-033).
 - **Context:** only if the request editor and response inspector genuinely need shared state that props cannot reasonably carry. Do not introduce it up front.

@@ -3,15 +3,17 @@ import {
   BracesIcon,
   CircleSlashIcon,
   CircleXIcon,
+  EraserIcon,
   InfoIcon,
   LayoutListIcon,
   SendIcon,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Panel } from "@/components/panel";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { FailureResult } from "@/execution/contract/result";
@@ -21,6 +23,7 @@ import type { BodySearchState } from "../../hooks/use-body-search";
 import type { ExecutionState } from "../../hooks/use-execution";
 import { failureHint } from "../../response-view";
 import { BodyTab } from "./body-tab";
+import { ClearResponseDialog } from "./clear-response-dialog";
 import { MetadataTab } from "./metadata-tab";
 import { OverviewTab } from "./overview-tab";
 import { ResponseSummary } from "./response-summary";
@@ -47,6 +50,8 @@ function isResponseTab(value: string): value is ResponseTab {
 
 interface ResponseInspectorProps {
   state: ExecutionState;
+  /** Returns the execution state to idle. */
+  onClear: () => void;
 }
 
 /**
@@ -54,18 +59,25 @@ interface ResponseInspectorProps {
  * The last response stays in place while the next request runs, so the page does not
  * jump and the selected tab and scroll position survive (ADR-041).
  */
-export function ResponseInspector({ state }: ResponseInspectorProps) {
+export function ResponseInspector({ state, onClear }: ResponseInspectorProps) {
   const [tab, setTab] = useState<ResponseTab>("body");
   const [search, setSearch] = useState<BodySearchState>({
     open: false,
     query: "",
   });
+  const [confirmingClear, setConfirmingClear] = useState(false);
+  // Set by Clear, so the closing dialog sends focus to the samples instead of the button, which is gone.
+  const cleared = useRef(false);
+  const firstSampleRef = useRef<HTMLAnchorElement>(null);
   const executing = state.status === "executing";
   const result = state.status === "completed" ? state.result : null;
   const current = result?.kind === "response" ? result : undefined;
   const previous = state.status === "idle" ? undefined : state.previous;
   const shown = current ?? previous;
   const hint = result?.kind === "failure" ? failureHint(result) : null;
+  // Also while the next request runs with the last response in view, but then disabled (ADR-051).
+  const clearable = result !== null || (executing && shown !== undefined);
+  const showPreviousMarker = !current && previous !== undefined;
 
   return (
     <Panel
@@ -84,8 +96,29 @@ export function ResponseInspector({ state }: ResponseInspectorProps) {
         )
       }
       actions={
-        !current &&
-        previous && <Badge variant="outline">Previous response</Badge>
+        (showPreviousMarker || clearable) && (
+          <>
+            {showPreviousMarker && (
+              <Badge variant="outline">Previous response</Badge>
+            )}
+            {clearable && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                // The history has a Clear button too; the name tells them apart.
+                aria-label="Clear response"
+                title="Clear response"
+                disabled={executing}
+                className="shadow-xs"
+                onClick={() => setConfirmingClear(true)}
+              >
+                <EraserIcon aria-hidden="true" />
+                Clear
+              </Button>
+            )}
+          </>
+        )
       }
     >
       <div className="@container flex min-w-0 flex-col gap-4 xl:min-h-0 xl:flex-1">
@@ -100,6 +133,7 @@ export function ResponseInspector({ state }: ResponseInspectorProps) {
         >
           {state.status === "idle" && (
             <>
+              {state.cleared && <p className="sr-only">Response cleared.</p>}
               <span className="flex size-11 items-center justify-center rounded-xl border bg-muted">
                 <SendIcon
                   aria-hidden="true"
@@ -137,7 +171,7 @@ export function ResponseInspector({ state }: ResponseInspectorProps) {
 
         {state.status === "idle" && (
           <>
-            <SampleLinks />
+            <SampleLinks firstLinkRef={firstSampleRef} />
             <p className="pb-4 text-center text-muted-foreground xl:mb-auto">
               New here?{" "}
               <Link href={GUIDE_PATH} className={linkClass}>
@@ -207,6 +241,21 @@ export function ResponseInspector({ state }: ResponseInspectorProps) {
           </div>
         )}
       </div>
+      <ClearResponseDialog
+        open={confirmingClear}
+        onOpenChange={setConfirmingClear}
+        onClear={() => {
+          cleared.current = true;
+          setSearch({ open: false, query: "" });
+          onClear();
+        }}
+        onCloseAutoFocus={(event) => {
+          if (!cleared.current) return;
+          cleared.current = false;
+          event.preventDefault();
+          firstSampleRef.current?.focus();
+        }}
+      />
     </Panel>
   );
 }

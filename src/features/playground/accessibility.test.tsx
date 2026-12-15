@@ -140,6 +140,17 @@ describe("axe on the playground (NFR-06)", () => {
     await renderResult(failureResult("NETWORK_ERROR", "browser"));
     expect(await findAccessibilityProblems()).toEqual([]);
   });
+
+  test("the question before the response is cleared, and the panel after it", async () => {
+    const { user } = await renderResult(JSON_RESULT);
+    await user.click(screen.getByRole("button", { name: "Clear response" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(await findAccessibilityProblems()).toEqual([]);
+
+    await user.click(within(dialog).getByRole("button", { name: "Clear" }));
+    await screen.findByText("Response cleared.");
+    expect(await findAccessibilityProblems()).toEqual([]);
+  });
 });
 
 describe("axe on the template dialogs (NFR-06)", () => {

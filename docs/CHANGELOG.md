@@ -37,6 +37,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - FR-11 and ADR-047; OD-13 resolved.
 - Authentication: an Auth tab for a bearer token, a user name and password, or an API key in a header or query parameter. Secrets are masked, and templates saved before still load.
 - FR-12 and ADR-048, and a section on authentication in the guide.
+- Clear in the response panel: after a question, it removes the response or failure and brings back the empty panel with the sample requests. The editor and the history stay as they are (ADR-051).
 
 ### Changed
 

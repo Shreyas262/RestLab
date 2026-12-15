@@ -99,7 +99,7 @@ The application must provide structured response information.
 - Allow users to copy response content.
 - Search formatted JSON and text, with a count and a way to move between matches (ADR-045).
 - Download the body as a file, also when its type cannot be displayed (ADR-046).
-- Clear the response after a confirmation, which brings back the empty panel with the sample requests (ADR-051). _(Planned, M16.)_
+- Clear the response after a confirmation, which brings back the empty panel with the sample requests (ADR-051).
 
 The complete response information and response body must be distinguishable in the interface.
 

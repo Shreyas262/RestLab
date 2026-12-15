@@ -208,6 +208,59 @@ describe("useExecution (FR-04, FR-07, NFR-04)", () => {
     });
   });
 
+  test("clear returns a finished request to idle, marked as cleared", async () => {
+    const { executor, calls } = controllableExecutor();
+    const { result } = renderHook(() => useExecution(executor));
+    act(() => {
+      void result.current.send(makeRequest());
+    });
+    await act(async () => calls[0].settle(responseResult(makeResponse(200))));
+
+    act(() => result.current.clear());
+
+    expect(result.current.state).toEqual({ status: "idle", cleared: true });
+  });
+
+  test("clear forgets the response kept after a cancel", async () => {
+    const { executor, calls } = controllableExecutor();
+    const { result } = renderHook(() => useExecution(executor));
+    act(() => {
+      void result.current.send(makeRequest());
+    });
+    await act(async () => calls[0].settle(responseResult(makeResponse(200))));
+    act(() => {
+      void result.current.send(makeRequest());
+    });
+    act(() => result.current.cancel());
+
+    act(() => result.current.clear());
+    act(() => {
+      void result.current.send(makeRequest());
+    });
+
+    expect(result.current.state).toEqual({ status: "executing" });
+  });
+
+  test("clear does nothing while a request runs, or before anything was sent", async () => {
+    const { executor, calls } = controllableExecutor();
+    const { result } = renderHook(() => useExecution(executor));
+    act(() => result.current.clear());
+    expect(result.current.state).toEqual({ status: "idle" });
+
+    act(() => {
+      void result.current.send(makeRequest());
+    });
+    act(() => result.current.clear());
+    expect(result.current.state).toEqual({ status: "executing" });
+
+    const response = responseResult(makeResponse(200));
+    await act(async () => calls[0].settle(response));
+    expect(result.current.state).toEqual({
+      status: "completed",
+      result: response,
+    });
+  });
+
   test("cancel does nothing when no request is executing", () => {
     const { executor } = controllableExecutor();
     const { result } = renderHook(() => useExecution(executor));

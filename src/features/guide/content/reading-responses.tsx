@@ -32,6 +32,11 @@ Request cancelled.`}
         marked “Previous response”. The new outcome replaces it, also when the
         request fails. If you cancel, the previous response stays.
       </p>
+      <p>
+        Clear, at the top of the response panel, removes the response after
+        asking, and brings back the sample requests. The response isn&apos;t
+        kept anywhere, so you have to send the request again to see it.
+      </p>
 
       <h2>Body</h2>
       <p>
