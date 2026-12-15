@@ -79,6 +79,14 @@ export type PlainTemplate = z.infer<typeof plainTemplateSchema>;
 export type EncryptedTemplate = z.infer<typeof encryptedTemplateSchema>;
 export type StoredTemplate = z.infer<typeof storedTemplateSchema>;
 
+/**
+ * A template without a URL is of no use, so saving one is refused. Nothing else
+ * is checked, so unfinished work can still be kept (ADR-050).
+ */
+export function hasTemplateUrl(url: string): boolean {
+  return url.trim() !== "";
+}
+
 /** Names are compared without case or surrounding spaces, so "Users" and "users " collide. */
 export function sameTemplateName(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();

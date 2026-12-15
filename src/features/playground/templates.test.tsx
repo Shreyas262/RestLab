@@ -3,6 +3,9 @@ import type { UserEvent } from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { templateFailure } from "@/domain/templates/errors";
 import { PLAIN_TEXT_WARNING } from "@/features/templates/save-form";
+import { openTemplateStore } from "@/features/templates/template-store";
+import { makeRequest } from "@/test/fixtures/requests";
+import { makePlainTemplate } from "@/test/fixtures/templates";
 import {
   fakeTemplateServices,
   holdableTemplateServices,
@@ -106,8 +109,9 @@ describe("Saving templates (FR-03)", () => {
   });
 
   test("requires a storage choice, with neither option selected at first", async () => {
-    const { user } = renderPlayground();
+    const { user, url } = renderPlayground();
     await screen.findByText(EMPTY_LIST);
+    await user.type(url(), "https://api.example.com/users");
     const dialog = await openSaveDialog(user);
 
     for (const radio of within(dialog).getAllByRole("radio")) {
@@ -125,8 +129,9 @@ describe("Saving templates (FR-03)", () => {
   });
 
   test("warns before saving without encryption", async () => {
-    const { user } = renderPlayground();
+    const { user, url } = renderPlayground();
     await screen.findByText(EMPTY_LIST);
+    await user.type(url(), "https://api.example.com/users");
     const dialog = await openSaveDialog(user);
 
     expect(within(dialog).queryByText(PLAIN_TEXT_WARNING)).toBeNull();
@@ -151,8 +156,9 @@ describe("Saving templates (FR-03)", () => {
   });
 
   test("checks the passphrase fields", async () => {
-    const { user } = renderPlayground();
+    const { user, url } = renderPlayground();
     await screen.findByText(EMPTY_LIST);
+    await user.type(url(), "https://api.example.com/private");
 
     let dialog = await openSaveDialog(user);
     await fillSaveDialog(user, dialog, "Private", { passphrase: "short" });
@@ -222,6 +228,142 @@ describe("Saving templates (FR-03)", () => {
     expect(templateButton("Users copy").getAttribute("aria-current")).toBe(
       "true",
     );
+  });
+});
+
+describe("A template needs a URL (FR-03, NFR-06)", () => {
+  const MESSAGE = "Enter a URL to save the template.";
+  const announcement = () => screen.queryByText(/^Template not saved\./);
+
+  async function expectRefused(url: HTMLInputElement) {
+    await waitFor(() => expect(document.activeElement).toBe(url));
+    expect(url.getAttribute("aria-invalid")).toBe("true");
+    expect(
+      document.getElementById(url.getAttribute("aria-describedby") ?? "")
+        ?.textContent,
+    ).toBe(MESSAGE);
+    expect(announcement()?.textContent).toBe(`Template not saved. ${MESSAGE}`);
+    expect(announcement()?.parentElement?.getAttribute("aria-live")).toBe(
+      "assertive",
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+  }
+
+  test.each([
+    ["is blank", ""],
+    ["holds only spaces", "   "],
+  ])(
+    "Save on a new request is refused while the URL %s",
+    async (_label, typed) => {
+      const { user, url } = renderPlayground();
+      await screen.findByText(EMPTY_LIST);
+      if (typed) await user.type(url(), typed);
+
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      await expectRefused(url());
+      expect(screen.getByText(EMPTY_LIST)).toBeDefined();
+    },
+  );
+
+  test("announces the refusal again on every try", async () => {
+    const { user } = renderPlayground();
+    await screen.findByText(EMPTY_LIST);
+    const save = screen.getByRole("button", { name: "Save" });
+
+    await user.click(save);
+    const first = await screen.findByText(`Template not saved. ${MESSAGE}`);
+    await user.click(save);
+
+    await waitFor(() => expect(announcement()).not.toBe(first));
+    expect(announcement()?.textContent).toBe(`Template not saved. ${MESSAGE}`);
+  });
+
+  test("the update and Save as new of a loaded template are refused", async () => {
+    const { user, url } = await savedThenReloaded("plain");
+    await user.click(templateButton("Create user"));
+    await user.clear(url());
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await expectRefused(url());
+    expect(screen.getByText("· Modified")).toBeDefined();
+
+    await user.click(screen.getByRole("button", { name: "More ways to save" }));
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Save as new" }),
+    );
+    await expectRefused(url());
+    expect(
+      screen.getAllByRole("button", { name: /^Create user/ }),
+    ).toHaveLength(1);
+  });
+
+  test("the message goes away once a URL is typed, and saving works then", async () => {
+    const { user, url } = renderPlayground();
+    await screen.findByText(EMPTY_LIST);
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await expectRefused(url());
+
+    await user.type(url(), " ");
+    expect(screen.getByText(MESSAGE)).toBeDefined();
+    await user.type(url(), "h");
+
+    await waitFor(() => expect(screen.queryByText(MESSAGE)).toBeNull());
+    expect(announcement()).toBeNull();
+    expect(url().getAttribute("aria-invalid")).toBeNull();
+    await saveAs(user, "Users", "plain");
+    expect(templateButton("Users")).toBeDefined();
+  });
+
+  test("the message also goes away after an earlier Send", async () => {
+    const { user, url, send } = renderPlayground();
+    await screen.findByText(EMPTY_LIST);
+    await user.click(send());
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await expectRefused(url());
+
+    await user.type(url(), "https://api.example.com/users");
+
+    await waitFor(() => expect(screen.queryByText(MESSAGE)).toBeNull());
+    expect(url().getAttribute("aria-invalid")).toBeNull();
+  });
+
+  test("saves a URL that Send would refuse, and a body with invalid JSON", async () => {
+    const { user, url, method, tab } = renderPlayground();
+    await screen.findByText(EMPTY_LIST);
+    await user.type(url(), "not a url yet");
+    await user.selectOptions(method(), "POST");
+    await user.click(tab("Body"));
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Body type" }),
+      "json",
+    );
+    await user.type(screen.getByRole("textbox", { name: "Body" }), "{{");
+
+    await saveAs(user, "Unfinished", "plain");
+
+    expect(templateButton("Unfinished")).toBeDefined();
+  });
+
+  test("a template saved before the rule still loads", async () => {
+    const services = fakeTemplateServices();
+    const store = await openTemplateStore(services.factory);
+    if (!store.ok) throw new Error("The store did not open.");
+    await store.value.create(
+      makePlainTemplate({
+        name: "Old",
+        request: makeRequest({ url: "", method: "DELETE" }),
+      }),
+    );
+    store.value.close();
+    const { user, url, method } = renderPlayground(services);
+
+    await user.click(await screen.findByRole("button", { name: /^Old/ }));
+
+    expect(url().value).toBe("");
+    expect(method().value).toBe("DELETE");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await expectRefused(url());
   });
 });
 
@@ -547,7 +689,8 @@ describe("Focus after a refused template action (FR-03, NFR-06)", () => {
   }
 
   test("a taken name in the save dialog", async () => {
-    const { user } = await savedThenReloaded("plain");
+    const { user, url } = await savedThenReloaded("plain");
+    await user.type(url(), "https://api.example.com/users");
     const dialog = await openSaveDialog(user);
     await fillSaveDialog(user, dialog, "create user", "plain");
     await within(dialog).findByText(
@@ -613,8 +756,9 @@ describe("Focus after a template dialog or button is gone (FR-03, NFR-06)", () =
     ["Cancel", (user: UserEvent) => user.click(button("Cancel")())],
     ["Close", (user: UserEvent) => user.click(button("Close")())],
   ])("the save dialog returns it to Save after %s", async (_name, close) => {
-    const { user } = renderPlayground();
+    const { user, url } = renderPlayground();
     await screen.findByText(EMPTY_LIST);
+    await user.type(url(), "https://api.example.com/users");
     await openSaveDialog(user);
 
     await close(user);
@@ -692,11 +836,12 @@ describe("Focus after a template dialog or button is gone (FR-03, NFR-06)", () =
 
 describe("Template storage problems (FR-03)", () => {
   test("says why saving is not possible on a page without HTTPS", async () => {
-    const { user } = renderPlayground({
+    const { user, url } = renderPlayground({
       openStore: () => Promise.resolve(templateFailure("INSECURE_PAGE")),
       iterations: 1,
     });
     await screen.findByText(/^Saved templates need a secure page/);
+    await user.type(url(), "https://api.example.com/users");
 
     const dialog = await openSaveDialog(user);
     await fillSaveDialog(user, dialog, "Users", "plain");

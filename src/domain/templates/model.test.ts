@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { makePlainTemplate } from "@/test/fixtures/templates";
 import { makeRequest } from "@/test/fixtures/requests";
 import {
+  hasTemplateUrl,
   MAX_ITERATIONS,
   passphraseSchema,
   sameTemplateName,
@@ -149,6 +150,19 @@ describe("sameTemplateName (FR-03)", () => {
     expect(sameTemplateName("Users", " users ")).toBe(true);
     expect(sameTemplateName("Users", "User")).toBe(false);
   });
+});
+
+describe("hasTemplateUrl (FR-03)", () => {
+  test.each(["", " ", "\t \n"])("refuses %j", (url) => {
+    expect(hasTemplateUrl(url)).toBe(false);
+  });
+
+  test.each(["https://api.example.com/items", "not a url", " x "])(
+    "accepts %j, even when Send would refuse it",
+    (url) => {
+      expect(hasTemplateUrl(url)).toBe(true);
+    },
+  );
 });
 
 describe("sortByRecentlyUpdated (FR-03)", () => {

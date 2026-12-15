@@ -143,8 +143,16 @@ describe("axe on the playground (NFR-06)", () => {
 });
 
 describe("axe on the template dialogs (NFR-06)", () => {
-  test("save dialog with its errors", async () => {
+  test("a save refused without a URL", async () => {
     const { user } = await renderReady();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await screen.findByText("Enter a URL to save the template.");
+    expect(await findAccessibilityProblems()).toEqual([]);
+  });
+
+  test("save dialog with its errors", async () => {
+    const { user, url } = await renderReady();
+    await user.type(url(), "https://api.example.com/users");
     await user.click(screen.getByRole("button", { name: "Save" }));
     const dialog = within(await screen.findByRole("dialog"));
     await user.click(dialog.getByRole("button", { name: "Save" }));

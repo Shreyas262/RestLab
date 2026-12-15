@@ -610,6 +610,7 @@ Template:
   - Reading is unchanged. A template saved earlier without a URL still loads, and can be renamed or deleted. Saving it again needs a URL.
 - Consequences: Amends ADR-026. The Save button stays enabled, because a disabled button cannot say why it does nothing.
 - Alternatives considered: Disabling Save without a URL (no explanation, and the button cannot be focused); requiring a URL that passes Send's checks (unfinished work could not be saved); a warning that still saves (empty templates would still be created).
+- Note (2026-12-15): The refusal behind the save actions is in `useTemplates` (`create` and `update`, error code `URL_REQUIRED`), not in the IndexedDB store. The store sees an encrypted request only as ciphertext, and a rename goes through its update too, which must still work for an old template without a URL. Every request from the editor is stored through `useTemplates`, so no other path can save one.
 
 ## ADR-051: Clear the response after a question
 

@@ -12,8 +12,8 @@ export function SavedTemplates() {
       <h2>Save a request</h2>
       <p>
         Press Save at the top of the request panel. Saving never sends the
-        request, and you can save one that isn&apos;t finished yet. Give it a
-        name and choose how to store it:
+        request, and you can save one that isn&apos;t finished yet, as long as
+        it has a URL. Give it a name and choose how to store it:
       </p>
       <ul>
         <li>

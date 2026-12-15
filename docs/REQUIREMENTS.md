@@ -52,7 +52,7 @@ Users must be able to save their own requests as templates and send them again l
 - Ask before a template, a sample, or a new request replaces unsaved changes (ADR-041).
 - Have the browser ask before the playground is left or reloaded with unsaved changes (ADR-042).
 - Let the user clear the editor and start a new request.
-- Refuse to save a template, also as an update or as a new one, while the URL is blank, and say so at the URL field. Everything else may still be unfinished (ADR-050). _(Planned, M16.)_
+- Refuse to save a template, also as an update or as a new one, while the URL is blank, and say so at the URL field. Everything else may still be unfinished (ADR-050).
 - When saving, let the user choose between encrypting the template with a passphrase and saving it without encryption. Saving without encryption shows a warning that the data is stored as plain text (ADR-027).
 - An encrypted template asks for its passphrase before it loads. It stays unlocked until the page reloads or the user locks it. A forgotten passphrase cannot be recovered.
 - Templates are stored only in the user's browser. They are never sent to the server, and there is no account or sync.

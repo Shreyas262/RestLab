@@ -6,7 +6,7 @@ import {
   type TemplateError,
   type TemplateResult,
 } from "@/domain/templates/errors";
-import type { StoredTemplate } from "@/domain/templates/model";
+import { hasTemplateUrl, type StoredTemplate } from "@/domain/templates/model";
 import {
   createTemplateKey,
   decryptTemplate,
@@ -141,6 +141,22 @@ export function useTemplates(
     return result;
   }
 
+  /**
+   * Every request from the editor is stored through here. The store cannot check
+   * the URL itself: it sees an encrypted request only as ciphertext, and a rename
+   * goes through its update too, which must still work for an old template
+   * without a URL (ADR-050).
+   */
+  function writeRequest<T>(
+    request: RequestConfig,
+    run: (current: TemplateStore) => Promise<TemplateResult<T>>,
+  ): Promise<TemplateResult<T>> {
+    if (!hasTemplateUrl(request.url)) {
+      return Promise.resolve(templateFailure("URL_REQUIRED"));
+    }
+    return write(run);
+  }
+
   async function readStored(
     current: TemplateStore,
     id: string,
@@ -160,7 +176,7 @@ export function useTemplates(
     isUnlocked: (id) => keys.has(id),
 
     create: ({ name, request, passphrase }) =>
-      write(async (current) => {
+      writeRequest(request, async (current) => {
         const now = Date.now();
         const fields = {
           id: crypto.randomUUID(),
@@ -180,7 +196,7 @@ export function useTemplates(
       }),
 
     update: (id, request) =>
-      write(async (current) => {
+      writeRequest(request, async (current) => {
         const stored = await current.get(id);
         if (!stored.ok) return stored;
         const template = stored.value;

@@ -171,6 +171,7 @@ describe("Replacing unsaved edits (FR-03, FR-09)", () => {
 
     await waitFor(() => expect(url().value).toBe(""));
     expect(question()).toBeNull();
+    await user.type(url(), "https://api.example.com/other");
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(
       await screen.findByRole("dialog", { name: "Save as template" }),

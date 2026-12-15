@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { templateFailure } from "@/domain/templates/errors";
 import { makeRequest, row } from "@/test/fixtures/requests";
+import { makePlainTemplate } from "@/test/fixtures/templates";
 import {
   fakeTemplateServices,
   putDamagedRecord,
@@ -266,6 +267,92 @@ describe("useTemplates encrypted templates (FR-03)", () => {
     });
 
     expect(hook.result.current.templates[0]?.name).toBe("Renamed");
+  });
+});
+
+describe("useTemplates without a URL (FR-03)", () => {
+  const noUrl = makeRequest({ url: "  " });
+
+  test.each([
+    ["plain", null],
+    ["encrypted", PASSPHRASE],
+  ])("refuses to create a %s template", async (_kind, passphrase) => {
+    const hook = await renderTemplates(fakeTemplateServices());
+
+    let created;
+    await act(async () => {
+      created = await hook.result.current.create({
+        name: "Empty",
+        request: noUrl,
+        passphrase,
+      });
+    });
+
+    expect(created).toMatchObject({
+      ok: false,
+      error: {
+        code: "URL_REQUIRED",
+        message: "Enter a URL to save the template.",
+      },
+    });
+    expect(hook.result.current.templates).toEqual([]);
+  });
+
+  test.each([
+    ["plain", null],
+    ["encrypted", PASSPHRASE],
+  ])(
+    "refuses to update a %s template and keeps what was stored",
+    async (_kind, passphrase) => {
+      const hook = await renderTemplates(fakeTemplateServices());
+      let id = "";
+      await act(async () => {
+        const created = await hook.result.current.create({
+          name: "Users",
+          request,
+          passphrase,
+        });
+        if (created.ok) id = created.value.id;
+      });
+
+      let updated;
+      await act(async () => {
+        updated = await hook.result.current.update(id, noUrl);
+      });
+
+      expect(updated).toMatchObject({
+        ok: false,
+        error: { code: "URL_REQUIRED" },
+      });
+      expect(await hook.result.current.load(id)).toEqual({
+        ok: true,
+        value: request,
+      });
+    },
+  );
+
+  test("still loads, renames, and deletes a template saved before the rule", async () => {
+    const services = fakeTemplateServices();
+    const old = makePlainTemplate({ request: makeRequest({ url: "" }) });
+    const store = await openTemplateStore(services.factory);
+    if (!store.ok) throw new Error("The store did not open.");
+    await store.value.create(old);
+    store.value.close();
+    const hook = await renderTemplates(services);
+
+    expect(await hook.result.current.load(old.id)).toEqual({
+      ok: true,
+      value: old.request,
+    });
+    let renamed;
+    await act(async () => {
+      renamed = await hook.result.current.rename(old.id, "Renamed");
+    });
+    expect(renamed).toMatchObject({ ok: true, value: { name: "Renamed" } });
+    await act(async () => {
+      await hook.result.current.remove(old.id);
+    });
+    expect(hook.result.current.templates).toEqual([]);
   });
 });
 

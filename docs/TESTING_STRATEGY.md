@@ -50,7 +50,7 @@ Pure unit tests, no mocks needed.
 - Display limit and base64 helpers. Long text is split without losing or parting a character.
 - Search: every match in order, case ignored, special characters taken literally, the limit of 1,000.
 - Body file: the name for each type, text as received, exact bytes, and no name from the server.
-- Templates: stored-template schemas accept plain and encrypted records, read records without authentication as having none, accept unfinished requests, and reject malformed records; name rules and sorting.
+- Templates: stored-template schemas accept plain and encrypted records, read records without authentication as having none, accept unfinished requests, and reject malformed records; name rules and sorting; a blank URL or one of only spaces is refused, and any other URL accepted (ADR-050).
 - Public API directory: every "Try it" sample passes the request schema; search matches name, description, category, and base URL, ignores case and accents, and requires every word.
 
 ### 4.2 Execution (`src/execution`)
@@ -111,15 +111,15 @@ React Testing Library. Query by role and label, as users do, which doubles as an
 - cURL: import through the dialog and the URL field, the question with both answers, the strategy kept, nothing sent, notes, refused commands, copying, a refused copy, and a blocked clipboard.
 - Last response: kept and marked while sending and after Cancel, replaced by a response or a failure.
 - Editing helpers: the keyboard shortcut from the body, the URL, and a button, and not from a dialog; counts on the tabs; Format JSON keeps values and explains invalid JSON.
-- Templates UI: save with and without encryption, the plain-text warning, load fills the editor and every field stays editable, unlock and wrong passphrase, lock, Modified marker, rename, delete with confirmation, storage errors shown.
+- Templates UI: save with and without encryption, the plain-text warning, load fills the editor and every field stays editable, unlock and wrong passphrase, lock, Modified marker, rename, delete with confirmation, storage errors shown. Save, Save as new, and an update are refused without a URL, with the message, focus, and announcement, and the dialog stays closed; the message goes away once a URL is typed; an unfinished request with a URL still saves; `useTemplates` refuses plain and encrypted requests without a URL; an old template without a URL still loads, renames, and deletes (ADR-050).
 - Guide and directory pages: render their topics and entries; the directory search filters entries and categories, announces the count, and says when nothing matches; every link in a guide topic points to an existing page or directory sample; an unknown topic is not found; "Try it" fills the editor without sending; the empty response area links to both pages.
-- Planned (M16): Save, Save as new, and an update are refused without a URL, with the message, focus, and announcement, the store refuses too, and an old template without a URL still loads (ADR-050); Clear asks, keeps the response on "Keep it" and Escape, returns to the empty state on "Clear" with the announcement and focus, is disabled while executing, and leaves the editor and history alone (ADR-051).
+- Planned (M16): Clear asks, keeps the response on "Keep it" and Escape, returns to the empty state on "Clear" with the announcement and focus, is disabled while executing, and leaves the editor and history alone (ADR-051).
 - Planned (M17): both guide groups and every topic render; previous and next stay within a group; every concept has at least one primary source and every source link uses HTTPS; "Try it" links in concept pages point to existing samples (ADR-052).
 - Planned (M18): category and key filters combine with the search; chip counts; the status line names the filters; Clear filters; the full list is rendered without JavaScript state; every entry is browser-direct, as the introduction says (ADR-053).
 - Planned (M19): the footer is on every page, with working links; the information pages render, and every internal link points to an existing page (ADR-054).
 - Theme: the head script for each combination of system setting and cookie; the menu applies and stores a choice, follows the system setting, and never applies the other theme while hydrating. jsdom has no `matchMedia`, so `src/test/setup.ts` installs the one in `src/test/system-theme.ts`.
 
-- Accessibility: `axe-core` finds no problems on the playground in its main states, the Add header menu, the template dialogs, the guide, the directory, and the not-found page (`accessibility.test.tsx` in `features/playground` and `app`, ADR-038). The rules about color are off, because jsdom has no layout. With a menu open, the one note that the menu stands outside the landmarks is accepted, because Radix puts it at the end of the body.
+- Accessibility: `axe-core` finds no problems on the playground in its main states, the Add header menu, a save refused without a URL, the template dialogs, the guide, the directory, and the not-found page (`accessibility.test.tsx` in `features/playground` and `app`, ADR-038). The rules about color are off, because jsdom has no layout. With a menu open, the one note that the menu stands outside the landmarks is accepted, because Radix puts it at the end of the body.
 
 ### 4.5 End-to-end (planned)
 

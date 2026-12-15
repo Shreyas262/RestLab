@@ -17,7 +17,7 @@ This plan breaks the work into milestones. Each milestone has a goal, deliverabl
 | M13: Authentication Helper                  | Done on 2026-12-04    |
 | M14: Environment Variables                  | Dropped on 2026-12-04 |
 | M15: End-to-End Tests and Public Deployment | Planned, after M19    |
-| M16: Request and Response Panel Fixes       | Planned               |
+| M16: Request and Response Panel Fixes       | In progress           |
 | M17: Guide Revamp                           | Planned               |
 | M18: Directory Usability                    | Planned               |
 | M19: Footer and Information Pages           | Planned               |

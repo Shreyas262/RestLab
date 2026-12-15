@@ -110,7 +110,7 @@ Support:
 Templates are the user's own saved requests (ADR-026). Behavior:
 
 - **Save.** Save sits in the title strip of the request panel and never sends the request. On a new request it opens a dialog that asks for a name and a storage choice. On a loaded template it updates the template at once (an encrypted one is re-encrypted with its unlocked key), and "Save as new" in the menu next to it opens the dialog.
-- _(Planned, M16.)_ **Without a URL.** Save, Save as new, and the update of a loaded template are refused while the URL is blank. "Enter a URL to save the template." appears under the URL field, which gets focus, and "Template not saved." is announced with it (§8). The dialog does not open. The message goes away once a URL is typed. Anything else may still be unfinished (ADR-050).
+- **Without a URL.** Save, Save as new, and the update of a loaded template are refused while the URL is blank. "Enter a URL to save the template." appears under the URL field, which gets focus, and "Template not saved." is announced with it (§8). The dialog does not open. The message goes away once a URL is typed. Anything else may still be unfinished (ADR-050).
 - **Storage choice** in the save dialog, with no default selected:
   - "Encrypt with a passphrase": passphrase and confirmation fields, at least 8 characters, and the note that a forgotten passphrase cannot be recovered and that the name stays readable.
   - "Save without encryption": the warning "Saved in this browser as plain text. Anyone or anything with access to this browser profile can read it, including tokens and passwords."
@@ -221,7 +221,7 @@ Support desktop, tablet, and mobile.
 - Associate form fields with labels.
 - Maintain sufficient color contrast: 4.5:1 for text, also on muted and tinted backgrounds and on hover, and 3:1 for field borders and the focus outline. Colors that differ from the shadcn defaults for this are in `globals.css`.
 - Communicate loading and execution states accessibly.
-- Announce refused actions. After a failed Send, focus moves to the first problem and a hidden live region says "Request not sent." with its message. Copy as cURL does the same with "Command not copied.", and Save without a URL with "Template not saved." (planned, M16). In the template dialogs, the import dialog, and the rename field, errors are alerts, and focus goes to the field.
+- Announce refused actions. After a failed Send, focus moves to the first problem and a hidden live region says "Request not sent." with its message. Copy as cURL does the same with "Command not copied.", and Save without a URL with "Template not saved." In the template dialogs, the import dialog, and the rename field, errors are alerts, and focus goes to the field.
 - Do not rely on color alone to communicate status.
 
 ## 9. Developer Experience

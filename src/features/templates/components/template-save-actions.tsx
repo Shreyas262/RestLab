@@ -22,6 +22,8 @@ export interface PendingSave {
 interface TemplateSaveActionsProps {
   templates: Templates;
   loadedId: string | null;
+  /** Says at the editor why it cannot be saved, and returns false then. */
+  checkSave: () => boolean;
   beginSave: () => PendingSave;
   onError: (message: string | null) => void;
 }
@@ -33,6 +35,7 @@ interface TemplateSaveActionsProps {
 export function TemplateSaveActions({
   templates,
   loadedId,
+  checkSave,
   beginSave,
   onError,
 }: TemplateSaveActionsProps) {
@@ -44,6 +47,7 @@ export function TemplateSaveActions({
 
   async function save() {
     onError(null);
+    if (!checkSave()) return;
     if (!loaded) {
       setDialogOpen(true);
       return;
@@ -88,10 +92,15 @@ export function TemplateSaveActions({
             <DropdownMenuContent
               align="end"
               className="w-auto"
-              onCloseAutoFocus={() => {
+              onCloseAutoFocus={(event) => {
                 if (!saveAsNew.current) return;
                 saveAsNew.current = false;
                 onError(null);
+                if (!checkSave()) {
+                  // Focus stays where checkSave put it, instead of returning to the menu button.
+                  event.preventDefault();
+                  return;
+                }
                 // Only now, so the dialog finds focus on the menu button and can return it there.
                 setDialogOpen(true);
               }}

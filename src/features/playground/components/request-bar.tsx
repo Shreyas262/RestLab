@@ -1,5 +1,5 @@
 import { SendIcon, XIcon } from "lucide-react";
-import { useId } from "react";
+import { useId, type ChangeEvent } from "react";
 import {
   useFormState,
   type Control,
@@ -22,6 +22,8 @@ interface RequestBarProps {
   onCancel: () => void;
   /** Called instead of filling the URL field with a pasted `curl` command. */
   onPasteCurl: (command: string) => void;
+  /** Called after every change of the URL. */
+  onUrlChange: (url: string) => void;
 }
 
 export function RequestBar({
@@ -30,6 +32,7 @@ export function RequestBar({
   executing,
   onCancel,
   onPasteCurl,
+  onUrlChange,
 }: RequestBarProps) {
   const id = useId();
   const methodId = `${id}-method`;
@@ -80,7 +83,10 @@ export function RequestBar({
                 event.preventDefault();
                 onPasteCurl(text);
               }}
-              {...register("url")}
+              {...register("url", {
+                onChange: (event: ChangeEvent<HTMLInputElement>) =>
+                  onUrlChange(event.target.value),
+              })}
             />
             {urlError && (
               <p id={urlErrorId} className="text-sm text-destructive">

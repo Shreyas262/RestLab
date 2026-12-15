@@ -11,6 +11,7 @@ export const TEMPLATE_ERROR_CODES = [
   "INVALID_TEMPLATE",
   "WRONG_PASSPHRASE",
   "LOCKED",
+  "URL_REQUIRED",
 ] as const;
 
 export type TemplateErrorCode = (typeof TEMPLATE_ERROR_CODES)[number];
@@ -37,6 +38,7 @@ export const TEMPLATE_ERROR_MESSAGES: Readonly<
     "This template's stored data is damaged and cannot be used.",
   WRONG_PASSPHRASE: "The passphrase is wrong, or the template data is damaged.",
   LOCKED: "This template is locked. Unlock it with its passphrase first.",
+  URL_REQUIRED: "Enter a URL to save the template.",
 };
 
 export function createTemplateError(code: TemplateErrorCode): TemplateError {

@@ -40,6 +40,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 
 ### Changed
 
+- A template needs a URL. Save, Save as new, and the update of a loaded template are refused while the URL is blank, with the reason under the URL field. Anything else may still be unfinished, and templates saved earlier without a URL still load (ADR-050).
 - Add header on the Headers tab opens a menu: Custom header adds an empty row as before, and six common headers come with their name and a usual value or an example. The last item opens the Auth tab (ADR-049).
 - Request and response start at the same size and fill the window from 1280 px. Long content scrolls inside its panel (ADR-043).
 - The request panel is more compact: Send next to the URL, Save and New request as buttons in the title strip, Save as new in a menu, the strategy selector in a footer, and the final URL only when it differs from the typed one.

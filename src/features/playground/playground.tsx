@@ -10,6 +10,8 @@ import { toCurl } from "@/domain/request/curl/export-curl";
 import { importCurl } from "@/domain/request/curl/import-curl";
 import { prepareRequest } from "@/domain/request/prepare-request";
 import { requestSchema, type RequestConfig } from "@/domain/request/schema";
+import { TEMPLATE_ERROR_MESSAGES } from "@/domain/templates/errors";
+import { hasTemplateUrl } from "@/domain/templates/model";
 import type { Executor } from "@/execution/contract/executor";
 import type { PublicApi } from "@/features/guide/public-apis";
 import { HistoryList } from "@/features/history/components/history-list";
@@ -61,6 +63,9 @@ import { SampleLoader } from "./sample-loader";
  * inputs would stay disconnected from the form.
  */
 const KEEP_FIELDS = { keepFieldsRef: true } as const;
+
+/** Marks the URL error of a refused save, which Send's validation does not set or clear. */
+const SAVE_REFUSED = "saveRefused";
 
 /** Where the editor's content came from. A template is kept by id, because it can be renamed. */
 type EditorOrigin =
@@ -286,6 +291,30 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
     if (!event.repeat) void onSubmit();
   }
 
+  /** A template needs a URL. A refused save is shown like a refused Send (ADR-050). */
+  function checkSave(): boolean {
+    if (hasTemplateUrl(form.getValues("url"))) return true;
+    const message = TEMPLATE_ERROR_MESSAGES.URL_REQUIRED;
+    form.setError(
+      "url",
+      { type: SAVE_REFUSED, message },
+      { shouldFocus: true },
+    );
+    setRefused(({ attempt }) => ({
+      attempt: attempt + 1,
+      outcome: "Template not saved.",
+      problem: message,
+    }));
+    return false;
+  }
+
+  /** Before a Send, nothing validates while typing, so the save's message is removed here. */
+  function clearSaveRefusal(url: string) {
+    if (!hasTemplateUrl(url)) return;
+    if (form.getFieldState("url").error?.type !== SAVE_REFUSED) return;
+    form.clearErrors("url");
+  }
+
   /** Saving takes a moment, and the user can keep editing or load something else meanwhile. */
   function beginSave(): PendingSave {
     const request = structuredClone(form.getValues());
@@ -359,6 +388,7 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
                   <TemplateSaveActions
                     templates={templates}
                     loadedId={loaded?.id ?? null}
+                    checkSave={checkSave}
                     beginSave={beginSave}
                     onError={setActionError}
                   />
@@ -424,6 +454,7 @@ export function Playground({ executor, templateServices }: PlaygroundProps) {
                     executing={state.status === "executing"}
                     onCancel={cancel}
                     onPasteCurl={pasteCurl}
+                    onUrlChange={clearSaveRefusal}
                   />
                   <FinalUrlPreview control={form.control} />
                 </div>
