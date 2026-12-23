@@ -1,4 +1,13 @@
-import { Code, Example, TopicLink } from "./prose";
+import { Code, Example, TopicLink, type GuideSection } from "./prose";
+
+export const parametersHeadersBodySections: readonly GuideSection[] = [
+  { id: "query-parameters", title: "Query parameters" },
+  { id: "authentication", title: "Authentication" },
+  { id: "headers", title: "Headers" },
+  { id: "body", title: "Body" },
+  { id: "curl-commands", title: "cURL commands" },
+  { id: "next", title: "Next" },
+];
 
 export function ParametersHeadersBody() {
   return (
@@ -9,7 +18,7 @@ export function ParametersHeadersBody() {
         the one you typed, a Final URL line appears under it.
       </p>
 
-      <h2>Query parameters</h2>
+      <h2 id="query-parameters">Query parameters</h2>
       <p>
         Each row on the Params tab is one parameter, with a name and a value.
         Use Add parameter for a new row and the checkbox to switch a row off
@@ -24,7 +33,7 @@ export function ParametersHeadersBody() {
         Final URL: https://dummyjson.com/products/search?q=phone%20case
       </Example>
 
-      <h2>Authentication</h2>
+      <h2 id="authentication">Authentication</h2>
       <p>
         If an API needs a token, a password, or a key, choose the type on the
         Auth tab. The API&apos;s documentation says which one it uses.
@@ -58,7 +67,7 @@ export function ParametersHeadersBody() {
         along, and RestLab can&apos;t prevent that.
       </p>
 
-      <h2>Headers</h2>
+      <h2 id="headers">Headers</h2>
       <p>
         The Headers tab works like the Params tab, but Add header opens a menu.
         Custom header adds an empty row. Below it are common headers, each with
@@ -81,7 +90,7 @@ export function ParametersHeadersBody() {
         explains why.
       </p>
 
-      <h2>Body</h2>
+      <h2 id="body">Body</h2>
       <p>
         Choose a body type on the Body tab: none, JSON, or text. JSON must be
         valid before the request can be sent, and the error points to the
@@ -110,7 +119,7 @@ export function ParametersHeadersBody() {
         method can send a body, and for <Code>DELETE</Code> it&apos;s optional.
       </p>
 
-      <h2>cURL commands</h2>
+      <h2 id="curl-commands">cURL commands</h2>
       <p>
         API documentation often shows requests as <Code>curl</Code> commands,
         and the network tab of your browser&apos;s developer tools can copy a
@@ -136,7 +145,7 @@ export function ParametersHeadersBody() {
         change accented letters and emoji in a body.
       </p>
 
-      <h2>Next</h2>
+      <h2 id="next">Next</h2>
       <p>
         Send the request, then see{" "}
         <TopicLink slug="reading-responses">Read the response</TopicLink>.

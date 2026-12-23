@@ -18,7 +18,7 @@ This plan breaks the work into milestones. Each milestone has a goal, deliverabl
 | M14: Environment Variables                  | Dropped on 2026-12-04 |
 | M15: End-to-End Tests and Public Deployment | Planned, after M19    |
 | M16: Request and Response Panel Fixes       | Done on 2026-12-15    |
-| M17: Guide Revamp                           | Planned               |
+| M17: Guide Revamp                           | In progress           |
 | M18: Directory Usability                    | Planned               |
 | M19: Footer and Information Pages           | Planned               |
 
@@ -260,7 +260,7 @@ Three tasks, one commit each:
 
 **Deliverables**
 
-1. **Structure** (ADR-052). The hub at `/guide` with the groups "Using RestLab" and "Concepts", the grouped topic list, the list of sections on each page, and the sources as data with their test. The five existing topics move into the first group without changing their addresses.
+1. **Structure** (ADR-052), done on 2026-12-23. The hub at `/guide` with the groups "Using RestLab" and "Concepts", the grouped topic list, the list of sections on each page, and the sources as data with their test. The five existing topics move into the first group without changing their addresses.
 2. **Concept pages**, in three batches, each with a plan of its content and sources for approval first:
    - How HTTP works; URLs and query strings; HTTP methods; Status codes.
    - Headers; JSON and media types; REST; Authentication.

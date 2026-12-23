@@ -1,6 +1,21 @@
 import { isProxyAvailable } from "@/execution/proxy-availability";
 import { INSTALL_GUIDE_URL } from "../repository";
-import { Code, Example, linkClass, PageLink, TopicLink } from "./prose";
+import {
+  Code,
+  Example,
+  linkClass,
+  PageLink,
+  TopicLink,
+  type GuideSection,
+} from "./prose";
+
+export const strategiesAndCorsSections: readonly GuideSection[] = [
+  { id: "browser-direct", title: "Browser-direct" },
+  { id: "what-cors-is", title: "What CORS is" },
+  { id: "backend-proxy", title: "Backend proxy" },
+  { id: "network-error", title: "When a request fails with NETWORK_ERROR" },
+  { id: "related", title: "Related" },
+];
 
 export function StrategiesAndCors() {
   const proxyAvailable = isProxyAvailable();
@@ -14,7 +29,7 @@ export function StrategiesAndCors() {
         switches strategy on its own, not even after a failure.
       </p>
 
-      <h2>Browser-direct</h2>
+      <h2 id="browser-direct">Browser-direct</h2>
       <p>
         Your browser makes the request itself, from your network. That means it
         can reach APIs that only you can reach, such as a server running on{" "}
@@ -35,7 +50,7 @@ export function StrategiesAndCors() {
         </li>
       </ul>
 
-      <h2>What CORS is</h2>
+      <h2 id="what-cors-is">What CORS is</h2>
       <p>
         CORS, short for cross-origin resource sharing, is how an API tells
         browsers which websites may read its responses. The API answers with
@@ -57,7 +72,7 @@ export function StrategiesAndCors() {
         That&apos;s why Metadata may show fewer headers than the API sent.
       </p>
 
-      <h2>Backend proxy</h2>
+      <h2 id="backend-proxy">Backend proxy</h2>
       <p>
         Your browser hands the request to the RestLab server, which calls the
         API and passes the response back. CORS doesn&apos;t apply, so this works
@@ -104,7 +119,7 @@ export function StrategiesAndCors() {
         </li>
       </ul>
 
-      <h2>When a request fails with NETWORK_ERROR</h2>
+      <h2 id="network-error">When a request fails with NETWORK_ERROR</h2>
       <p>
         With Backend proxy, it means the RestLab server didn&apos;t answer.
         Check your connection and try again.
@@ -139,7 +154,7 @@ export function StrategiesAndCors() {
         requests when it was last checked.
       </p>
 
-      <h2>Related</h2>
+      <h2 id="related">Related</h2>
       <p>
         <TopicLink slug="reading-responses">Read the response</TopicLink>{" "}
         describes the failure messages and the Metadata tab.

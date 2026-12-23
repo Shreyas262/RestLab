@@ -1,16 +1,42 @@
 import type { GuideTopicSlug } from "../guide-topics";
-import { FirstRequest } from "./first-request";
-import { ParametersHeadersBody } from "./parameters-headers-body";
-import { ReadingResponses } from "./reading-responses";
-import { SavedTemplates } from "./saved-templates";
-import { StrategiesAndCors } from "./strategies-and-cors";
+import { FirstRequest, firstRequestSections } from "./first-request";
+import {
+  ParametersHeadersBody,
+  parametersHeadersBodySections,
+} from "./parameters-headers-body";
+import {
+  ReadingResponses,
+  readingResponsesSections,
+} from "./reading-responses";
+import { SavedTemplates, savedTemplatesSections } from "./saved-templates";
+import {
+  StrategiesAndCors,
+  strategiesAndCorsSections,
+} from "./strategies-and-cors";
+import type { GuideSection } from "./prose";
 
-export const GUIDE_CONTENT: Readonly<
-  Record<GuideTopicSlug, () => React.JSX.Element>
-> = {
-  "first-request": FirstRequest,
-  "parameters-headers-body": ParametersHeadersBody,
-  "reading-responses": ReadingResponses,
-  "strategies-and-cors": StrategiesAndCors,
-  "saved-templates": SavedTemplates,
+interface GuideContent {
+  Content: () => React.JSX.Element;
+  /** Every h2 of the content, in order. */
+  sections: readonly GuideSection[];
+}
+
+export const GUIDE_CONTENT: Readonly<Record<GuideTopicSlug, GuideContent>> = {
+  "first-request": { Content: FirstRequest, sections: firstRequestSections },
+  "parameters-headers-body": {
+    Content: ParametersHeadersBody,
+    sections: parametersHeadersBodySections,
+  },
+  "reading-responses": {
+    Content: ReadingResponses,
+    sections: readingResponsesSections,
+  },
+  "strategies-and-cors": {
+    Content: StrategiesAndCors,
+    sections: strategiesAndCorsSections,
+  },
+  "saved-templates": {
+    Content: SavedTemplates,
+    sections: savedTemplatesSections,
+  },
 };

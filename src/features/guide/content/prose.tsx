@@ -4,6 +4,12 @@ import { guideHref, type GuideTopicSlug } from "../guide-topics";
 export const linkClass =
   "rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
+/** A section of a page: the id and the text of one of its h2 headings. */
+export interface GuideSection {
+  id: string;
+  title: string;
+}
+
 export function Code({ children }: { children: React.ReactNode }) {
   return (
     <code className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em] break-words">

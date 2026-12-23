@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { GUIDE_TOPICS, guideHref } from "../guide-topics";
+import { GUIDE_TOPICS, guideHref, SHOWN_GUIDE_GROUPS } from "../guide-topics";
 import { findPublicApi, SAMPLE_PARAM } from "../public-apis";
 import { GuideArticle } from "./guide-article";
 import { GuideIndex } from "./guide-index";
@@ -36,6 +36,23 @@ describe("guide index (FR-09)", () => {
     }
   });
 
+  test("shows each group with its introduction and its own topics", () => {
+    render(<GuideIndex />);
+
+    expect(
+      topicNav()
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(SHOWN_GUIDE_GROUPS.map((group) => group.title));
+    for (const group of SHOWN_GUIDE_GROUPS) {
+      const section = within(screen.getByRole("region", { name: group.title }));
+      expect(section.getByText(group.intro)).toBeDefined();
+      expect(
+        section.getAllByRole("link").map((link) => link.textContent),
+      ).toEqual(group.topics.map((topic) => topic.title));
+    }
+  });
+
   test("links to the public API directory", () => {
     render(<GuideIndex />);
     expect(
@@ -66,7 +83,10 @@ describe("guide article (FR-09)", () => {
         ...GUIDE_TOPICS.map((item) => guideHref(item.slug)),
       ]);
       for (const link of article.getAllByRole("link")) {
-        const url = new URL(link.getAttribute("href") ?? "", "http://test");
+        const url = new URL(
+          link.getAttribute("href") ?? "",
+          `http://test${guideHref(topic.slug)}`,
+        );
         const sampleId = url.searchParams.get(SAMPLE_PARAM);
         if (url.pathname === "/" && sampleId !== null) {
           expect(findPublicApi(sampleId), sampleId).toBeDefined();
@@ -76,6 +96,42 @@ describe("guide article (FR-09)", () => {
       }
     },
   );
+
+  test.each(GUIDE_TOPICS)(
+    "$slug lists all of its sections, in order, and each link has its heading",
+    (topic) => {
+      render(<GuideArticle topic={topic} />);
+
+      const links = within(
+        screen.getByRole("navigation", { name: "On this page" }),
+      ).getAllByRole("link");
+      const headings = within(
+        screen.getByRole("article", { name: topic.title }),
+      ).getAllByRole("heading", { level: 2 });
+      expect(
+        links.map((link) => [link.getAttribute("href"), link.textContent]),
+      ).toEqual(
+        headings.map((heading) => [`#${heading.id}`, heading.textContent]),
+      );
+      for (const heading of headings) {
+        expect(document.querySelectorAll(`[id="${heading.id}"]`)).toHaveLength(
+          1,
+        );
+      }
+    },
+  );
+
+  test("groups the topic list as on the hub", () => {
+    render(<GuideArticle topic={firstTopic} />);
+
+    for (const group of SHOWN_GUIDE_GROUPS) {
+      expect(
+        within(topicNav().getByRole("list", { name: group.title }))
+          .getAllByRole("link")
+          .map((link) => link.textContent),
+      ).toEqual(group.topics.map((topic) => topic.title));
+    }
+  });
 
   test("marks the current topic in the topic list", () => {
     render(<GuideArticle topic={GUIDE_TOPICS[2]} />);

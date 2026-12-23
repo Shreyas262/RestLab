@@ -1,4 +1,13 @@
-import { Code, Example, TopicLink } from "./prose";
+import { Code, Example, TopicLink, type GuideSection } from "./prose";
+
+export const readingResponsesSections: readonly GuideSection[] = [
+  { id: "the-status-line", title: "The status line" },
+  { id: "body", title: "Body" },
+  { id: "search-in-the-body", title: "Search in the body" },
+  { id: "download-the-body", title: "Download the body" },
+  { id: "overview", title: "Overview" },
+  { id: "metadata", title: "Metadata" },
+];
 
 export function ReadingResponses() {
   return (
@@ -8,7 +17,7 @@ export function ReadingResponses() {
         outcome, then three tabs with the details.
       </p>
 
-      <h2>The status line</h2>
+      <h2 id="the-status-line">The status line</h2>
       <p>
         The line above the tabs tells you what happened, in words, so you
         don&apos;t have to rely on colour:
@@ -38,7 +47,7 @@ Request cancelled.`}
         kept anywhere, so you have to send the request again to see it.
       </p>
 
-      <h2>Body</h2>
+      <h2 id="body">Body</h2>
       <p>
         The Body tab is selected first and stays selected for later responses.
         It shows the body according to its type:
@@ -69,7 +78,7 @@ Request cancelled.`}
         The copy button copies the text as shown.
       </p>
 
-      <h2>Search in the body</h2>
+      <h2 id="search-in-the-body">Search in the body</h2>
       <p>
         The magnifying glass above the body opens a search field. It finds text
         in what is shown, in upper or lower case, and marks up to 1,000 matches.
@@ -78,7 +87,7 @@ Request cancelled.`}
         close it.
       </p>
 
-      <h2>Download the body</h2>
+      <h2 id="download-the-body">Download the body</h2>
       <p>
         Download body saves the body as a file, such as{" "}
         <Code>response.json</Code>. Text is saved as it was received, without
@@ -86,7 +95,7 @@ Request cancelled.`}
         only those you trust.
       </p>
 
-      <h2>Overview</h2>
+      <h2 id="overview">Overview</h2>
       <p>
         The whole response as JSON: status, headers, body, timing, size, and how
         the request was sent. It&apos;s useful to copy everything at once, for
@@ -94,7 +103,7 @@ Request cancelled.`}
         a short placeholder.
       </p>
 
-      <h2>Metadata</h2>
+      <h2 id="metadata">Metadata</h2>
       <p>
         Status, duration, size, content type, how the request was sent, and the
         response headers as a table. Size is the size of the body after

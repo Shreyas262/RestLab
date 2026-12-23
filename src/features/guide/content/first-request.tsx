@@ -1,5 +1,13 @@
 import { sampleHref } from "../public-apis";
-import { Code, Example, PageLink, TopicLink } from "./prose";
+import { Code, Example, PageLink, TopicLink, type GuideSection } from "./prose";
+
+export const firstRequestSections: readonly GuideSection[] = [
+  { id: "choose-a-method", title: "1. Choose a method and enter a URL" },
+  { id: "press-send", title: "2. Press Send" },
+  { id: "read-the-response", title: "3. Read the response" },
+  { id: "start-over", title: "4. Start over" },
+  { id: "next-steps", title: "Next steps" },
+];
 
 export function FirstRequest() {
   return (
@@ -10,7 +18,7 @@ export function FirstRequest() {
         browser until you press Send.
       </p>
 
-      <h2>1. Choose a method and enter a URL</h2>
+      <h2 id="choose-a-method">1. Choose a method and enter a URL</h2>
       <p>
         Pick a method from the list next to the URL field: <Code>GET</Code>,{" "}
         <Code>POST</Code>, <Code>PUT</Code>, <Code>PATCH</Code>, or{" "}
@@ -34,7 +42,7 @@ export function FirstRequest() {
         .
       </p>
 
-      <h2>2. Press Send</h2>
+      <h2 id="press-send">2. Press Send</h2>
       <p>
         You can also press <Code>Ctrl</Code>+<Code>Enter</Code> anywhere in the
         editor, or <Code>⌘</Code>+<Code>Enter</Code> on a Mac. While the request
@@ -47,7 +55,7 @@ export function FirstRequest() {
         field, and the editor opens the tab that contains it.
       </p>
 
-      <h2>3. Read the response</h2>
+      <h2 id="read-the-response">3. Read the response</h2>
       <p>
         The response appears next to the editor on a wide screen, where you can
         drag the line between them, and below it on a narrower one. A line at
@@ -65,7 +73,7 @@ export function FirstRequest() {
         explains each tab.
       </p>
 
-      <h2>4. Start over</h2>
+      <h2 id="start-over">4. Start over</h2>
       <p>
         The New button at the top of the request panel clears the editor. Next
         to the panel&apos;s title you see what you&apos;re working on. If it has
@@ -73,7 +81,7 @@ export function FirstRequest() {
         them. If you reload or close the playground, the browser asks first too.
       </p>
 
-      <h2>Next steps</h2>
+      <h2 id="next-steps">Next steps</h2>
       <ul>
         <li>
           Add query parameters, headers, or a body:{" "}
