@@ -658,6 +658,14 @@ Template:
   - Filters are not kept in the URL, as the search is not (ADR-028 note).
 - Consequences: The page still has one Client Component and stays prerendered with the full list. FR-09 changes: the page states browser-direct support for all entries at once.
 - Alternatives considered: Filters in the URL (could be shared, but need `useSearchParams`, a Suspense boundary, and an address update on each change); a table (wraps badly on phones); a category select (one at a time, and the choices are hidden).
+- Note (2026-12-24): Built, with these details:
+  - The bar is 163 to 243 px high where it can stick. So that it does not cover much of a low window, it sticks only from 720 px of height, or from 576 px where the window is at least 1024 px wide.
+  - The status line stands below the bar, at the start of the results, so its text never changes the height of the bar. It separates filters with semicolons, because some category names contain commas.
+  - A focused link stops below the bar, through a scroll margin on the links. A larger scroll padding on the page would also apply to the search field inside the bar.
+  - A filter that changes further down the page returns to the start of the results.
+  - The count on a category chip ignores the other category chips, because another category adds its entries. Chips with a count of 0 stay, so the row does not move and focus is not lost.
+  - "No key needed" leaves out the APIs with an optional key, although their samples work without one.
+  - The path of a sample is shown from the host, not from the base URL, because many base URLs contain a path.
 
 ## ADR-054: A site footer and three information pages
 

@@ -19,7 +19,7 @@ This plan breaks the work into milestones. Each milestone has a goal, deliverabl
 | M15: End-to-End Tests and Public Deployment | Planned, after M19    |
 | M16: Request and Response Panel Fixes       | Done on 2026-12-15    |
 | M17: Guide Revamp                           | Done on 2026-12-24    |
-| M18: Directory Usability                    | Planned               |
+| M18: Directory Usability                    | Done on 2026-12-24    |
 | M19: Footer and Information Pages           | Planned               |
 
 M0 to M8 and M10 to M13 are kept as they were planned, and M9 was recorded after it was done. Where a later decision changed something, `DECISIONS.md` applies.

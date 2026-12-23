@@ -34,7 +34,8 @@ export interface PublicApi {
   sample: RequestConfig;
 }
 
-const CHECKED = "2026-11-28";
+/** The date the page gives for all entries. An entry with another date shows its own (ADR-053). */
+export const DIRECTORY_CHECKED = "2026-11-28";
 
 function rows(entries: Record<string, string>): KeyValueRow[] {
   return Object.entries(entries).map(([key, value]) => ({
@@ -85,7 +86,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://jsonplaceholder.typicode.com/guide/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://jsonplaceholder.typicode.com/posts", { userId: "1" }),
   },
   {
@@ -98,7 +99,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://dummyjson.com/docs",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://dummyjson.com/products", {
       limit: "5",
       select: "title,price",
@@ -114,7 +115,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://httpbin.org/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: postJson("https://httpbin.org/anything", {
       message: "Hello from RestLab",
       count: 1,
@@ -130,7 +131,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://randomuser.me/documentation",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://randomuser.me/api/", { results: "3" }),
   },
   {
@@ -143,7 +144,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://fakestoreapi.com/docs",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://fakestoreapi.com/products/1"),
   },
   {
@@ -156,7 +157,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://restful-api.dev/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.restful-api.dev/objects"),
   },
 
@@ -170,7 +171,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://picsum.photos/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://picsum.photos/id/237/300/200"),
   },
   {
@@ -182,7 +183,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://placehold.co/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://placehold.co/600x400/png"),
   },
   {
@@ -195,7 +196,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://www.dicebear.com/how-to-use/http-api/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.dicebear.com/9.x/identicon/svg", {
       seed: "restlab",
     }),
@@ -209,7 +210,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://robohash.org/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://robohash.org/restlab.png", { size: "200x200" }),
   },
   {
@@ -221,7 +222,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://goqr.me/api/doc/create-qr-code/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.qrserver.com/v1/create-qr-code/", {
       size: "150x150",
       data: "RestLab",
@@ -236,7 +237,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://http.cat/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://http.cat/418"),
   },
   {
@@ -248,7 +249,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://flagpedia.net/download/api",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://flagcdn.com/w320/jp.png"),
   },
 
@@ -263,7 +264,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://open-meteo.com/en/docs",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.open-meteo.com/v1/forecast", {
       latitude: "52.52",
       longitude: "13.41",
@@ -280,7 +281,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://sunrise-sunset.org/api",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.sunrise-sunset.org/json", {
       lat: "36.72",
       lng: "-4.42",
@@ -296,7 +297,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://earthquake.usgs.gov/fdsnws/event/1/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://earthquake.usgs.gov/fdsnws/event/1/query", {
       format: "geojson",
       limit: "5",
@@ -313,7 +314,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://wheretheiss.at/w/developer",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.wheretheiss.at/v1/satellites/25544"),
   },
   {
@@ -326,7 +327,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://api.spaceflightnewsapi.net/v4/docs/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.spaceflightnewsapi.net/v4/articles/", {
       limit: "5",
     }),
@@ -341,7 +342,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://ll.thespacedevs.com/docs/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://ll.thespacedevs.com/2.3.0/launches/upcoming/", {
       limit: "3",
       mode: "list",
@@ -357,7 +358,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://carbon-intensity.github.io/api-definitions/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.carbonintensity.org.uk/intensity"),
   },
 
@@ -372,7 +373,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://www.zippopotam.us/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.zippopotam.us/us/90210"),
   },
   {
@@ -385,7 +386,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://postcodes.io/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.postcodes.io/postcodes/SW1A1AA"),
   },
   {
@@ -397,7 +398,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://date.nager.at/Api",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://date.nager.at/api/v3/PublicHolidays/2026/US"),
   },
   {
@@ -410,7 +411,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://www.ipify.org/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.ipify.org/", { format: "json" }),
   },
   {
@@ -424,7 +425,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
       "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get(
       "https://api.worldbank.org/v2/country/IN/indicator/SP.POP.TOTL",
       { format: "json", per_page: "5" },
@@ -440,7 +441,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://data.police.uk/docs/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://data.police.uk/api/forces"),
   },
   {
@@ -453,7 +454,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://api-portal.tfl.gov.uk/",
     apiKey: "optional",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.tfl.gov.uk/Line/Mode/tube/Status"),
   },
 
@@ -467,7 +468,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://dog.ceo/dog-api/documentation/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://dog.ceo/api/breeds/image/random"),
   },
   {
@@ -479,7 +480,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://catfact.ninja/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://catfact.ninja/fact"),
   },
   {
@@ -492,7 +493,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://developers.thecatapi.com/",
     apiKey: "optional",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.thecatapi.com/v1/images/search", { limit: "3" }),
   },
   {
@@ -504,7 +505,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://randomfox.ca/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://randomfox.ca/floof/"),
   },
   {
@@ -516,7 +517,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://github.com/wh-iterabb-it/meowfacts",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://meowfacts.herokuapp.com/"),
   },
 
@@ -530,7 +531,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://pokeapi.co/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://pokeapi.co/api/v2/pokemon/ditto"),
   },
   {
@@ -542,7 +543,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://rickandmortyapi.com/documentation",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://rickandmortyapi.com/api/character/1"),
   },
   {
@@ -554,7 +555,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://swapi.dev/documentation",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://swapi.dev/api/people/1/"),
   },
   {
@@ -566,7 +567,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://anapioficeandfire.com/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://anapioficeandfire.com/api/characters/583"),
   },
   {
@@ -579,7 +580,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://5e-bits.github.io/docs/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://www.dnd5eapi.co/api/2014/spells/fireball"),
   },
   {
@@ -591,7 +592,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://scryfall.com/docs/api",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.scryfall.com/cards/named", {
       fuzzy: "lightning bolt",
     }),
@@ -605,7 +606,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://docs.magicthegathering.io/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.magicthegathering.io/v1/cards", { pageSize: "3" }),
   },
   {
@@ -617,7 +618,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://deckofcardsapi.com/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://deckofcardsapi.com/api/deck/new/draw/", {
       count: "2",
     }),
@@ -631,7 +632,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://opentdb.com/api_config.php",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://opentdb.com/api.php", {
       amount: "5",
       type: "multiple",
@@ -646,7 +647,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://www.tvmaze.com/api",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.tvmaze.com/search/shows", { q: "office" }),
   },
   {
@@ -659,7 +660,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://disneyapi.dev/docs/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.disneyapi.dev/character", {
       name: "Mickey Mouse",
     }),
@@ -673,7 +674,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://digimon-api.vercel.app/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://digimon-api.vercel.app/api/digimon/name/agumon"),
   },
   {
@@ -685,7 +686,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://apidocs.cheapshark.com/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://www.cheapshark.com/api/1.0/deals", { pageSize: "3" }),
   },
   {
@@ -697,7 +698,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://www.freetogame.com/api-doc",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://www.freetogame.com/api/games", {
       category: "shooter",
     }),
@@ -711,7 +712,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://www.chess.com/news/view/published-data-api",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.chess.com/pub/player/hikaru"),
   },
   {
@@ -724,7 +725,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://lichess.org/api",
     apiKey: "optional",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://lichess.org/api/user/thibault"),
   },
   {
@@ -737,7 +738,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://github.com/jolpica/jolpica-f1/blob/main/docs/README.md",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.jolpi.ca/ergast/f1/2024/last/results.json"),
   },
 
@@ -751,7 +752,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://jokeapi.dev/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://v2.jokeapi.dev/joke/Programming", { type: "single" }),
   },
   {
@@ -764,7 +765,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://icanhazdadjoke.com/api",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get(
       "https://icanhazdadjoke.com/",
       {},
@@ -780,7 +781,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://api.chucknorris.io/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.chucknorris.io/jokes/random"),
   },
   {
@@ -792,7 +793,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://api.adviceslip.com/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.adviceslip.com/advice"),
   },
   {
@@ -804,7 +805,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://kanye.rest/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.kanye.rest/"),
   },
   {
@@ -816,7 +817,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://agify.io/documentation",
     apiKey: "optional",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.agify.io/", { name: "michael" }),
   },
   {
@@ -829,7 +830,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://genderize.io/documentation",
     apiKey: "optional",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.genderize.io/", { name: "peter" }),
   },
   {
@@ -842,7 +843,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://nationalize.io/documentation",
     apiKey: "optional",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.nationalize.io/", { name: "nathaniel" }),
   },
   {
@@ -854,7 +855,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://dictionaryapi.dev/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.dictionaryapi.dev/api/v2/entries/en/hello"),
   },
   {
@@ -867,7 +868,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://www.datamuse.com/api/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.datamuse.com/words", {
       ml: "ringing in the ears",
       max: "5",
@@ -883,7 +884,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://bible-api.com/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://bible-api.com/john%203:16"),
   },
 
@@ -897,7 +898,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://en.wikipedia.org/api/rest_v1/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get(
       "https://en.wikipedia.org/api/rest_v1/page/summary/Representational_state_transfer",
     ),
@@ -912,7 +913,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://openlibrary.org/developers/api",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://openlibrary.org/search.json", {
       q: "the hobbit",
       limit: "3",
@@ -929,7 +930,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://metmuseum.github.io/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get(
       "https://collectionapi.metmuseum.org/public/collection/v1/objects/45734",
     ),
@@ -943,7 +944,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://www.nobelprize.org/about/developer-zone-2/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.nobelprize.org/2.1/laureates", { limit: "3" }),
   },
   {
@@ -957,7 +958,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
       "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.crossref.org/works", {
       rows: "3",
       query: "representational state transfer",
@@ -973,7 +974,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://archive.org/help/wayback_api.php",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://archive.org/wayback/available", {
       url: "example.com",
     }),
@@ -990,7 +991,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://frankfurter.dev/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.frankfurter.dev/v1/latest", {
       base: "EUR",
       symbols: "USD,GBP",
@@ -1005,7 +1006,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://www.exchangerate-api.com/docs/free",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://open.er-api.com/v6/latest/USD"),
   },
   {
@@ -1018,7 +1019,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://docs.coingecko.com/",
     apiKey: "optional",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.coingecko.com/api/v3/simple/price", {
       ids: "bitcoin,ethereum",
       vs_currencies: "usd",
@@ -1033,7 +1034,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://docs.cdp.coinbase.com/coinbase-app/track-apis/prices",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.coinbase.com/v2/prices/BTC-USD/spot"),
   },
   {
@@ -1046,7 +1047,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://fiscaldata.treasury.gov/api-documentation/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get(
       "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny",
       { sort: "-record_date", "page[size]": "1" },
@@ -1064,7 +1065,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://docs.github.com/en/rest",
     apiKey: "optional",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.github.com/repos/vercel/next.js"),
   },
   {
@@ -1076,7 +1077,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://docs.gitlab.com/api/rest/",
     apiKey: "optional",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://gitlab.com/api/v4/projects", {
       search: "gitlab-runner",
       per_page: "3",
@@ -1091,7 +1092,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://github.com/npm/registry/blob/main/docs/REGISTRY-API.md",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://registry.npmjs.org/react/latest"),
   },
   {
@@ -1103,7 +1104,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://docs.pypi.org/api/json/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://pypi.org/pypi/requests/json"),
   },
   {
@@ -1116,7 +1117,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://www.jsdelivr.com/docs/data.jsdelivr.com",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://data.jsdelivr.com/v1/stats/packages/npm/react", {
       period: "week",
     }),
@@ -1130,7 +1131,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://github.com/HackerNews/API",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://hacker-news.firebaseio.com/v0/item/8863.json"),
   },
   {
@@ -1142,7 +1143,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://hn.algolia.com/api",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://hn.algolia.com/api/v1/search", {
       query: "rest api",
       hitsPerPage: "5",
@@ -1158,7 +1159,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://api.stackexchange.com/docs",
     apiKey: "optional",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.stackexchange.com/2.3/questions", {
       order: "desc",
       sort: "activity",
@@ -1178,7 +1179,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://openfoodfacts.github.io/openfoodfacts-server/api/",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get(
       "https://world.openfoodfacts.org/api/v2/product/3017624010701.json",
       { fields: "product_name,brands,nutriscore_grade" },
@@ -1193,7 +1194,7 @@ export const PUBLIC_APIS: readonly PublicApi[] = [
     docsUrl: "https://www.openbrewerydb.org/documentation",
     apiKey: "none",
     browserDirect: true,
-    lastChecked: CHECKED,
+    lastChecked: DIRECTORY_CHECKED,
     sample: get("https://api.openbrewerydb.org/v1/breweries", {
       per_page: "3",
     }),

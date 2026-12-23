@@ -174,6 +174,14 @@
   text-decoration: underline;
 }
 
+/* Where the directory's filter bar stays in view: not where it would cover much of a low window (ADR-053). */
+@custom-variant filter-bar-sticks {
+  @media (width >= 40rem) and (height >= 45rem),
+    (width >= 64rem) and (height >= 36rem) {
+    @slot;
+  }
+}
+
 /* A faint dot grid, so the playground reads as a workspace. Never put text straight on it. */
 @utility bg-dots {
   background-image: radial-gradient(

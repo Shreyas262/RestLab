@@ -1,7 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import ApisPage from "@/app/apis/page";
-import { API_CATEGORIES, PUBLIC_APIS } from "@/features/guide/public-apis";
+import {
+  API_CATEGORIES,
+  DIRECTORY_CHECKED,
+  PUBLIC_APIS,
+} from "@/features/guide/public-apis";
 
 function entry(name: string) {
   return within(screen.getByRole("article", { name }));
@@ -18,14 +23,10 @@ describe("public API directory page (FR-09)", () => {
     }
   });
 
-  test("links each category from the category list", () => {
+  test("says once that every entry works browser-direct, and when they were checked", () => {
     render(<ApisPage />);
-    const nav = within(screen.getByRole("navigation", { name: "Categories" }));
-    for (const category of API_CATEGORIES) {
-      expect(
-        nav.getByRole("link", { name: category.name }).getAttribute("href"),
-      ).toBe(`#${category.id}`);
-    }
+    expect(screen.getByText(/every entry works browser-direct/)).toBeDefined();
+    expect(screen.getAllByText(DIRECTORY_CHECKED)).toHaveLength(1);
   });
 
   test("gives every entry a Try it link to the playground with its sample", () => {
@@ -46,14 +47,8 @@ describe("public API directory page (FR-09)", () => {
     expect(
       jsonplaceholder.getByText("https://jsonplaceholder.typicode.com"),
     ).toBeDefined();
-    expect(jsonplaceholder.getByText("Not needed")).toBeDefined();
-    expect(jsonplaceholder.getByText("Yes")).toBeDefined();
-    expect(jsonplaceholder.getByText("2026-11-28")).toBeDefined();
-    expect(
-      jsonplaceholder.getByText(
-        "GET https://jsonplaceholder.typicode.com/posts?userId=1",
-      ),
-    ).toBeDefined();
+    expect(jsonplaceholder.getByText("GET")).toBeDefined();
+    expect(jsonplaceholder.getByText("/posts?userId=1")).toBeDefined();
 
     const docs = jsonplaceholder.getByRole("link", {
       name: "Documentation for JSONPlaceholder (opens in a new tab)",
@@ -65,8 +60,16 @@ describe("public API directory page (FR-09)", () => {
     expect(docs.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
-  test("labels an optional key as optional", () => {
+  test("marks an entry only where a key is optional", () => {
     render(<ApisPage />);
-    expect(entry("GitHub REST API").getByText("Optional")).toBeDefined();
+    expect(entry("GitHub REST API").getByText("Key optional")).toBeDefined();
+    expect(screen.getAllByText("Key optional")).toHaveLength(
+      PUBLIC_APIS.filter((api) => api.apiKey === "optional").length,
+    );
+  });
+
+  test("the prerendered page holds every entry, without JavaScript", () => {
+    const html = renderToString(<ApisPage />);
+    expect(html.match(/<article/g)).toHaveLength(PUBLIC_APIS.length);
   });
 });

@@ -41,8 +41,11 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - "On this page" at the top of each guide topic links to its sections (ADR-052).
 - Concepts in the guide, with cited sources: How HTTP works, URLs and query strings, HTTP methods, Status codes, Headers, JSON and media types, REST, Authentication, CORS and the same-origin policy, Redirects and caching, and cURL (ADR-052).
 
+- Filters in the public API directory: a chip for each category and "No key needed", with counts, which combine with the search. The bar stays in view on wider screens, and "Clear filters" resets it (ADR-053).
+
 ### Changed
 
+- Directory entries are shorter: the sample as a method badge and path, and "Key optional" only where it applies. The introduction says once that every entry works browser-direct and when they were checked. The category chips replace the links that jumped down the page (ADR-053).
 - The guide is arranged in groups, on `/guide` and in the topic list. The topics keep their addresses (ADR-052).
 - On narrow screens, the guide's topic list is folded up above the article. On wide ones it scrolls by itself when it doesn't fit (ADR-052).
 - A template needs a URL. Save, Save as new, and the update of a loaded template are refused while the URL is blank, with the reason under the URL field. Anything else may still be unfinished, and templates saved earlier without a URL still load (ADR-050).
