@@ -7,9 +7,9 @@ const conceptSlugs =
     (topic) => topic.slug,
   ) ?? [];
 
-// These rules have nothing to check until the first concept page is added.
 describe("guide sources (ADR-052)", () => {
   test("every concept, and nothing else, has sources", () => {
+    expect(conceptSlugs).not.toEqual([]);
     expect(Object.keys(GUIDE_SOURCES).sort()).toEqual([...conceptSlugs].sort());
   });
 

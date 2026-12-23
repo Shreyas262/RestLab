@@ -10,13 +10,17 @@ import {
 } from "./guide-topics";
 
 describe("guide topics (FR-09)", () => {
-  test("covers the five FR-09 topics in reading order", () => {
+  test("covers the FR-09 topics in reading order", () => {
     expect(GUIDE_TOPICS.map((topic) => topic.slug)).toEqual([
       "first-request",
       "parameters-headers-body",
       "reading-responses",
       "strategies-and-cors",
       "saved-templates",
+      "how-http-works",
+      "urls-and-query-strings",
+      "http-methods",
+      "status-codes",
     ]);
   });
 

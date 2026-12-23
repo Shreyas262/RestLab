@@ -1,12 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { GUIDE_TOPICS, guideHref, SHOWN_GUIDE_GROUPS } from "../guide-topics";
+import { guideSources } from "../guide-sources";
 import { findPublicApi, SAMPLE_PARAM } from "../public-apis";
 import { GuideArticle } from "./guide-article";
 import { GuideIndex } from "./guide-index";
 
 const firstTopic = GUIDE_TOPICS[0];
-const lastTopic = GUIDE_TOPICS[GUIDE_TOPICS.length - 1];
 
 function topicNav() {
   return within(screen.getByRole("navigation", { name: "Guide topics" }));
@@ -82,7 +82,9 @@ describe("guide article (FR-09)", () => {
         "/apis",
         ...GUIDE_TOPICS.map((item) => guideHref(item.slug)),
       ]);
+      const sourceUrls = guideSources(topic.slug).map((source) => source.url);
       for (const link of article.getAllByRole("link")) {
+        if (sourceUrls.includes(link.getAttribute("href") ?? "")) continue;
         const url = new URL(
           link.getAttribute("href") ?? "",
           `http://test${guideHref(topic.slug)}`,
@@ -120,6 +122,44 @@ describe("guide article (FR-09)", () => {
       }
     },
   );
+
+  test.each(GUIDE_TOPICS.filter(({ slug }) => guideSources(slug).length > 0))(
+    "$slug ties the concept to RestLab, offers a sample, and ends with its sources (ADR-052)",
+    (topic) => {
+      render(<GuideArticle topic={topic} />);
+
+      const article = within(
+        screen.getByRole("article", { name: topic.title }),
+      );
+      expect(
+        article
+          .getAllByRole("heading", { level: 2 })
+          .slice(-2)
+          .map((heading) => heading.textContent),
+      ).toEqual(["In RestLab", "Sources"]);
+      const hrefs = article
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href") ?? "");
+      expect(hrefs.some((href) => href.startsWith(`/?${SAMPLE_PARAM}=`))).toBe(
+        true,
+      );
+      for (const source of guideSources(topic.slug)) {
+        expect(hrefs).toContain(source.url);
+      }
+    },
+  );
+
+  test("starts a group without a previous link and ends it without a next link", () => {
+    for (const { topics } of SHOWN_GUIDE_GROUPS) {
+      const start = render(<GuideArticle topic={topics[0]} />);
+      expect(pagerNav().queryByRole("link", { name: /^Previous/ })).toBeNull();
+      start.unmount();
+
+      const end = render(<GuideArticle topic={topics[topics.length - 1]} />);
+      expect(pagerNav().queryByRole("link", { name: /^Next/ })).toBeNull();
+      end.unmount();
+    }
+  });
 
   test("groups the topic list as on the hub", () => {
     render(<GuideArticle topic={firstTopic} />);
@@ -160,14 +200,5 @@ describe("guide article (FR-09)", () => {
         .getByRole("link", { name: `Next: ${GUIDE_TOPICS[2].title}` })
         .getAttribute("href"),
     ).toBe(guideHref(GUIDE_TOPICS[2].slug));
-  });
-
-  test("has no previous link on the first topic and no next link on the last", () => {
-    const { unmount } = render(<GuideArticle topic={firstTopic} />);
-    expect(pagerNav().queryByRole("link", { name: /^Previous/ })).toBeNull();
-    unmount();
-
-    render(<GuideArticle topic={lastTopic} />);
-    expect(pagerNav().queryByRole("link", { name: /^Next/ })).toBeNull();
   });
 });

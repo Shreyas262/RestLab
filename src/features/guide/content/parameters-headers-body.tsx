@@ -27,7 +27,11 @@ export function ParametersHeadersBody() {
       </p>
       <p>
         You don&apos;t need to encode anything. Values are encoded for you, and
-        parameters already in the URL are kept, with yours added after them.
+        parameters already in the URL are kept, with yours added after them.{" "}
+        <TopicLink slug="urls-and-query-strings">
+          URLs and query strings
+        </TopicLink>{" "}
+        explains the encoding.
       </p>
       <Example label="URL https://dummyjson.com/products/search, parameter q = phone case">
         Final URL: https://dummyjson.com/products/search?q=phone%20case

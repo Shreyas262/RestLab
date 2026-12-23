@@ -1,4 +1,11 @@
 import type { GuideTopicSlug } from "../guide-topics";
+import { HowHttpWorks, howHttpWorksSections } from "./concepts/how-http-works";
+import { HttpMethods, httpMethodsSections } from "./concepts/http-methods";
+import { StatusCodes, statusCodesSections } from "./concepts/status-codes";
+import {
+  UrlsAndQueryStrings,
+  urlsAndQueryStringsSections,
+} from "./concepts/urls-and-query-strings";
 import { FirstRequest, firstRequestSections } from "./first-request";
 import {
   ParametersHeadersBody,
@@ -39,4 +46,11 @@ export const GUIDE_CONTENT: Readonly<Record<GuideTopicSlug, GuideContent>> = {
     Content: SavedTemplates,
     sections: savedTemplatesSections,
   },
+  "how-http-works": { Content: HowHttpWorks, sections: howHttpWorksSections },
+  "urls-and-query-strings": {
+    Content: UrlsAndQueryStrings,
+    sections: urlsAndQueryStringsSections,
+  },
+  "http-methods": { Content: HttpMethods, sections: httpMethodsSections },
+  "status-codes": { Content: StatusCodes, sections: statusCodesSections },
 };

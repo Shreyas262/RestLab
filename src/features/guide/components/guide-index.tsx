@@ -9,9 +9,9 @@ export function GuideIndex() {
       <div className="flex flex-col gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">Guide</h1>
         <p className="text-muted-foreground">
-          Short pages on how to use RestLab, one topic each. Start with the
-          first if you&apos;re new, or jump to the one you need. To try a real
-          API right away, open the{" "}
+          Short pages on how to use RestLab and on the ideas behind REST APIs,
+          one topic each. Start with the first if you&apos;re new, or jump to
+          the one you need. To try a real API right away, open the{" "}
           <Link href="/apis" className={linkClass}>
             Public APIs
           </Link>{" "}

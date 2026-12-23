@@ -30,11 +30,12 @@ Request cancelled.`}
       </Example>
       <p>
         An HTTP error is still a full response with headers and a body, and
-        those often explain what went wrong. A failed request means no response
-        arrived: the server couldn&apos;t be reached, the browser blocked the
-        response, it took longer than 15 seconds, or it was larger than 5 MB. A
-        PDF or ZIP file may take 30 seconds and have 25 MB when it is sent from
-        Browser-direct.
+        those often explain what went wrong.{" "}
+        <TopicLink slug="status-codes">Status codes</TopicLink> lists the common
+        ones. A failed request means no response arrived: the server
+        couldn&apos;t be reached, the browser blocked the response, it took
+        longer than 15 seconds, or it was larger than 5 MB. A PDF or ZIP file
+        may take 30 seconds and have 25 MB when it is sent from Browser-direct.
       </p>
       <p>
         While the next request is running, the last response stays in place,

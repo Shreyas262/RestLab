@@ -262,7 +262,7 @@ Three tasks, one commit each:
 
 1. **Structure** (ADR-052), done on 2026-12-23. The hub at `/guide` with the groups "Using RestLab" and "Concepts", the grouped topic list, the list of sections on each page, and the sources as data with their test. The five existing topics move into the first group without changing their addresses.
 2. **Concept pages**, in three batches, each with a plan of its content and sources for approval first:
-   - How HTTP works; URLs and query strings; HTTP methods; Status codes.
+   - How HTTP works; URLs and query strings; HTTP methods; Status codes. Done on 2026-12-23.
    - Headers; JSON and media types; REST; Authentication.
    - CORS and the same-origin policy; Redirects and caching; cURL.
 3. **Sources.** Candidates, confirmed and dated when the page is written: RFC 9110 (HTTP Semantics), RFC 9111 (HTTP Caching), RFC 9112 (HTTP/1.1), RFC 3986 (URI), the WHATWG URL and Fetch Standards, RFC 5789 (PATCH), the IANA registries of status codes, field names, and media types, RFC 8259 (JSON), RFC 6838 (media types), Fielding's dissertation, chapter 5 (REST), RFC 6750 (bearer tokens), RFC 7617 (basic authentication), the curl manual and "Everything curl", and MDN for each topic. Checking them reaches external sites, which is asked for before each batch.

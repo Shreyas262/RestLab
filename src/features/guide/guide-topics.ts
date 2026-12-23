@@ -43,7 +43,32 @@ const groups = [
     title: "Concepts",
     intro:
       "The ideas that REST APIs are built on, with links to the documents that define them.",
-    topics: [],
+    topics: [
+      {
+        slug: "how-http-works",
+        title: "How HTTP works",
+        summary:
+          "Clients, servers, and what a request and a response are made of.",
+      },
+      {
+        slug: "urls-and-query-strings",
+        title: "URLs and query strings",
+        summary:
+          "The parts of a URL, how parameters are written, and why some characters are encoded.",
+      },
+      {
+        slug: "http-methods",
+        title: "HTTP methods",
+        summary:
+          "What GET, POST, PUT, PATCH, and DELETE mean, and which requests are safe to repeat.",
+      },
+      {
+        slug: "status-codes",
+        title: "Status codes",
+        summary:
+          "What the three digits tell you, from 200 to 503, and what it means when there are none.",
+      },
+    ],
   },
 ] as const;
 

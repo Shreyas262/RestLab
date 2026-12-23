@@ -39,10 +39,11 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - FR-12 and ADR-048, and a section on authentication in the guide.
 - Clear in the response panel: after a question, it removes the response or failure and brings back the empty panel with the sample requests. The editor and the history stay as they are (ADR-051).
 - "On this page" at the top of each guide topic links to its sections (ADR-052).
+- Concepts in the guide, with cited sources: How HTTP works, URLs and query strings, HTTP methods, and Status codes (ADR-052).
 
 ### Changed
 
-- The guide is arranged in groups, on `/guide` and in the topic list, ready for the concept pages. The topics keep their addresses (ADR-052).
+- The guide is arranged in groups, on `/guide` and in the topic list. The topics keep their addresses (ADR-052).
 - A template needs a URL. Save, Save as new, and the update of a loaded template are refused while the URL is blank, with the reason under the URL field. Anything else may still be unfinished, and templates saved earlier without a URL still load (ADR-050).
 - Add header on the Headers tab opens a menu: Custom header adds an empty row as before, and six common headers come with their name and a usual value or an example. The last item opens the Auth tab (ADR-049).
 - Request and response start at the same size and fill the window from 1280 px. Long content scrolls inside its panel (ADR-043).
