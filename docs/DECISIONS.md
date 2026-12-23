@@ -642,6 +642,7 @@ Template:
 - Consequences: Much more text to keep correct. The standards change rarely, but the "In RestLab" sections change with the product. Every source link is checked by hand, like the directory, before a release (`TESTING_STRATEGY.md` §7).
 - Alternatives considered: A separate `/learn` section in the header (a fourth item crowds the header on phones); links to MDN without pages of our own (no connection to RestLab, and readers leave the app); MDX (a new dependency for content that works as TSX); one long page per group (hard to link to one concept).
 - Note (2026-12-23): The structure is built. A group is hidden while it has no topics, so "Concepts" appears with the first batch of its pages. The sections of a page are listed as data next to its content, and a test compares them with the headings. The `id` of a heading is part of a public link, so it is not changed without a reason.
+- Note (2026-12-24): With 16 topics, the list would push the article far down on phones. Below 1024 px it is a native `<details>` that starts folded up. The list is rendered twice, once for each width, and CSS shows one, because a `<details>` that is open on wide screens only needs client JavaScript.
 
 ## ADR-053: Directory filters and leaner entries
 

@@ -148,6 +148,151 @@ export const GUIDE_SOURCES: Readonly<
       lastChecked: "2026-12-23",
     },
   ],
+  headers: [
+    {
+      kind: "primary",
+      title: "RFC 9110: HTTP Semantics",
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc9110/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "primary",
+      title:
+        'RFC 6648: Deprecating the "X-" Prefix and Similar Constructs in Application Protocols',
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc6648/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "primary",
+      title: "HTTP Field Name Registry",
+      publisher: "IANA",
+      url: "https://www.iana.org/assignments/http-fields",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "companion",
+      title: "HTTP headers",
+      publisher: "MDN Web Docs",
+      url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+      lastChecked: "2026-12-23",
+    },
+  ],
+  "json-and-media-types": [
+    {
+      kind: "primary",
+      title:
+        "RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format",
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc8259/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "primary",
+      title: "RFC 6838: Media Type Specifications and Registration Procedures",
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc6838/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "primary",
+      title: "RFC 9110: HTTP Semantics",
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc9110/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "primary",
+      title: "Media Types",
+      publisher: "IANA",
+      url: "https://www.iana.org/assignments/media-types",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "companion",
+      title: "Working with JSON",
+      publisher: "MDN Web Docs",
+      url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/JSON",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "companion",
+      title: "Media types (MIME types)",
+      publisher: "MDN Web Docs",
+      url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types",
+      lastChecked: "2026-12-23",
+    },
+  ],
+  rest: [
+    {
+      kind: "primary",
+      title:
+        "Architectural Styles and the Design of Network-based Software Architectures, chapter 5: REST",
+      publisher: "Roy T. Fielding, University of California, Irvine",
+      url: "https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "primary",
+      title: "RFC 9110: HTTP Semantics",
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc9110/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "companion",
+      title: "REST",
+      publisher: "MDN Web Docs",
+      url: "https://developer.mozilla.org/en-US/docs/Glossary/REST",
+      lastChecked: "2026-12-23",
+    },
+  ],
+  authentication: [
+    {
+      kind: "primary",
+      title: "RFC 9110: HTTP Semantics",
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc9110/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "primary",
+      title: "RFC 7617: The 'Basic' HTTP Authentication Scheme",
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc7617/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "primary",
+      title:
+        "RFC 6750: The OAuth 2.0 Authorization Framework: Bearer Token Usage",
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc6750/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "primary",
+      title: "RFC 9700: Best Current Practice for OAuth 2.0 Security",
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc9700/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "primary",
+      title: "HTTP Authentication Scheme Registry",
+      publisher: "IANA",
+      url: "https://www.iana.org/assignments/http-authschemes",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "companion",
+      title: "HTTP authentication",
+      publisher: "MDN Web Docs",
+      url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication",
+      lastChecked: "2026-12-23",
+    },
+  ],
 };
 
 export function guideSources(slug: GuideTopicSlug): readonly GuideSource[] {

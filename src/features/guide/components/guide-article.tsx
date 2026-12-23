@@ -1,17 +1,15 @@
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 import { GUIDE_CONTENT } from "../content";
 import { linkClass } from "../content/prose";
 import {
   adjacentGuideTopics,
-  GUIDE_PATH,
   guideHref,
-  SHOWN_GUIDE_GROUPS,
   type GuideTopic,
 } from "../guide-topics";
 import { guideSources } from "../guide-sources";
 import { GuideSourcesList, SOURCES_SECTION } from "./guide-sources-list";
+import { GuideTopicList } from "./guide-topic-list";
 
 // Content components stay plain markup; spacing and list styles for their elements are set here once.
 const proseClass =
@@ -26,47 +24,7 @@ export function GuideArticle({ topic }: { topic: GuideTopic }) {
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,52rem)]">
-      <nav aria-label="Guide topics" className="text-sm lg:sticky lg:top-20">
-        <p className="mb-2 px-2.5 font-medium">
-          <Link href={GUIDE_PATH} className={linkClass}>
-            Guide
-          </Link>
-        </p>
-        {SHOWN_GUIDE_GROUPS.map((group) => (
-          <div key={group.id} className="mt-3">
-            <p
-              id={`guide-group-${group.id}`}
-              className="mb-1 px-2.5 text-xs font-medium text-muted-foreground"
-            >
-              {group.title}
-            </p>
-            <ol
-              aria-labelledby={`guide-group-${group.id}`}
-              className="flex flex-col gap-0.5"
-            >
-              {group.topics.map((item) => {
-                const current = item.slug === topic.slug;
-                return (
-                  <li key={item.slug}>
-                    <Link
-                      href={guideHref(item.slug)}
-                      aria-current={current ? "page" : undefined}
-                      className={cn(
-                        "block rounded-lg px-2.5 py-1.5 transition-colors",
-                        current
-                          ? "bg-primary font-medium text-primary-foreground"
-                          : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
-                      )}
-                    >
-                      {item.title}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        ))}
-      </nav>
+      <GuideTopicList current={topic.slug} />
 
       <article
         aria-labelledby="guide-topic-title"

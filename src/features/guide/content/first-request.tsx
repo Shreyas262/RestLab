@@ -85,8 +85,9 @@ export function FirstRequest() {
       <ul>
         <li>
           Learn what happens when you press Send:{" "}
-          <TopicLink slug="how-http-works">How HTTP works</TopicLink> and{" "}
-          <TopicLink slug="http-methods">HTTP methods</TopicLink>.
+          <TopicLink slug="how-http-works">How HTTP works</TopicLink>,{" "}
+          <TopicLink slug="http-methods">HTTP methods</TopicLink>, and{" "}
+          <TopicLink slug="rest">REST</TopicLink>.
         </li>
         <li>
           Add query parameters, headers, or a body:{" "}

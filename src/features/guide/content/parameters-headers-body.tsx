@@ -40,7 +40,9 @@ export function ParametersHeadersBody() {
       <h2 id="authentication">Authentication</h2>
       <p>
         If an API needs a token, a password, or a key, choose the type on the
-        Auth tab. The API&apos;s documentation says which one it uses.
+        Auth tab. The API&apos;s documentation says which one it uses.{" "}
+        <TopicLink slug="authentication">Authentication</TopicLink> explains the
+        types.
       </p>
       <ul>
         <li>
@@ -78,7 +80,8 @@ export function ParametersHeadersBody() {
         a short description. Choosing one fills in its name, and a usual value
         where there is one, such as <Code>Accept: application/json</Code> to ask
         for JSON. Type to replace the value. For an <Code>Authorization</Code>{" "}
-        header, use the Auth tab, which the last item of the menu opens.
+        header, use the Auth tab, which the last item of the menu opens.{" "}
+        <TopicLink slug="headers">Headers</TopicLink> explains the common ones.
       </p>
       <p>
         Browsers don&apos;t let web pages set some headers, such as{" "}
@@ -98,7 +101,9 @@ export function ParametersHeadersBody() {
       <p>
         Choose a body type on the Body tab: none, JSON, or text. JSON must be
         valid before the request can be sent, and the error points to the
-        problem.
+        problem.{" "}
+        <TopicLink slug="json-and-media-types">JSON and media types</TopicLink>{" "}
+        lists common mistakes.
       </p>
       <Example label="A JSON body for POST https://httpbin.org/anything">
         {`{

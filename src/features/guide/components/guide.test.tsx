@@ -12,6 +12,17 @@ function topicNav() {
   return within(screen.getByRole("navigation", { name: "Guide topics" }));
 }
 
+/** Both forms of the list are in the page; CSS, which jsdom doesn't apply, shows one of them. */
+function topicLists() {
+  const nav = screen.getByRole("navigation", { name: "Guide topics" });
+  const narrow = nav.querySelector("details");
+  const wide = narrow?.nextElementSibling;
+  if (!narrow || !(wide instanceof HTMLElement)) {
+    throw new Error("Expected a folded and an open topic list.");
+  }
+  return { narrow, wide };
+}
+
 function pagerNav() {
   return within(
     screen.getByRole("navigation", { name: "Previous and next topics" }),
@@ -161,30 +172,46 @@ describe("guide article (FR-09)", () => {
     }
   });
 
-  test("groups the topic list as on the hub", () => {
+  test.each(["narrow", "wide"] as const)(
+    "groups the %s topic list as on the hub",
+    (form) => {
+      render(<GuideArticle topic={firstTopic} />);
+      const list = topicLists()[form];
+
+      for (const group of SHOWN_GUIDE_GROUPS) {
+        expect(
+          within(within(list).getByRole("list", { name: group.title }))
+            .getAllByRole("link")
+            .map((link) => link.textContent),
+        ).toEqual(group.topics.map((topic) => topic.title));
+      }
+    },
+  );
+
+  test.each(["narrow", "wide"] as const)(
+    "marks the current topic in the %s topic list",
+    (form) => {
+      render(<GuideArticle topic={GUIDE_TOPICS[2]} />);
+      const list = within(topicLists()[form]);
+
+      for (const topic of GUIDE_TOPICS) {
+        const link = list.getByRole("link", { name: topic.title });
+        expect(link.getAttribute("aria-current")).toBe(
+          topic === GUIDE_TOPICS[2] ? "page" : null,
+        );
+      }
+      expect(
+        list.getByRole("link", { name: "Guide" }).getAttribute("href"),
+      ).toBe("/guide");
+    },
+  );
+
+  test("the topic list for narrow screens starts folded up (ADR-052)", () => {
     render(<GuideArticle topic={firstTopic} />);
 
-    for (const group of SHOWN_GUIDE_GROUPS) {
-      expect(
-        within(topicNav().getByRole("list", { name: group.title }))
-          .getAllByRole("link")
-          .map((link) => link.textContent),
-      ).toEqual(group.topics.map((topic) => topic.title));
-    }
-  });
-
-  test("marks the current topic in the topic list", () => {
-    render(<GuideArticle topic={GUIDE_TOPICS[2]} />);
-
-    for (const topic of GUIDE_TOPICS) {
-      const link = topicNav().getByRole("link", { name: topic.title });
-      expect(link.getAttribute("aria-current")).toBe(
-        topic === GUIDE_TOPICS[2] ? "page" : null,
-      );
-    }
-    expect(
-      topicNav().getByRole("link", { name: "Guide" }).getAttribute("href"),
-    ).toBe("/guide");
+    const { narrow } = topicLists();
+    expect(narrow.open).toBe(false);
+    expect(narrow.querySelector("summary")?.textContent).toBe("Guide topics");
   });
 
   test("links the previous and next topics", () => {

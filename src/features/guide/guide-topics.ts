@@ -68,6 +68,30 @@ const groups = [
         summary:
           "What the three digits tell you, from 200 to 503, and what it means when there are none.",
       },
+      {
+        slug: "headers",
+        title: "Headers",
+        summary:
+          "What headers are for, the ones you will meet most, and how names and values work.",
+      },
+      {
+        slug: "json-and-media-types",
+        title: "JSON and media types",
+        summary:
+          "How JSON is written, mistakes to avoid, and how each side knows the format of a body.",
+      },
+      {
+        slug: "rest",
+        title: "REST",
+        summary:
+          "Resources, representations, and what people mean when they call an API REST.",
+      },
+      {
+        slug: "authentication",
+        title: "Authentication",
+        summary:
+          "Basic, bearer tokens, and API keys, what 401 and 403 mean, and how to keep secrets safe.",
+      },
     ],
   },
 ] as const;

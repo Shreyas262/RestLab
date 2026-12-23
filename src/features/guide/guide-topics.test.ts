@@ -21,6 +21,10 @@ describe("guide topics (FR-09)", () => {
       "urls-and-query-strings",
       "http-methods",
       "status-codes",
+      "headers",
+      "json-and-media-types",
+      "rest",
+      "authentication",
     ]);
   });
 

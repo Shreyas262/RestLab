@@ -1,6 +1,16 @@
 import type { GuideTopicSlug } from "../guide-topics";
+import {
+  Authentication,
+  authenticationSections,
+} from "./concepts/authentication";
+import { Headers, headersSections } from "./concepts/headers";
 import { HowHttpWorks, howHttpWorksSections } from "./concepts/how-http-works";
 import { HttpMethods, httpMethodsSections } from "./concepts/http-methods";
+import {
+  JsonAndMediaTypes,
+  jsonAndMediaTypesSections,
+} from "./concepts/json-and-media-types";
+import { Rest, restSections } from "./concepts/rest";
 import { StatusCodes, statusCodesSections } from "./concepts/status-codes";
 import {
   UrlsAndQueryStrings,
@@ -53,4 +63,11 @@ export const GUIDE_CONTENT: Readonly<Record<GuideTopicSlug, GuideContent>> = {
   },
   "http-methods": { Content: HttpMethods, sections: httpMethodsSections },
   "status-codes": { Content: StatusCodes, sections: statusCodesSections },
+  headers: { Content: Headers, sections: headersSections },
+  "json-and-media-types": {
+    Content: JsonAndMediaTypes,
+    sections: jsonAndMediaTypesSections,
+  },
+  rest: { Content: Rest, sections: restSections },
+  authentication: { Content: Authentication, sections: authenticationSections },
 };
