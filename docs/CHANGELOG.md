@@ -39,7 +39,7 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - FR-12 and ADR-048, and a section on authentication in the guide.
 - Clear in the response panel: after a question, it removes the response or failure and brings back the empty panel with the sample requests. The editor and the history stay as they are (ADR-051).
 - "On this page" at the top of each guide topic links to its sections (ADR-052).
-- Concepts in the guide, with cited sources: How HTTP works, URLs and query strings, HTTP methods, Status codes, Headers, JSON and media types, REST, and Authentication (ADR-052).
+- Concepts in the guide, with cited sources: How HTTP works, URLs and query strings, HTTP methods, Status codes, Headers, JSON and media types, REST, Authentication, CORS and the same-origin policy, Redirects and caching, and cURL (ADR-052).
 
 ### Changed
 

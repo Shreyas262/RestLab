@@ -293,6 +293,82 @@ export const GUIDE_SOURCES: Readonly<
       lastChecked: "2026-12-23",
     },
   ],
+  cors: [
+    {
+      kind: "primary",
+      title: "Fetch Standard",
+      publisher: "WHATWG",
+      url: "https://fetch.spec.whatwg.org/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "primary",
+      title: "RFC 6454: The Web Origin Concept",
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc6454/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "companion",
+      title: "Cross-Origin Resource Sharing (CORS)",
+      publisher: "MDN Web Docs",
+      url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "companion",
+      title: "Same-origin policy",
+      publisher: "MDN Web Docs",
+      url: "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy",
+      lastChecked: "2026-12-23",
+    },
+  ],
+  "redirects-and-caching": [
+    {
+      kind: "primary",
+      title: "RFC 9110: HTTP Semantics",
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc9110/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "primary",
+      title: "RFC 9111: HTTP Caching",
+      publisher: "IETF",
+      url: "https://www.rfc-editor.org/info/rfc9111/",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "companion",
+      title: "Redirections in HTTP",
+      publisher: "MDN Web Docs",
+      url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Redirections",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "companion",
+      title: "HTTP caching",
+      publisher: "MDN Web Docs",
+      url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+      lastChecked: "2026-12-23",
+    },
+  ],
+  curl: [
+    {
+      kind: "primary",
+      title: "curl manual page",
+      publisher: "curl project",
+      url: "https://curl.se/docs/manpage.html",
+      lastChecked: "2026-12-23",
+    },
+    {
+      kind: "companion",
+      title: "Everything curl",
+      publisher: "curl project",
+      url: "https://everything.curl.dev/",
+      lastChecked: "2026-12-23",
+    },
+  ],
 };
 
 export function guideSources(slug: GuideTopicSlug): readonly GuideSource[] {

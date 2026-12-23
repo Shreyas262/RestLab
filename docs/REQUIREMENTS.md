@@ -142,7 +142,7 @@ The application must offer light and dark themes with a visible toggle. The defa
 The application must help first-time users without getting in the way of experienced ones (ADR-028).
 
 - Guide pages that explain how to use RestLab: sending a first request, parameters, headers, and body, reading the response tabs, execution strategies and CORS, and saved templates with their storage and encryption limits.
-- Guide pages that explain the concepts RestLab is built on: HTTP, URLs and query strings, methods, status codes, headers, JSON and media types, REST, authentication, CORS and the same-origin policy, redirects and caching, and cURL. Each ties the concept to RestLab and cites its sources, primary specifications first, each with the date it was last checked (ADR-052). _(Eight are built, up to authentication; the others are planned, M17.)_
+- Guide pages that explain the concepts RestLab is built on: HTTP, URLs and query strings, methods, status codes, headers, JSON and media types, REST, authentication, CORS and the same-origin policy, redirects and caching, and cURL. Each ties the concept to RestLab and cites its sources, primary specifications first, each with the date it was last checked (ADR-052).
 - A directory of free public APIs. Each entry states what the API offers, its base URL, whether it needs a key, whether it works browser-direct, and the date it was last checked.
 - The directory can be searched, and filtered by category and by whether a key is needed. Where every entry works browser-direct and was checked on the same date, the page says so once instead of on each entry (ADR-053). _(Planned, M18.)_
 - Entries are not restricted to JSONPlaceholder or DummyJSON.
@@ -278,7 +278,7 @@ The MVP includes:
 
 ## 5. Out of Scope for MVP
 
-The MVP left these out. cURL import and export (FR-10, M10), response search and download (FR-05, M11), request history (FR-11, M12), and authentication (FR-12, M13) were added after it. Improvements to the request and response panels (M16), the guide (M17), and the directory (M18), and a footer with information pages (FR-13, M19) are scheduled (`PROJECT_PLAN.md` §3).
+The MVP left these out. cURL import and export (FR-10, M10), response search and download (FR-05, M11), request history (FR-11, M12), and authentication (FR-12, M13) were added after it. So were improvements to the request and response panels (M16) and the guide (M17). Improvements to the directory (M18) and a footer with information pages (FR-13, M19) are scheduled (`PROJECT_PLAN.md` §3).
 
 Not scheduled:
 

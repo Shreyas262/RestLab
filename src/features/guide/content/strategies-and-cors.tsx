@@ -61,15 +61,18 @@ export function StrategiesAndCors() {
       </Example>
       <p>
         If the header is missing, or names a different website, the browser
-        receives the response but keeps it from RestLab. Requests with a JSON
-        body, a custom header, or a method other than <Code>GET</Code> and{" "}
-        <Code>POST</Code> go through an extra check first: the browser sends an{" "}
-        <Code>OPTIONS</Code> request and only continues if the API agrees.
+        receives the response but keeps it from RestLab. Before many requests,
+        such as those with a JSON body, the browser also asks the API for
+        permission first.
       </p>
       <p>
         Even when a response is allowed, the browser shows only a few headers,
         plus those the API lists in <Code>Access-Control-Expose-Headers</Code>.
         That&apos;s why Metadata may show fewer headers than the API sent.
+      </p>
+      <p>
+        <TopicLink slug="cors">CORS and the same-origin policy</TopicLink>{" "}
+        explains why browsers do this, and what it doesn&apos;t protect.
       </p>
 
       <h2 id="backend-proxy">Backend proxy</h2>

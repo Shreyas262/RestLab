@@ -18,7 +18,7 @@ This plan breaks the work into milestones. Each milestone has a goal, deliverabl
 | M14: Environment Variables                  | Dropped on 2026-12-04 |
 | M15: End-to-End Tests and Public Deployment | Planned, after M19    |
 | M16: Request and Response Panel Fixes       | Done on 2026-12-15    |
-| M17: Guide Revamp                           | In progress           |
+| M17: Guide Revamp                           | Done on 2026-12-24    |
 | M18: Directory Usability                    | Planned               |
 | M19: Footer and Information Pages           | Planned               |
 
@@ -264,7 +264,7 @@ Three tasks, one commit each:
 2. **Concept pages**, in three batches, each with a plan of its content and sources for approval first:
    - How HTTP works; URLs and query strings; HTTP methods; Status codes. Done on 2026-12-23.
    - Headers; JSON and media types; REST; Authentication. Done on 2026-12-24.
-   - CORS and the same-origin policy; Redirects and caching; cURL.
+   - CORS and the same-origin policy; Redirects and caching; cURL. Done on 2026-12-24.
 3. **Sources.** Candidates, confirmed and dated when the page is written: RFC 9110 (HTTP Semantics), RFC 9111 (HTTP Caching), RFC 9112 (HTTP/1.1), RFC 3986 (URI), the WHATWG URL and Fetch Standards, RFC 5789 (PATCH), the IANA registries of status codes, field names, and media types, RFC 8259 (JSON), RFC 6838 (media types), Fielding's dissertation, chapter 5 (REST), RFC 6750 (bearer tokens), RFC 7617 (basic authentication), the curl manual and "Everything curl", and MDN for each topic. Checking them reaches external sites, which is asked for before each batch.
 
 **Acceptance.** Every concept page has an "In RestLab" section and at least one primary source with a date. Existing guide links still work. The guide still has no client JavaScript of its own. The guide describes the product as built.

@@ -92,6 +92,24 @@ const groups = [
         summary:
           "Basic, bearer tokens, and API keys, what 401 and 403 mean, and how to keep secrets safe.",
       },
+      {
+        slug: "cors",
+        title: "CORS and the same-origin policy",
+        summary:
+          "Why browsers keep websites apart, how an API makes exceptions, and what CORS doesn't protect.",
+      },
+      {
+        slug: "redirects-and-caching",
+        title: "Redirects and caching",
+        summary:
+          "What happens when an address has moved, and when an answer comes from a stored copy.",
+      },
+      {
+        slug: "curl",
+        title: "cURL",
+        summary:
+          "How to read the commands in API documentation, and which options matter most.",
+      },
     ],
   },
 ] as const;

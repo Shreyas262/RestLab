@@ -25,6 +25,9 @@ describe("guide topics (FR-09)", () => {
       "json-and-media-types",
       "rest",
       "authentication",
+      "cors",
+      "redirects-and-caching",
+      "curl",
     ]);
   });
 

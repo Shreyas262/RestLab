@@ -70,7 +70,11 @@ export function ParametersHeadersBody() {
         When an API redirects to another site, the <Code>Authorization</Code>{" "}
         header isn&apos;t sent there. Backend proxy also holds back an API key
         header from the Auth tab. With Browser-direct, the browser sends it
-        along, and RestLab can&apos;t prevent that.
+        along, and RestLab can&apos;t prevent that.{" "}
+        <TopicLink slug="redirects-and-caching">
+          Redirects and caching
+        </TopicLink>{" "}
+        explains what a redirect is.
       </p>
 
       <h2 id="headers">Headers</h2>
@@ -134,7 +138,8 @@ export function ParametersHeadersBody() {
         and the network tab of your browser&apos;s developer tools can copy a
         request as one. Paste such a command into the URL field, or choose
         Import cURL in the cURL menu at the top of the request panel. It fills
-        the editor and sends nothing.
+        the editor and sends nothing. <TopicLink slug="curl">cURL</TopicLink>{" "}
+        explains how to read one.
       </p>
       <Example label="A command to try">
         {`curl https://httpbin.org/anything \\

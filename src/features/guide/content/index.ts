@@ -3,6 +3,8 @@ import {
   Authentication,
   authenticationSections,
 } from "./concepts/authentication";
+import { Cors, corsSections } from "./concepts/cors";
+import { Curl, curlSections } from "./concepts/curl";
 import { Headers, headersSections } from "./concepts/headers";
 import { HowHttpWorks, howHttpWorksSections } from "./concepts/how-http-works";
 import { HttpMethods, httpMethodsSections } from "./concepts/http-methods";
@@ -10,6 +12,10 @@ import {
   JsonAndMediaTypes,
   jsonAndMediaTypesSections,
 } from "./concepts/json-and-media-types";
+import {
+  RedirectsAndCaching,
+  redirectsAndCachingSections,
+} from "./concepts/redirects-and-caching";
 import { Rest, restSections } from "./concepts/rest";
 import { StatusCodes, statusCodesSections } from "./concepts/status-codes";
 import {
@@ -70,4 +76,10 @@ export const GUIDE_CONTENT: Readonly<Record<GuideTopicSlug, GuideContent>> = {
   },
   rest: { Content: Rest, sections: restSections },
   authentication: { Content: Authentication, sections: authenticationSections },
+  cors: { Content: Cors, sections: corsSections },
+  "redirects-and-caching": {
+    Content: RedirectsAndCaching,
+    sections: redirectsAndCachingSections,
+  },
+  curl: { Content: Curl, sections: curlSections },
 };
