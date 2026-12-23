@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { GUIDE_TOPICS, guideHref, SHOWN_GUIDE_GROUPS } from "../guide-topics";
 import { guideSources } from "../guide-sources";
+import { INFO_PAGES } from "../info-pages";
 import { findPublicApi, SAMPLE_PARAM } from "../public-apis";
 import { GuideArticle } from "./guide-article";
 import { GuideIndex } from "./guide-index";
@@ -91,6 +92,7 @@ describe("guide article (FR-09)", () => {
       const knownPaths = new Set([
         "/guide",
         "/apis",
+        ...Object.values(INFO_PAGES).map(({ href }) => href),
         ...GUIDE_TOPICS.map((item) => guideHref(item.slug)),
       ]);
       const sourceUrls = guideSources(topic.slug).map((source) => source.url);

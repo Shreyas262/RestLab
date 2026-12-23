@@ -16,11 +16,11 @@ This plan breaks the work into milestones. Each milestone has a goal, deliverabl
 | M12: Request History                        | Done on 2026-12-04    |
 | M13: Authentication Helper                  | Done on 2026-12-04    |
 | M14: Environment Variables                  | Dropped on 2026-12-04 |
-| M15: End-to-End Tests and Public Deployment | Planned, after M19    |
+| M15: End-to-End Tests and Public Deployment | Planned, next         |
 | M16: Request and Response Panel Fixes       | Done on 2026-12-15    |
 | M17: Guide Revamp                           | Done on 2026-12-24    |
 | M18: Directory Usability                    | Done on 2026-12-24    |
-| M19: Footer and Information Pages           | Planned               |
+| M19: Footer and Information Pages           | Done on 2026-12-24    |
 
 M0 to M8 and M10 to M13 are kept as they were planned, and M9 was recorded after it was done. Where a later decision changed something, `DECISIONS.md` applies.
 
@@ -229,7 +229,7 @@ Dropped by the project owner on 2026-12-04, because there is no need for it. Not
 
 ### M15: End-to-End Tests and Public Deployment
 
-Runs after M19 (§4).
+Runs next, after M19 (§4).
 
 **Goal.** Raise confidence, then share RestLab publicly.
 

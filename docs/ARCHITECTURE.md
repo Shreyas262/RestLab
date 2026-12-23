@@ -15,7 +15,7 @@ Verified against the repository on 2026-12-03. Re-verify before relying on it; `
 
 | Item                 | State                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/`           | Root `layout.tsx` (`<html>`, `<body>`, metadata, Geist fonts, theme script, site header), `page.tsx` rendering the playground, `apis/page.tsx` rendering the public API directory, `guide/page.tsx` (hub) and `guide/[topic]/page.tsx` (topic pages, `generateStaticParams`), `not-found.tsx` (404 page), `api/execute/route.ts` (proxy endpoint), `globals.css` with Tailwind and the shadcn theme                                                                                                                         |
+| `src/app/`           | Root `layout.tsx` (`<html>`, `<body>`, metadata, Geist fonts, theme script, site header and footer), `page.tsx` rendering the playground, `apis/page.tsx` rendering the public API directory, `guide/page.tsx` (hub) and `guide/[topic]/page.tsx` (topic pages, `generateStaticParams`), `not-found.tsx` (404 page), `api/execute/route.ts` (proxy endpoint), `globals.css` with Tailwind and the shadcn theme                                                                                                              |
 | Other `src/` folders | `components/`, `lib/`, `features/`, `domain/`, `execution/`, `server/`, and `test/`, as listed in §5 and described in §6                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `next.config.ts`     | `reactCompiler: true`, `cacheComponents: true`, `partialPrefetching: true`, the build-time proxy switch (ADR-039), and security headers on every path (ADR-035)                                                                                                                                                                                                                                                                                                                                                             |
 | `tsconfig.json`      | `strict: true`. Path alias `@/*` maps to `./src/*`                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -80,9 +80,9 @@ app/
   apis/page.tsx             # Server Component; the public API directory (ADR-028)
   guide/page.tsx            # Server Component; guide hub (ADR-028, ADR-052)
   guide/[topic]/page.tsx    # Server Component; one guide topic, prerendered with generateStaticParams
-  privacy/page.tsx          # planned (M19): Server Component; what RestLab stores (ADR-054)
-  faq/page.tsx              # planned (M19): Server Component; questions and troubleshooting
-  run-it-yourself/page.tsx  # planned (M19): Server Component; running RestLab with the proxy
+  privacy/page.tsx          # Server Component; what RestLab stores (ADR-054)
+  faq/page.tsx              # Server Component; questions and troubleshooting
+  run-it-yourself/page.tsx  # Server Component; running RestLab with the proxy
   not-found.tsx             # Server Component; 404 page in the chosen theme
   globals.css
   api/execute/route.ts      # Route Handler: proxy entry point (POST only)
@@ -99,7 +99,7 @@ features/
     playground.tsx          # Client Component boundary
   templates/                # IndexedDB store, Web Crypto encryption, saved-templates UI
   history/                  # the list of sent requests, in memory only (ADR-047)
-  guide/                    # guide content, the public API directory data, the site header, and (planned, M19) the footer and information pages
+  guide/                    # guide content, the public API directory data, the site header and footer, and the information pages
   theme/                    # theme script, theme menu, and preference cookie
 
 domain/
@@ -206,11 +206,11 @@ The guide content and the public API directory data, rendered by Server Componen
 
 - `public-apis.ts` holds the directory: categories, entries, `findPublicApi`, and `sampleHref`, which builds the `/?sample=<id>` link (ADR-029).
 - `components/public-api-directory.tsx` renders the directory heading and introduction on the server. `public-api-search.tsx` is a Client Component with the filter bar (search field and `filter-chip.tsx` toggles) and the entries (`public-api-entry.tsx`). Filtering and the chip counts are pure functions in `search-public-apis.ts`. Without filters it renders the full list, so the prerendered page is complete. The variant `filter-bar-sticks` in `globals.css` says where the bar stays in view, and `--filter-bar-height` keeps focused links clear of it (ADR-053). `components/site-header.tsx` renders the header on every page; its `nav-link.tsx` is a Client Component because marking the current page needs `usePathname`. These two are the only Client Components in `features/guide` (ADR-028 note). The header also renders the theme menu from `features/theme`.
-- `repository.ts` holds the address of the GitHub repository and of the install guide.
+- `repository.ts` holds the address of the GitHub repository.
 - `guide-topics.ts` lists the topics in reading order in two groups, "Using RestLab" and "Concepts" (ADR-052); a group without topics is not shown. `content/` holds each topic as plain TSX (no MDX dependency), together with the list of its sections: the `id` and text of every `h2`, which a test compares with the page. `components/guide-article.tsx` renders a topic with the grouped topic list (`guide-topic-list.tsx`), the list of sections, and previous and next links within the group, and `guide-index.tsx` the hub. `guide-sources.ts` holds the sources of each concept as data (title, publisher, URL, date checked), and `guide-sources-list.tsx` renders them at the end of a page that has any. `app/guide/[topic]/page.tsx` prerenders every topic and calls `notFound()` for an unknown one.
 - `features/playground/common-headers.ts` holds the headers of the Add header menu (ADR-049), which `components/headers-tab.tsx` turns into menu sections. `key-value-rows.tsx` renders them with `add-row-menu.tsx` in place of its Add button.
 - The concept pages live in `content/concepts/` (ADR-052). There are eleven.
-- Planned (M19, ADR-054): `components/site-footer.tsx` renders the footer on every page from the root layout, as a Server Component. The FAQ, privacy, and install pages are plain TSX in `content/pages/`. `repository.ts` keeps the GitHub address, and links to the install guide point to `/run-it-yourself`.
+- `components/site-footer.tsx` renders the footer on every page from the root layout, as a Server Component (ADR-054). `info-pages.ts` holds the address, title, and summary of the FAQ, privacy, and install pages. Their content is plain TSX in `content/pages/`, and `components/info-article.tsx` renders it with the same list of sections (`section-list.tsx`) as a guide topic. The FAQ takes its limits from `execution/limits.ts`.
 - `features/playground/sample-loader.tsx` reads the `sample` parameter inside a Suspense boundary and loads the sample through the same path as a template, then removes the parameter (ADR-029).
 
 ### 6.9 `features/theme`

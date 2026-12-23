@@ -681,6 +681,12 @@ Template:
   - The pages are Server Components, prerendered, with content as plain TSX in `features/guide`, like the guide.
 - Consequences: The header does not change. The privacy page must change whenever what RestLab stores changes, and the `AGENTS.md` storage rule says what that is. The install steps exist in two places.
 - Alternatives considered: More links in the header (does not fit on phones); one long About page (hard to link to one answer); the README only, for installing (leaves the app for GitHub); an About page now (can be added to the footer later).
+- Note (2026-12-24): Built, with these details:
+  - The privacy page also says that the host of the site receives page visits, with the IP address and the theme cookie. The decision above does not mention it, and "nothing is sent" would not be accurate.
+  - The privacy and FAQ pages say whether this build has the proxy.
+  - The FAQ says that `https` pages cannot call `http` addresses, that `http://localhost` is an exception, and that some browsers ask before a public site may reach the local network. This follows MDN ("Mixed content", "Secure contexts") and the Chrome blog ("Local Network Access"), read on 2026-12-24.
+  - A test compares the commands on the install page with those in `README.md`.
+  - The body is a column at least as high as the window, so the footer is at the bottom on short pages.
 
 ## 5. Open Decisions Register
 

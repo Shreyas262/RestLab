@@ -35,8 +35,9 @@ describe("guide topic page (FR-09)", () => {
     ).toBeDefined();
   });
 
-  test("links to the install guide only where the proxy is off (ADR-039)", async () => {
-    const link = () => screen.queryByRole("link", { name: /^install guide/ });
+  test("links to the install page only where the proxy is off (ADR-039)", async () => {
+    const link = () =>
+      screen.queryByRole("link", { name: "run RestLab on your own computer" });
     const { unmount } = render(
       await GuideTopicPage(props("strategies-and-cors")),
     );
@@ -46,9 +47,7 @@ describe("guide topic page (FR-09)", () => {
     vi.stubEnv("RESTLAB_PROXY", "off");
     render(await GuideTopicPage(props("strategies-and-cors")));
 
-    expect(link()?.getAttribute("href")).toBe(
-      "https://github.com/Shreyas262/RestLab#install",
-    );
+    expect(link()?.getAttribute("href")).toBe("/run-it-yourself");
   });
 
   test("names the topic in the page title", async () => {

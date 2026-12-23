@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SiteFooter } from "@/features/guide/components/site-footer";
 import { SiteHeader } from "@/features/guide/components/site-header";
 import { THEME_SCRIPT } from "@/features/theme/theme";
 import { cn } from "@/lib/utils";
@@ -28,9 +29,11 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body>
+      <body className="flex min-h-dvh flex-col">
         <SiteHeader />
-        {children}
+        {/* Grows, so the footer is at the bottom of the window on short pages. */}
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
       </body>
     </html>
   );

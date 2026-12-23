@@ -2,9 +2,13 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import ApisPage from "@/app/apis/page";
+import FaqPage from "@/app/faq/page";
 import GuidePage from "@/app/guide/page";
 import GuideTopicPage from "@/app/guide/[topic]/page";
 import NotFound from "@/app/not-found";
+import PrivacyPage from "@/app/privacy/page";
+import RunItYourselfPage from "@/app/run-it-yourself/page";
+import { SiteFooter } from "@/features/guide/components/site-footer";
 import { SiteHeader } from "@/features/guide/components/site-header";
 import { GUIDE_TOPICS } from "@/features/guide/guide-topics";
 import { findAccessibilityProblems } from "@/test/axe";
@@ -14,6 +18,7 @@ async function problemsOn(page: React.ReactNode) {
     <>
       <SiteHeader />
       {page}
+      <SiteFooter />
     </>,
   );
   return findAccessibilityProblems();
@@ -47,6 +52,14 @@ describe("axe on the pages around the playground (NFR-06)", () => {
     await user.type(screen.getByRole("searchbox"), "zzzz-no-such-api");
     expect(screen.queryAllByRole("article")).toHaveLength(0);
     expect(await findAccessibilityProblems()).toEqual([]);
+  });
+
+  test.each([
+    ["privacy", PrivacyPage],
+    ["questions and answers", FaqPage],
+    ["run RestLab yourself", RunItYourselfPage],
+  ])("%s page", async (_name, Page) => {
+    expect(await problemsOn(<Page />)).toEqual([]);
   });
 
   test("not-found page", async () => {

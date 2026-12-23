@@ -1,7 +1,7 @@
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
 import { GUIDE_CONTENT } from "../content";
-import { linkClass } from "../content/prose";
+import { linkClass, proseClass } from "../content/prose";
 import {
   adjacentGuideTopics,
   guideHref,
@@ -10,10 +10,7 @@ import {
 import { guideSources } from "../guide-sources";
 import { GuideSourcesList, SOURCES_SECTION } from "./guide-sources-list";
 import { GuideTopicList } from "./guide-topic-list";
-
-// Content components stay plain markup; spacing and list styles for their elements are set here once.
-const proseClass =
-  "flex flex-col gap-4 leading-7 [&_h2]:mt-4 [&_h2]:text-lg [&_h2]:font-medium [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6";
+import { SectionList } from "./section-list";
 
 export function GuideArticle({ topic }: { topic: GuideTopic }) {
   const { Content, sections } = GUIDE_CONTENT[topic.slug];
@@ -36,23 +33,7 @@ export function GuideArticle({ topic }: { topic: GuideTopic }) {
         >
           {topic.title}
         </h1>
-        <nav
-          aria-labelledby="guide-sections-title"
-          className="mb-6 rounded-lg bg-muted/50 px-4 py-3 text-sm"
-        >
-          <p id="guide-sections-title" className="mb-1.5 font-medium">
-            On this page
-          </p>
-          <ul className="flex flex-col gap-1.5 sm:block sm:columns-2">
-            {listedSections.map((section) => (
-              <li key={section.id} className="break-inside-avoid sm:py-0.5">
-                <a href={`#${section.id}`} className={linkClass}>
-                  {section.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <SectionList sections={listedSections} />
         <div className={proseClass}>
           <Content />
           {sources.length > 0 && <GuideSourcesList sources={sources} />}

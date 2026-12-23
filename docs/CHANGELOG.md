@@ -42,9 +42,12 @@ Each task that changes behavior, structure, dependencies, or documentation adds 
 - Concepts in the guide, with cited sources: How HTTP works, URLs and query strings, HTTP methods, Status codes, Headers, JSON and media types, REST, Authentication, CORS and the same-origin policy, Redirects and caching, and cURL (ADR-052).
 
 - Filters in the public API directory: a chip for each category and "No key needed", with counts, which combine with the search. The bar stays in view on wider screens, and "Clear filters" resets it (ADR-053).
+- A footer on every page, with links to the guide, the directory, GitHub, and three new pages: FAQ with the keyboard shortcuts (`/faq`), Privacy (`/privacy`), and Run RestLab yourself (`/run-it-yourself`) (FR-13, ADR-054).
 
 ### Changed
 
+- The guide links to the install page in RestLab instead of the README on GitHub.
+- Long lines in the examples of the guide wrap instead of scrolling sideways, which the keyboard could not do.
 - Directory entries are shorter: the sample as a method badge and path, and "Key optional" only where it applies. The introduction says once that every entry works browser-direct and when they were checked. The category chips replace the links that jumped down the page (ADR-053).
 - The guide is arranged in groups, on `/guide` and in the topic list. The topics keep their addresses (ADR-052).
 - On narrow screens, the guide's topic list is folded up above the article. On wide ones it scrolls by itself when it doesn't fit (ADR-052).

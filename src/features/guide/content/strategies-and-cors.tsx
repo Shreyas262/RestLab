@@ -1,13 +1,6 @@
 import { isProxyAvailable } from "@/execution/proxy-availability";
-import { INSTALL_GUIDE_URL } from "../repository";
-import {
-  Code,
-  Example,
-  linkClass,
-  PageLink,
-  TopicLink,
-  type GuideSection,
-} from "./prose";
+import { INFO_PAGES } from "../info-pages";
+import { Code, Example, PageLink, TopicLink, type GuideSection } from "./prose";
 
 export const strategiesAndCorsSections: readonly GuideSection[] = [
   { id: "browser-direct", title: "Browser-direct" },
@@ -85,16 +78,11 @@ export function StrategiesAndCors() {
       {!proxyAvailable && (
         <p>
           This site runs without the proxy, so the option is switched off here.
-          To use it, run RestLab on your own computer. The{" "}
-          <a
-            href={INSTALL_GUIDE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClass}
-          >
-            install guide (opens in a new tab)
-          </a>{" "}
-          shows how.
+          To use it,{" "}
+          <PageLink href={INFO_PAGES.install.href}>
+            run RestLab on your own computer
+          </PageLink>
+          .
         </p>
       )}
       <p>It has limits of its own:</p>

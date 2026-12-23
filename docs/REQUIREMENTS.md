@@ -184,7 +184,7 @@ Users must be able to set up common authentication without writing headers by ha
 
 ### FR-13: Footer and Information Pages
 
-_(Planned, M19.)_ The application must answer common questions outside the playground (ADR-054).
+The application must answer common questions outside the playground (ADR-054).
 
 - A footer on every page links to the guide, the directory, the FAQ, the privacy page, the page on running RestLab yourself, and the GitHub repository.
 - A privacy page says what RestLab stores, where, and for how long, and what reaches a server.
@@ -278,7 +278,7 @@ The MVP includes:
 
 ## 5. Out of Scope for MVP
 
-The MVP left these out. cURL import and export (FR-10, M10), response search and download (FR-05, M11), request history (FR-11, M12), and authentication (FR-12, M13) were added after it. So were improvements to the request and response panels (M16), the guide (M17), and the directory (M18). A footer with information pages (FR-13, M19) is scheduled (`PROJECT_PLAN.md` §3).
+The MVP left these out. cURL import and export (FR-10, M10), response search and download (FR-05, M11), request history (FR-11, M12), and authentication (FR-12, M13) were added after it. So were improvements to the request and response panels (M16), the guide (M17), and the directory (M18), and a footer with information pages (FR-13, M19).
 
 Not scheduled:
 

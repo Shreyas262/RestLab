@@ -11,7 +11,7 @@ Status: MVP complete, not deployed. [Install it](#install) to run it on your own
 - **Responses.** Status, timing, size, and headers, with formatted and highlighted JSON, plain text, and image previews. Search in the body, copy it, or download it, also when it is a PDF or ZIP file. HTTP errors such as 404 are shown as responses, separate from network failures.
 - **History.** The last 50 requests you sent, ready to load again until you reload or close the page.
 - **Saved templates.** Requests are saved only in your browser, as plain text or encrypted with a passphrase. RestLab asks before unsaved edits are replaced.
-- **Guide and public API directory.** Short help pages, and 81 free APIs with a "Try it" link that fills in a sample request.
+- **Guide and public API directory.** Short help pages, and 81 free APIs with a "Try it" link that fills in a sample request. An FAQ, a privacy page, and install steps are linked at the bottom of every page.
 - **Interface.** Light and dark themes, full keyboard use with Ctrl+Enter to send, and a layout that works from phones to wide screens.
 
 ## Two ways to send
